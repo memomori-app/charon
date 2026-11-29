@@ -6,15 +6,12 @@ import {
   type ExpressionSpecification,
   type GeoJSONSource,
 } from 'maplibre-gl'
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { FeatureCollection } from 'geojson'
 import type { Bounds } from './geojson.ts'
 import type { MapStyle } from './map-style.ts'
 
 export { tileStyle, type MapStyle } from './map-style.ts'
-
-setWorkerUrl(new URL(workerUrl, location.href).href)
 
 const SOURCE = 'geojson'
 const LAYERS = ['geojson-fill', 'geojson-line', 'geojson-point']
@@ -24,6 +21,7 @@ export type GeojsonMap = MapLibreMap
 export function drawGeojsonMap(
   container: HTMLElement,
   options: {
+    workerUrl: string
     style: MapStyle
     collection: FeatureCollection
     bounds: Bounds | null
@@ -33,6 +31,7 @@ export function drawGeojsonMap(
   },
 ): GeojsonMap {
   const { style, collection, bounds } = options
+  setWorkerUrl(new URL(options.workerUrl, location.href).href)
   const map = new MapLibreMap({
     container,
     style,

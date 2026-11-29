@@ -25,7 +25,10 @@ export type EmbeddedMaps = {
   remove: () => void
 }
 
-export function embeddedMaps(initialStyle: MapStyle): EmbeddedMaps {
+export function embeddedMaps(
+  initialStyle: MapStyle,
+  { workerUrl }: { workerUrl: string },
+): EmbeddedMaps {
   let style = initialStyle
   let frames: (Frame | undefined)[] = []
 
@@ -40,6 +43,7 @@ export function embeddedMaps(initialStyle: MapStyle): EmbeddedMaps {
       const { drawGeojsonMap, setGeojson } = await import('./geojson-map.ts')
       if (stale()) return
       frame.map = drawGeojsonMap(frame.el, {
+        workerUrl,
         style,
         collection: drawn.collection,
         bounds: drawn.bounds,

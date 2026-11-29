@@ -1,5 +1,6 @@
 import { expect, onTestFinished, test } from 'vitest'
 import type { StyleSpecification } from 'maplibre-gl'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { embeddedMaps } from './embedded-maps.ts'
 
 const offline: StyleSpecification = {
@@ -43,7 +44,7 @@ const loaded = (root: HTMLElement) =>
 
 test('a rendered geojson block becomes a map and survives a restyle', async () => {
   const root = page(block(fuji))
-  const maps = embeddedMaps(offline)
+  const maps = embeddedMaps(offline, { workerUrl })
   onTestFinished(maps.remove)
 
   maps.take(root)
@@ -60,7 +61,7 @@ test('a rendered geojson block becomes a map and survives a restyle', async () =
 
 test('a map outlives a rewrite of the page, follows edits to its block and keeps its last valid shape through a typo', async () => {
   const root = page(`<p>a</p>${block(fuji)}`)
-  const maps = embeddedMaps(offline)
+  const maps = embeddedMaps(offline, { workerUrl })
   onTestFinished(maps.remove)
   maps.take(root)
   await loaded(root)
@@ -81,7 +82,7 @@ test('a map outlives a rewrite of the page, follows edits to its block and keeps
 
 test('a map leaves with its block', async () => {
   const root = page(block(fuji))
-  const maps = embeddedMaps(offline)
+  const maps = embeddedMaps(offline, { workerUrl })
   onTestFinished(maps.remove)
   maps.take(root)
   await loaded(root)
@@ -97,7 +98,7 @@ test('a map leaves with its block', async () => {
 
 test('a block that is not GeoJSON stays as its source', () => {
   const root = page(block('{"name":"x"}'))
-  const maps = embeddedMaps(offline)
+  const maps = embeddedMaps(offline, { workerUrl })
   onTestFinished(maps.remove)
 
   maps.take(root)
@@ -108,7 +109,7 @@ test('a block that is not GeoJSON stays as its source', () => {
 
 test('a map whose style fails to load falls back to its source, and stays there', async () => {
   const root = page(block(fuji))
-  const maps = embeddedMaps('/no-such-map-style.json')
+  const maps = embeddedMaps('/no-such-map-style.json', { workerUrl })
   onTestFinished(maps.remove)
 
   maps.take(root)

@@ -61,16 +61,17 @@ A `geojson` fence renders as `<div class="geojson-map" data-content="…">`.
 To draw the maps in the browser, take them from the page:
 
 ```ts
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { embeddedMaps } from '@memomori-app/charon/embedded-maps'
 import { tileStyle } from '@memomori-app/charon/map-style'
 
-const maps = embeddedMaps(tileStyle('light'))
+const maps = embeddedMaps(tileStyle('light'), { workerUrl })
 maps.take(article)
 ```
 
 Each map draws once it nears the screen. `restyle` swaps the style, for a
-dark theme, and `remove` deletes every map. The module needs `maplibre-gl` and
-Vite.
+dark theme, and `remove` deletes every map. The module needs `maplibre-gl`, the
+URL of MapLibre's worker, and a bundler that loads CSS imports.
 `tileStyle` points at OpenFreeMap. A docs site leaves maps alone.
 
 ## Examples

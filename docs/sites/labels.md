@@ -38,6 +38,8 @@ Charon fills in `{heading}` and `{count}`:
 | `oneResult`, `results`      | `1 result`, `{count} results`                     |
 | `noMatches`                 | `No matches found.`                               |
 | `searchFailed`              | `Search failed. Try again in a moment.`           |
+| `themeSystem`               | `Theme: system`, the theme button's name          |
+| `themeLight`, `themeDark`   | `Theme: light`, `Theme: dark`                     |
 
 `DEFAULT_LABELS` from `@memomori-app/charon/docs/labels` holds them all.
 

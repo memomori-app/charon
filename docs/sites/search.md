@@ -30,6 +30,8 @@ CLI's theme runs it for you. It:
 - marks the current section in "On this page"
 - turns to the previous or next page on <kbd>←</kbd> and <kbd>→</kbd>
 - opens search on <kbd>Ctrl</kbd> <kbd>K</kbd>
+- runs the theme button, which steps from the system theme to
+  the other one, then to the system's own, then back, and remembers the choice
 - runs the copy button on each code block
 
 The arrow keys scroll a code block or table that scrolls sideways instead of

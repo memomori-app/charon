@@ -2,7 +2,7 @@ import { ParseError, Template, TemplateError } from '@memomori-app/obol'
 import { CharonError } from '../errors.ts'
 import { escapeHtml } from '../escape-html.ts'
 import type { Heading } from '../heading-links.ts'
-import { searchLabels, type Labels } from './labels.ts'
+import { searchLabels, themeLabels, type Labels } from './labels.ts'
 import { fileRouteOf, routeOf, type Site } from './site.ts'
 
 function labelOf(site: Site, slug: string): string {
@@ -13,6 +13,21 @@ function labelOf(site: Site, slug: string): string {
 export function searchRouteOf(base: string): string {
   return fileRouteOf(base, 'search-index.json')
 }
+
+const icon = (name: string, body: string) =>
+  `<svg data-charon-docs-theme-icon="${name}" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
+
+const THEME_ICONS = [
+  icon(
+    'system',
+    '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  ),
+  icon(
+    'light',
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  ),
+  icon('dark', '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'),
+].join('')
 
 export function navHtml(site: Site, current: string, labels: Labels): string {
   const groups = site.sections
@@ -31,16 +46,18 @@ export function navHtml(site: Site, current: string, labels: Labels): string {
     )
     .join('')
   const search = `<button type="button" data-charon-docs-search="${searchRouteOf(site.base)}" data-charon-docs-labels="${escapeHtml(JSON.stringify(searchLabels(labels)))}" class="charon-docs-search-button"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>${escapeHtml(labels.search)}</span><kbd>⌘K</kbd></button>`
+  const theme = `<button type="button" data-charon-docs-theme="${escapeHtml(JSON.stringify(themeLabels(labels)))}" aria-label="${escapeHtml(labels.themeSystem)}" title="${escapeHtml(labels.themeSystem)}" class="charon-docs-theme-button">${THEME_ICONS}</button>`
+  const tools = `<div class="charon-docs-tools">${search}${theme}</div>`
   const docs = escapeHtml(labels.docs)
   return [
     '<div class="charon-docs-phone">',
-    search,
+    tools,
     '<details class="charon-docs-menu">',
     `<summary>${escapeHtml(labels.menu)}</summary>`,
     `<nav aria-label="${docs}">${groups}</nav>`,
     '</details>',
     '</div>',
-    `<div class="charon-docs-nav">${search}<nav aria-label="${docs}" class="charon-docs-nav-pages">${groups}</nav></div>`,
+    `<div class="charon-docs-nav">${search}<nav aria-label="${docs}" class="charon-docs-nav-pages">${groups}</nav><div class="charon-docs-nav-footer">${theme}</div></div>`,
   ].join('')
 }
 

@@ -34,6 +34,7 @@ import {
   stepsHtml,
   updatedHtml,
 } from './page.ts'
+import { THEME_SCRIPT } from './theme.ts'
 import {
   fileRouteOf,
   imageRouteOf,
@@ -424,7 +425,7 @@ export function createDocs(options: DocsOptions) {
       contentsInline,
       contents,
       footer: stepsHtml(current().site, slug, labels),
-      head: math,
+      head: THEME_SCRIPT + math,
       meta: metaTags(doc.title, doc.description, route, slug),
     }
     template ??= pageTemplate(

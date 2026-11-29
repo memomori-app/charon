@@ -6,6 +6,14 @@
   color-scheme: light dark;
 }
 
+:root[data-charon-docs-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-charon-docs-theme='dark'] {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   font-family: var(--charon-docs-font);

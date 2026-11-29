@@ -1,5 +1,6 @@
 import type { SearchLabels } from './labels.ts'
 import { rememberVisit } from './recent.ts'
+import { startTheme } from './theme.ts'
 
 export type DocsClientOptions = {
   arrowKeys?: boolean
@@ -24,6 +25,8 @@ export function startDocs({
   arrowKeys = true,
   searchKey = true,
 }: DocsClientOptions = {}) {
+  startTheme()
+
   const nav = document.querySelector<HTMLElement>('.charon-docs-nav-pages')
   if (nav) {
     nav.scrollTo({

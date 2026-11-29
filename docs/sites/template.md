@@ -13,27 +13,27 @@ never reaches readers.
 
 ## Placeholders
 
-| Placeholder           | Value                                                                            |
-| --------------------- | -------------------------------------------------------------------------------- |
-| `{{.lang}}`           | `lang`, such as `en`                                                             |
-| `{{.title}}`          | the page title, escaped                                                          |
-| `{{.documentTitle}}`  | `Install — Acme` for the `<title>`, or the title alone when it is the site name  |
-| `{{.description}}`    | the page description, escaped, or empty                                          |
-| `{{.name}}`           | the site name, escaped                                                           |
-| `{{.url}}`            | `siteUrl` plus the page route                                                    |
-| `{{.home}}`           | the route of the root page                                                       |
-| `{{.base}}`           | the base, such as `/docs`, or empty                                              |
-| `{{.markdown}}`       | the route of the Markdown copy                                                   |
-| `{{.markdownLink}}`   | a "View as Markdown" button that opens the copy                                  |
-| `{{.image}}`          | the URL of the page's social card; empty without `og`                            |
-| `{{.updated}}`        | a `p.charon-docs-updated` with the last commit date                              |
-| `{{.nav}}`            | a `details` menu for phones and a sticky `nav`                                   |
-| `{{.content}}`        | the rendered page; wrap it in `.charon`                                          |
-| `{{.contentsInline}}` | "On this page" for narrow screens, to put above the content                      |
-| `{{.contents}}`       | the "On this page" column                                                        |
-| `{{.footer}}`         | the previous and next links                                                      |
-| `{{.meta}}`           | the icon, description, Open Graph and Twitter tags, with the card if `og` is set |
-| `{{.head}}`           | extra head tags, such as the KaTeX stylesheet                                    |
+| Placeholder           | Value                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `{{.lang}}`           | `lang`, such as `en`                                                                |
+| `{{.title}}`          | the page title, escaped                                                             |
+| `{{.documentTitle}}`  | `Install — Acme` for the `<title>`, or the title alone when it is the site name     |
+| `{{.description}}`    | the page description, escaped, or empty                                             |
+| `{{.name}}`           | the site name, escaped                                                              |
+| `{{.url}}`            | `siteUrl` plus the page route                                                       |
+| `{{.home}}`           | the route of the root page                                                          |
+| `{{.base}}`           | the base, such as `/docs`, or empty                                                 |
+| `{{.markdown}}`       | the route of the Markdown copy                                                      |
+| `{{.markdownLink}}`   | a "View as Markdown" button that opens the copy                                     |
+| `{{.image}}`          | the URL of the page's social card; empty without `og`                               |
+| `{{.updated}}`        | a `p.charon-docs-updated` with the last commit date                                 |
+| `{{.nav}}`            | a `details` menu for phones and a sticky `nav`, both with search and a theme button |
+| `{{.content}}`        | the rendered page; wrap it in `.charon`                                             |
+| `{{.contentsInline}}` | "On this page" for narrow screens, to put above the content                         |
+| `{{.contents}}`       | the "On this page" column                                                           |
+| `{{.footer}}`         | the previous and next links                                                         |
+| `{{.meta}}`           | the icon, description, Open Graph and Twitter tags, with the card if `og` is set    |
+| `{{.head}}`           | extra head tags: the theme script, and the KaTeX stylesheet on pages with math      |
 
 ## The default
 
@@ -95,7 +95,9 @@ they are.
 three-column grid lays them out. `docs-layout.css` does that, and stacks them
 on narrow screens.
 
-Keep `{{.head}}` in the `head`: pages with math put KaTeX's stylesheet there.
+Keep `{{.head}}` in the `head`: it holds the script that applies the reader's
+saved theme before the page paints, and pages with math put KaTeX's stylesheet
+there.
 With the CLI, keep the `_charon/docs.css` and `_charon/docs.js` tags too, or
 add your own.
 

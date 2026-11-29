@@ -78,6 +78,7 @@ export type DocsOptions = {
   contents?: { minHeadings?: number }
   fences?: Fences
   exclude?: string[]
+  updated?: (path: string) => string | undefined
 }
 
 export type DocsFile = { type: string; body: string | Uint8Array }
@@ -257,6 +258,7 @@ export function createDocs(options: DocsOptions) {
     ))
   const pageOf = (slug: string) => current().site.pages.get(slug)!
   const updatedOf = (slug: string) => {
+    if (options.updated) return options.updated(pageOf(slug).path)
     const { site, realDir } = current()
     if (!datesChecked) {
       const head = gitHead(site.dir)

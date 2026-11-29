@@ -60,3 +60,7 @@ copy buttons of your own:
 page's file. A page git has not seen gets neither. A build without git
 history, such as a shallow clone in CI, shows the wrong date or none; fetch the
 full history before you build.
+
+`createDocs` takes an `updated` option to date pages another way. It gets each
+page's path inside the folder and returns a `YYYY-MM-DD` date, or `undefined`
+for none, and Charon then never runs git.

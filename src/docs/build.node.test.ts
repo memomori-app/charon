@@ -404,6 +404,22 @@ test('each page shows the date of the last commit that touched its own file', as
   expect(await docs.page('/old')).toContain('datetime="2026-01-02"')
 })
 
+test('an updated option dates each page by its path instead of asking git', async () => {
+  const dir = folder({ 'index.md': '# Home', 'guide/start.md': '# Start' })
+  const asked: string[] = []
+  const docs = createDocs({
+    dir,
+    template,
+    updated: (path) => {
+      asked.push(path)
+      return path === 'index.md' ? '2026-05-06' : undefined
+    },
+  })
+  expect(await docs.page('/')).toContain('datetime="2026-05-06"')
+  expect(await docs.page('/guide/start')).not.toContain('datetime=')
+  expect(asked).toEqual(['index.md', 'guide/start.md'])
+})
+
 test('a rebuild removes the pages and files the last build wrote that are gone now', async () => {
   const dir = folder({
     'index.md': '# Home',

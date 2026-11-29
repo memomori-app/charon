@@ -1,6 +1,6 @@
 ---
 title: Install
-description: Add charon to a project, plus the optional packages some modules need.
+description: Add Charon to a project, plus the optional packages some modules need.
 ---
 
 ```sh

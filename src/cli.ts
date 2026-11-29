@@ -22,7 +22,7 @@ export const USAGE = `Usage: charon [file] [options]
 Render Markdown as HTML. Reads stdin when no file is given.
 
   -o, --out <file>        write to a file instead of stdout
-      --page              wrap the HTML in a page with charon's styles inlined
+      --page              wrap the HTML in a page with Charon's styles inlined
       --title <text>      page title; defaults to the frontmatter title, the first
                           heading or the file name
       --headings          add anchor links to h2 and h3 headings

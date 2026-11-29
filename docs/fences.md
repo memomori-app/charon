@@ -27,7 +27,7 @@ A renderer takes the block and a set of tools, and returns HTML:
 
 - `block.value` is the code, `block.lang` the language, and `block.meta` the
   words after it, such as `sort=-price` in ` ```query sort=-price `.
-- `highlight(block)` renders the block as charon's highlighted code, for a
+- `highlight(block)` renders the block as Charon's highlighted code, for a
   fallback inside your placeholder.
 - Return `undefined` to hand the block back to the default rendering.
 - Return `''` to drop the block.

@@ -1,7 +1,7 @@
 ---
 title: Build a docs site
 nav: Build a site
-description: Turn a folder of Markdown into a static docs site with charon build.
+description: Turn a folder of Markdown into a static docs site with `charon build`.
 ---
 
 ```sh
@@ -26,7 +26,7 @@ The site also gets `llms.txt`, `llms-full.txt` and, with a site URL,
 
 ## Two ways to build
 
-- **`charon build`** writes a static site in charon's default theme. Nothing
+- **`charon build`** writes a static site in Charon's default theme. Nothing
   else to install.
 - **The [Vite plugin](vite.md)** renders the pages inside your own Vite site,
   with your template, CSS and scripts.
@@ -70,7 +70,7 @@ the file:
 | `--name`         | `name`     | `Docs`                 |
 | `--base`         | `base`     | none                   |
 | `--site-url`     | `siteUrl`  | none                   |
-| `--template`     | `template` | charon's own           |
+| `--template`     | `template` | Charon's own           |
 | `--assets`       | `assets`   | `<dir>/assets`         |
 | `--diagram-font` | `diagrams` | pele's default         |
 | `--og`           | `og`       | no cards               |

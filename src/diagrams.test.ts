@@ -33,7 +33,7 @@ test('a diagram draws readable arrows under a dark color scheme', async () => {
   host.remove()
 })
 
-test('a page restyles diagrams with a plain .mermaid rule, even one loaded before charon', async () => {
+test('a page restyles diagrams with a plain .mermaid rule, even one loaded before Charon', async () => {
   const style = document.createElement('style')
   style.textContent = '.mermaid { --pele-line: rgb(1, 2, 3) }'
   document.head.prepend(style)

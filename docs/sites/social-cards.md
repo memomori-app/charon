@@ -5,7 +5,7 @@ description: Draw a 1200 × 630 card image for each page, for links shared on so
 
 Turn on `og` and the build draws a 1200 × 630 PNG at `<route>/og.png` for each
 page. The card shows the site name, the page title, its description and its
-address, set in JetBrains Mono, which charon ships. A page titled like the site,
+address, set in JetBrains Mono, which Charon ships. A page titled like the site,
 such as a home page, leaves out the name. Set a site URL too, since
 crawlers need the card's full address.
 

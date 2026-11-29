@@ -239,7 +239,7 @@ test('the CLI draws a social card per page from the fonts it is given and tags t
   ).rejects.toThrow('cannot read WOFF2')
 })
 
-test('og: true draws each card in the JetBrains Mono charon ships', async () => {
+test('og: true draws each card in the JetBrains Mono Charon ships', async () => {
   expect(loadFonts().map(({ name, weight }) => `${name} ${weight}`)).toEqual([
     'JetBrains Mono 400',
     'JetBrains Mono 700',

@@ -8,7 +8,7 @@ The template is the HTML shell around each page. Pass your own with
 
 The template is a [Go template](https://pkg.go.dev/text/template). A
 placeholder is a field, written with a leading dot: `{{.title}}`. Charon never
-reads text in the page as template code. A placeholder charon does not know fails the build, so a typo
+reads text in the page as template code. A placeholder Charon does not know fails the build, so a typo
 never reaches readers.
 
 ## Placeholders
@@ -37,7 +37,7 @@ never reaches readers.
 
 ## The default
 
-Start from charon's own template:
+Start from Charon's own template:
 
 ```html
 <!doctype html>

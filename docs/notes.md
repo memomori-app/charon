@@ -1,7 +1,7 @@
 ---
 title: Links, embeds and tags
 nav: Links and embeds
-description: Wikilinks, embeds, block ids, tags and frontmatter, and the placeholders charon leaves for your app to fill.
+description: Wikilinks, embeds, block ids, tags and frontmatter, and the placeholders Charon leaves for your app to fill.
 ---
 
 Charon knows nothing about your files. When a note links to or embeds another

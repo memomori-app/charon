@@ -39,7 +39,7 @@ export function docsClient(): string {
   const file = packagePath('dist/docs.js')
   if (!existsSync(file))
     throw new CharonError(
-      `${file} is missing: build charon with \`pnpm run build\` in its folder`,
+      `${file} is missing: build Charon with \`pnpm run build\` in its folder`,
     )
   return readFileSync(file, 'utf8')
 }

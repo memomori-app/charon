@@ -18,7 +18,7 @@ or to `-o`. To build a whole site from a folder, use
 | Flag                                   | Does                                                                                    |
 | -------------------------------------- | --------------------------------------------------------------------------------------- |
 | `-o, --out <file>`                     | writes to a file instead of stdout                                                      |
-| `--page`                               | wraps the HTML in a page with charon's CSS inlined                                      |
+| `--page`                               | wraps the HTML in a page with Charon's CSS inlined                                      |
 | `--title <text>`                       | the page title; defaults to the frontmatter `title`, the first `h1`, then the file name |
 | `--headings`                           | anchor links on `h2` and `h3`                                                           |
 | `--examples`                           | `example` fences as source beside output                                                |

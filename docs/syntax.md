@@ -1,10 +1,10 @@
 ---
 title: Markdown syntax
 nav: Syntax
-description: Every piece of Markdown charon reads, each with its source and output.
+description: Every piece of Markdown Charon reads, each with its source and output.
 ---
 
-Each example shows the source, then what charon renders from it. Charon reads
+Each example shows the source, then what Charon renders from it. Charon reads
 CommonMark and GFM, plus the extensions below.
 
 ## Text

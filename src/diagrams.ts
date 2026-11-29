@@ -11,7 +11,7 @@ async function loadPele() {
   try {
     return await import('pele/lazy')
   } catch {
-    throw new CharonError('diagrams need pele: install it beside charon')
+    throw new CharonError('diagrams need pele: install it beside Charon')
   }
 }
 

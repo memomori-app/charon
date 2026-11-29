@@ -3,7 +3,7 @@ title: Static pages
 description: Fill links, embeds, images and diagrams at build time with renderStaticPage, or chain its modules yourself.
 ---
 
-A page with no app behind it, such as a docs site or a blog, fills charon's
+A page with no app behind it, such as a docs site or a blog, fills Charon's
 placeholders at build time. `renderStaticPage` does it in one call:
 
 ```ts

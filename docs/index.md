@@ -47,7 +47,7 @@ Charon renders every note in [MemoMori](https://memomori.app), a Markdown
 notes app, and builds MemoMori's docs.
 
 It fills page templates and highlights `go-template` code with
-[obol](https://obol.memomori.app), Go's `text/template` for Node.js, which
+[Obol](https://obol.memomori.app), Go's `text/template` for Node.js, which
 also came out of MemoMori.
 
 ## License

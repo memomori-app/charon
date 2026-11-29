@@ -1,6 +1,6 @@
 ---
 title: Styles
-description: Import charon's CSS, follow dark mode, change colors with tokens, and use it beside Tailwind.
+description: Import Charon's CSS, follow dark mode, change colors with tokens, and use it beside Tailwind.
 ---
 
 ```css

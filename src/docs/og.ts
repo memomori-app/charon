@@ -80,7 +80,7 @@ async function renderers() {
     return { satori, Resvg }
   } catch {
     throw new CharonError(
-      'social cards need satori and @resvg/resvg-js: install them beside charon',
+      'social cards need satori and @resvg/resvg-js: install them beside Charon',
     )
   }
 }

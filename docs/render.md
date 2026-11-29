@@ -91,7 +91,7 @@ const tokens = md.parse(source, {})
 
 `createMarkdown` returns a new instance each time, so your changes stay yours.
 It parses the text as is; run it through `preprocessSource` first to get
-charon's wikilinks, embeds, block ids and comments, as `renderToHtml` does.
+Charon's wikilinks, embeds, block ids and comments, as `renderToHtml` does.
 
 ## Errors
 

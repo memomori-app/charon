@@ -1,11 +1,11 @@
 ---
 title: Labels and styles
-description: Translate the words charon writes around a page, restyle the docs theme and change its font.
+description: Translate the words Charon writes around a page, restyle the docs theme and change its font.
 ---
 
 ## Labels
 
-`labels` replaces any of the words charon writes around a page. Set `lang`
+`labels` replaces any of the words Charon writes around a page. Set `lang`
 beside it, for the `lang` attribute and the date format:
 
 ```json
@@ -43,16 +43,16 @@ Charon fills in `{heading}` and `{count}`:
 
 ## Styles
 
-`docs-site.css` is the whole default theme: charon's page styles, the module
+`docs-site.css` is the whole default theme: Charon's page styles, the module
 styles, `docs.css` and `docs-layout.css`.
 
 - `docs.css` styles the title row, the sidebar, "On this page", previous and
   next, and the search dialog, all from the `--charon-*`
   [tokens](../styles.md#colors).
 - `docs-layout.css` lays out the three columns and sets the font.
-- `fonts.css` declares JetBrains Mono, which charon ships.
+- `fonts.css` declares JetBrains Mono, which Charon ships.
 
-Change colors through the tokens, as on any charon page. The search dialog
+Change colors through the tokens, as on any Charon page. The search dialog
 takes four tokens of its own, each with a fallback:
 
 | Token                          | Used for                 | Fallback                          |

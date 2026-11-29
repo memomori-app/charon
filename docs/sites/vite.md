@@ -1,7 +1,7 @@
 ---
 title: Build with Vite
 nav: Vite
-description: Render docs pages inside your own Vite site with the charon Vite plugin.
+description: Render docs pages inside your own Vite site with the Charon Vite plugin.
 ---
 
 ```ts
@@ -13,7 +13,7 @@ export default defineConfig({
 })
 ```
 
-That is a whole site in charon's default theme, served at `/docs` from the
+That is a whole site in Charon's default theme, served at `/docs` from the
 `docs/` folder. It needs no HTML file per page: each page is a Vite entry made
 from its Markdown, so your other plugins' `transformIndexHtml` hooks run on it.
 In dev it re-renders when a page, an asset or the template changes.
@@ -24,7 +24,7 @@ In dev it re-renders when a page, an asset or the template changes.
 | ---------- | --------------------- | --------------------------------------------------- |
 | `dir`      | `docs`                | content folder, from the Vite root                  |
 | `route`    | `/<dir>`              | where the site is served; `/` for the whole site    |
-| `template` | charon's own          | path of the page template, from the Vite root       |
+| `template` | Charon's own          | path of the page template, from the Vite root       |
 | `assets`   | `public/<dir>/assets` | images and notes that pages embed                   |
 | `sections` | one per folder        | sidebar groups; their order sets previous and next  |
 | `siteUrl`  |                       | origin for canonical URLs and the sitemap           |

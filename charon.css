@@ -1,0 +1,376 @@
+@import 'katex/dist/katex.min.css';
+
+:where(:root) {
+  --charon-background: light-dark(#ffffff, #0a0a0a);
+  --charon-body: light-dark(oklch(26.9% 0 0), #e5e5e5);
+  --charon-headings: light-dark(oklch(20.5% 0 0), #ededed);
+  --charon-lead: light-dark(oklch(43.9% 0 0), #a3a3a3);
+  --charon-links: light-dark(oklch(20.5% 0 0), #ededed);
+  --charon-bold: light-dark(oklch(20.5% 0 0), #ededed);
+  --charon-counters: light-dark(#737373, #8f8f8f);
+  --charon-bullets: light-dark(oklch(87% 0 0), #404040);
+  --charon-hr: light-dark(#e5e5e5, #262626);
+  --charon-quotes: light-dark(oklch(20.5% 0 0), #ededed);
+  --charon-quote-borders: light-dark(#e5e5e5, #262626);
+  --charon-captions: light-dark(#737373, #8f8f8f);
+  --charon-kbd: light-dark(oklch(20.5% 0 0), #ededed);
+  --charon-code: light-dark(oklch(20.5% 0 0), #ededed);
+  --charon-code-inline-background: light-dark(oklch(97% 0 0), #262626);
+  --charon-th-borders: light-dark(oklch(87% 0 0), #404040);
+  --charon-td-borders: light-dark(#e5e5e5, #262626);
+  --charon-wiki-broken: light-dark(#d1242f, #ff7b72);
+  --charon-wiki-ambiguous: light-dark(#9a6700, #e3b341);
+  --charon-tag: light-dark(
+    oklch(49.6% 0.265 301.924),
+    oklch(71.4% 0.203 305.504)
+  );
+  --charon-callout-note: light-dark(#2a78d6, #3987e5);
+  --charon-callout-tip: light-dark(
+    oklch(62.7% 0.194 149.214),
+    oklch(79.2% 0.209 151.711)
+  );
+  --charon-callout-important: light-dark(
+    oklch(62.7% 0.265 303.9),
+    oklch(71.4% 0.203 305.504)
+  );
+  --charon-callout-warning: light-dark(#eda100, #c98500);
+  --charon-callout-danger: light-dark(
+    oklch(57.7% 0.245 27.325),
+    oklch(70.4% 0.191 22.216)
+  );
+  --charon-callout-quote: light-dark(#737373, #8f8f8f);
+  --charon-code-background: light-dark(oklch(0.97 0 0), #0d1117);
+  --charon-code-foreground: light-dark(#24292f, #c9d1d9);
+  --charon-code-token: light-dark(#24292f, #c9d1d9);
+  --charon-code-comment: light-dark(#6e7781, #8b949e);
+  --charon-code-keyword: light-dark(#cf222e, #ff7b72);
+  --charon-code-deleted: light-dark(#cf222e, #ff7b72);
+  --charon-code-attr: light-dark(#0550ae, #79c0ff);
+  --charon-code-heading: light-dark(#0550ae, #79c0ff);
+  --charon-code-literal: light-dark(#0550ae, #79c0ff);
+  --charon-code-number: light-dark(#0550ae, #79c0ff);
+  --charon-code-property: light-dark(#0550ae, #79c0ff);
+  --charon-code-command: light-dark(#8250df, #d2a8ff);
+  --charon-code-function: light-dark(#8250df, #d2a8ff);
+  --charon-code-operator: light-dark(#8250df, #d2a8ff);
+  --charon-code-code-inline: light-dark(#953800, #ffa657);
+  --charon-code-type: light-dark(#953800, #ffa657);
+  --charon-code-variable: light-dark(#953800, #ffa657);
+  --charon-code-string: light-dark(#0a7f64, #a5d6ff);
+  --charon-code-selector: light-dark(#116329, #7ee787);
+  --charon-code-tag: light-dark(#116329, #7ee787);
+  --charon-code-inserted: light-dark(#1a7f37, #7ee787);
+  --charon-code-link: light-dark(#0969da, #58a6ff);
+  --charon-code-meta: light-dark(#57606a, #8b949e);
+}
+
+.charon pre {
+  background-color: var(--charon-code-background);
+  color: var(--charon-code-foreground);
+}
+
+.charon :not(pre) > code {
+  padding: 0.2em 0.4em;
+  border-radius: 6px;
+  background-color: var(--charon-code-inline-background);
+  color: var(--charon-code);
+  font-weight: inherit;
+}
+
+.charon .katex-block {
+  display: flex;
+}
+
+pre.tm-code {
+  position: relative;
+}
+
+.copy-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  padding: 5px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.copy-button .check-icon,
+.copy-button[data-copied] .copy-icon {
+  display: none;
+}
+
+.copy-button[data-copied] .check-icon {
+  display: block;
+}
+
+.copy-button:hover {
+  background: color-mix(in oklch, currentColor 10%, transparent);
+}
+
+pre.tm-code:hover .copy-button {
+  opacity: 1;
+}
+
+.copy-button:focus-visible {
+  opacity: 1;
+}
+
+:where(.mermaid) {
+  --pele-bg: var(--charon-background);
+  --pele-fg: var(--charon-headings);
+  --pele-muted: var(--charon-captions);
+  --pele-line: light-dark(oklch(37.1% 0 0), #d4d4d4);
+  --pele-surface: light-dark(oklch(97% 0 0), #262626);
+  --pele-surface-alt: light-dark(oklch(92.2% 0 0), #404040);
+  --pele-border: light-dark(oklch(70.8% 0 0), #737373);
+  --pele-accent: light-dark(
+    oklch(62.7% 0.265 303.9),
+    oklch(71.4% 0.203 305.504)
+  );
+  --pele-critical: light-dark(
+    oklch(57.7% 0.245 27.325),
+    oklch(70.4% 0.191 22.216)
+  );
+  --pele-error: var(--pele-critical);
+  --pele-series-1: light-dark(#2a78d6, #3987e5);
+  --pele-series-2: light-dark(#eb6834, #d95926);
+  --pele-series-3: light-dark(#1baf7a, #199e70);
+  --pele-series-4: light-dark(#eda100, #c98500);
+  --pele-series-5: light-dark(#e87ba4, #d55181);
+  --pele-series-6: #008300;
+  --pele-series-7: light-dark(#6250d6, #9085e9);
+  --pele-series-8: light-dark(#e34948, #e66767);
+}
+
+div.embed-container,
+.mermaid {
+  position: relative;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+span.embed-container {
+  position: relative;
+}
+
+.geojson-map-frame {
+  height: 20rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.block-anchor {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+.iframe-container {
+  display: block;
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.iframe-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+a.wiki-link-broken {
+  color: var(--charon-wiki-broken);
+  cursor: default;
+}
+
+a.wiki-link-ambiguous {
+  color: var(--charon-wiki-ambiguous);
+}
+
+.charon table {
+  overflow-x: auto;
+  display: block;
+}
+
+.charon tbody td,
+.charon tfoot td {
+  vertical-align: top;
+}
+
+.charon thead th {
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.charon td img {
+  margin: 0;
+}
+
+.charon .th-token {
+  color: var(--charon-code-token);
+}
+.charon .th-comment {
+  color: var(--charon-code-comment);
+}
+.charon .th-keyword {
+  color: var(--charon-code-keyword);
+}
+.charon .th-deleted {
+  color: var(--charon-code-deleted);
+}
+.charon .th-attr {
+  color: var(--charon-code-attr);
+}
+.charon .th-heading {
+  color: var(--charon-code-heading);
+}
+.charon .th-literal {
+  color: var(--charon-code-literal);
+}
+.charon .th-number {
+  color: var(--charon-code-number);
+}
+.charon .th-property {
+  color: var(--charon-code-property);
+}
+.charon .th-command {
+  color: var(--charon-code-command);
+}
+.charon .th-function {
+  color: var(--charon-code-function);
+}
+.charon .th-operator {
+  color: var(--charon-code-operator);
+}
+.charon .th-code-inline {
+  color: var(--charon-code-code-inline);
+}
+.charon .th-type {
+  color: var(--charon-code-type);
+}
+.charon .th-variable {
+  color: var(--charon-code-variable);
+}
+.charon .th-string {
+  color: var(--charon-code-string);
+}
+.charon .th-selector {
+  color: var(--charon-code-selector);
+}
+.charon .th-tag {
+  color: var(--charon-code-tag);
+}
+.charon .th-inserted {
+  color: var(--charon-code-inserted);
+}
+.charon .th-link {
+  color: var(--charon-code-link);
+}
+.charon .th-meta {
+  color: var(--charon-code-meta);
+}
+
+.charon .callout {
+  --callout: var(--charon-callout-note);
+  border-inline-start-color: var(--callout);
+  color: inherit;
+  font-style: normal;
+  font-weight: inherit;
+}
+
+.charon details.callout {
+  margin-block: 1.6em;
+  padding-inline-start: 1em;
+  border-inline-start: 0.25rem solid var(--callout);
+}
+
+.charon .callout-tip {
+  --callout: var(--charon-callout-tip);
+}
+
+.charon .callout-important {
+  --callout: var(--charon-callout-important);
+}
+
+.charon .callout-warning {
+  --callout: var(--charon-callout-warning);
+}
+
+.charon .callout-danger {
+  --callout: var(--charon-callout-danger);
+}
+
+.charon .callout-quote {
+  --callout: var(--charon-callout-quote);
+}
+
+.charon .callout > .callout-title {
+  margin-block: 0 0.25em;
+  color: var(--callout);
+  font-weight: 600;
+}
+
+.charon .callout > summary.callout-title {
+  cursor: pointer;
+  list-style: none;
+}
+
+.charon .callout > summary.callout-title::-webkit-details-marker {
+  display: none;
+}
+
+.charon .callout > summary.callout-title::after {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-inline-start: 0.6em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.1em) rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.charon details.callout[open] > summary.callout-title::after {
+  transform: translateY(-0.2em) rotate(45deg);
+}
+
+.charon details.callout:not([open]) > .callout-title {
+  margin-bottom: 0;
+}
+
+.charon .callout > .callout-title + * {
+  margin-top: 0;
+}
+
+.charon .callout > :last-child {
+  margin-bottom: 0;
+}
+
+.charon a.tag {
+  color: var(--charon-tag);
+  font-weight: inherit;
+  text-decoration: none;
+  cursor: default;
+}
+
+.charon[data-tag-links] a.tag {
+  cursor: pointer;
+}
+
+.charon[data-tag-links] a.tag:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

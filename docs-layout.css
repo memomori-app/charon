@@ -1,0 +1,45 @@
+:where(:root) {
+  --charon-docs-font: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--charon-docs-font);
+  color: var(--charon-body);
+  background: var(--charon-background);
+}
+
+:is(code, kbd, pre, samp) {
+  font-family: inherit;
+  font-variant-ligatures: none;
+}
+
+.charon-docs-layout {
+  display: grid;
+  gap: 2rem;
+  max-width: 88rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 5rem;
+}
+
+.charon-docs-main {
+  min-width: 0;
+}
+
+@media (width >= 40rem) {
+  .charon-docs-layout {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 3rem;
+    padding-top: 3rem;
+  }
+}
+
+@media (width >= 80rem) {
+  .charon-docs-layout {
+    grid-template-columns: 11rem minmax(0, 1fr) 13rem;
+  }
+}

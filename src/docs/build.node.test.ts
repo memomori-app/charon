@@ -1,0 +1,426 @@
+import { execFileSync } from 'node:child_process'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+import { expect, test } from 'vitest'
+import { CharonError } from '../errors.ts'
+import { packagePath } from '../package-files.ts'
+import { createDocs } from './build.ts'
+import { buildSite } from './cli.ts'
+import { loadFonts } from './og.ts'
+
+function folder(files: Record<string, string>) {
+  const dir = mkdtempSync(join(tmpdir(), 'charon-docs-'))
+  for (const [path, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true })
+    writeFileSync(join(dir, path), body)
+  }
+  return dir
+}
+
+const template = packagePath('docs-template.html')
+
+test('pages link to each other by file path or wikilink, and examples keep theirs as shown', async () => {
+  const dir = folder({
+    'index.md':
+      '# Home\n\nSee [the guide](guide/start.md#steps) and [[start|Start]].',
+    'guide/start.md':
+      '# Start\n\n## Steps\n\nBack [home](../index.md).\n\n```example\n[[Trip plan]]\n```',
+  })
+  const docs = createDocs({ dir, template, name: 'Mine' })
+  const home = (await docs.page('/'))!
+  expect(home).toContain('<title>Home — Mine</title>')
+  expect(home).toContain('<a href="/guide/start#steps">the guide</a>')
+  expect(home).toContain(
+    '<a href="/guide/start" class="wiki-link" data-link-id="start|Start">Start</a>',
+  )
+  const start = (await docs.page('/guide/start'))!
+  expect(start).toContain('<a href="/">home</a>')
+  expect(start).toContain('<a class="wiki-link" data-link-id="Trip plan">')
+  expect(await docs.check()).toEqual([])
+})
+
+test('a page titled like the site names it once, a page with no description has no description tag, and every page links the icon', async () => {
+  const dir = folder({
+    'index.md': '# Acme',
+    'start.md': '---\ndescription: Begin.\n---\n# Start',
+  })
+  const docs = createDocs({ dir, template, name: 'ACME', icon: '/i.svg' })
+  const home = (await docs.page('/'))!
+  expect(home).toContain('<title>Acme</title>')
+  expect(home).toContain('<link rel="icon" href="/i.svg">')
+  expect(home).not.toContain('name="description"')
+  const start = (await docs.page('/start'))!
+  expect(start).toContain('<title>Start — ACME</title>')
+  expect(start).toContain('<meta name="description" content="Begin.">')
+})
+
+test('a link to no page fails the check, and so does a missing anchor', async () => {
+  const dir = folder({
+    'index.md': '# Home\n\n[gone](gone.md) [[Nowhere]] [anchor](/#nope)',
+  })
+  expect(await createDocs({ dir, template }).check()).toEqual([
+    '/: broken link gone.md',
+    '/: broken link [[Nowhere]]',
+    '/: broken link /#nope',
+  ])
+})
+
+test('the site serves search, llms.txt, Markdown copies and, with a site URL, a sitemap', async () => {
+  const dir = folder({
+    'index.md': '---\ndescription: Hi.\n---\n# Home\n\nWords.',
+  })
+  const docs = createDocs({
+    dir,
+    template,
+    base: '/docs',
+    siteUrl: 'https://x.dev',
+  })
+  expect(docs.fileRoutes()).toEqual([
+    '/docs/search-index.json',
+    '/docs/llms.txt',
+    '/docs/llms-full.txt',
+    '/docs/sitemap.xml',
+    '/docs.md',
+  ])
+  expect(
+    JSON.parse(String((await docs.file('/docs/search-index.json'))!.body)),
+  ).toEqual([
+    { id: 0, route: '/docs', title: 'Home', heading: '', text: 'Hi. Words.' },
+  ])
+  expect((await docs.file('/docs/llms.txt'))!.body).toContain(
+    '- [Home](https://x.dev/docs.md): Hi.',
+  )
+  expect(createDocs({ dir, template }).fileRoutes()).not.toContain(
+    '/sitemap.xml',
+  )
+})
+
+test('the build writes pages, files, assets and the bundled styles and script under the base', async () => {
+  const dir = folder({
+    'index.md': '# Home\n\n![Fuji](/docs/assets/fuji.webp)',
+    'assets/fuji.webp': 'image',
+    'charon.json': JSON.stringify({ name: 'From config', base: '/docs' }),
+  })
+  const out = join(dir, 'site')
+  const { pages } = await buildSite({
+    dir,
+    config: {
+      ...JSON.parse(readFileSync(join(dir, 'charon.json'), 'utf8')),
+      out,
+    },
+    client: () => 'console.log("client")',
+  })
+  expect(pages).toBe(1)
+  const html = readFileSync(join(out, 'docs/index.html'), 'utf8')
+  expect(html).toContain('<title>Home — From config</title>')
+  expect(html).toContain('<img alt="Fuji" src="/docs/assets/fuji.webp">')
+  expect(html).toContain('href="/docs/_charon/docs.css"')
+  expect(readFileSync(join(out, 'docs/assets/fuji.webp'), 'utf8')).toBe('image')
+  expect(readFileSync(join(out, 'docs/_charon/docs.js'), 'utf8')).toContain(
+    'client',
+  )
+  expect(readFileSync(join(out, 'docs/_charon/docs.css'), 'utf8')).toContain(
+    '.charon-docs-layout',
+  )
+  expect(existsSync(join(out, 'docs.md'))).toBe(true)
+  expect(existsSync(join(out, 'docs/assets/index.html'))).toBe(false)
+})
+
+test('the CLI site ships every font its stylesheet names, beside the stylesheet', async () => {
+  const dir = folder({ 'index.md': 'Hello' })
+  const out = join(dir, 'site')
+  await buildSite({ dir, config: { out }, client: () => '' })
+
+  const css = readFileSync(join(out, '_charon/docs.css'), 'utf8')
+  const fonts = [...css.matchAll(/url\('\.\/(fonts\/[^']+)'\)/g)].map(
+    (match) => match[1]!,
+  )
+  expect(fonts.length).toBeGreaterThan(0)
+  expect(css).toContain('font-family: var(--charon-docs-font)')
+  for (const font of fonts)
+    expect(existsSync(join(out, '_charon', font)), font).toBe(true)
+})
+
+test('a broken link stops the build before anything is written', async () => {
+  const dir = folder({ 'index.md': '[[Nowhere]]' })
+  const out = join(dir, 'site')
+  await expect(
+    buildSite({ dir, config: { out }, client: () => '' }),
+  ).rejects.toThrow('broken link [[Nowhere]]')
+  expect(existsSync(out)).toBe(false)
+})
+
+test('an image beside a page is served from the docs folder, and one that climbs out fails with its page named', async () => {
+  const dir = folder({
+    'index.md': '# Home',
+    'guide/start.md':
+      '# Start\n\n![Shot](<img/shot one.png>) ![Up](../logo.svg)',
+    'guide/img/shot one.png': 'png',
+    'logo.svg': '<svg/>',
+    'charon.json': '{}',
+  })
+  const docs = createDocs({
+    dir,
+    template,
+    base: '/docs',
+    exclude: [join(dir, 'charon.json')],
+  })
+  const page = (await docs.page('/docs/guide/start'))!
+  expect(page).toContain(
+    '<img alt="Shot" src="/docs/guide/img/shot%20one.png">',
+  )
+  expect(page).toContain('<img alt="Up" src="/docs/logo.svg">')
+  expect(docs.fileRoutes()).toContain('/docs/guide/img/shot one.png')
+  expect(docs.fileRoutes()).not.toContain('/docs/charon.json')
+  expect(await docs.file('/docs/logo.svg')).toMatchObject({
+    type: 'image/svg+xml',
+  })
+
+  const outside = folder({ 'index.md': '![x](../secret.png)' })
+  await expect(
+    createDocs({ dir: outside, template }).page('/'),
+  ).rejects.toThrow('index.md: image ../secret.png is outside the docs folder')
+  const missing = createDocs({
+    dir: folder({ 'index.md': '![x](gone.png) ![y](lost.png)' }),
+    template,
+  })
+  expect(await missing.page('/')).toContain('data-blob-path="gone.png"')
+  expect(await missing.check()).toEqual([
+    '/: broken image gone.png',
+    '/: broken image lost.png',
+  ])
+})
+
+test('the CLI draws a social card per page from the fonts it is given and tags the page with it', async () => {
+  const font = (name: string) =>
+    createRequire(import.meta.url).resolve(`katex/dist/fonts/${name}`)
+  const dir = folder({ 'index.md': '---\ndescription: Hi.\n---\n# Home' })
+  const out = join(dir, 'site')
+  await buildSite({
+    dir,
+    config: {
+      out,
+      siteUrl: 'https://x.dev',
+      og: {
+        fonts: [
+          { path: font('KaTeX_Main-Regular.ttf') },
+          { path: font('KaTeX_Main-Bold.ttf') },
+        ],
+      },
+    },
+    client: () => '',
+  })
+  const png = readFileSync(join(out, 'og.png'))
+  expect(png.subarray(1, 4).toString()).toBe('PNG')
+  const html = readFileSync(join(out, 'index.html'), 'utf8')
+  expect(html).toContain(
+    '<meta property="og:image" content="https://x.dev/og.png">',
+  )
+  expect(html).toContain(
+    '<meta name="twitter:card" content="summary_large_image">',
+  )
+  expect(html).toContain('<meta property="og:description" content="Hi.">')
+
+  await expect(
+    buildSite({
+      dir,
+      config: { out, og: { fonts: [{ path: 'a.woff2' }] } },
+      client: () => '',
+    }),
+  ).rejects.toThrow('cannot read WOFF2')
+})
+
+test('og: true draws each card in the JetBrains Mono charon ships', async () => {
+  expect(loadFonts().map(({ name, weight }) => `${name} ${weight}`)).toEqual([
+    'JetBrains Mono 400',
+    'JetBrains Mono 700',
+  ])
+  const dir = folder({ 'index.md': '# Home' })
+  const out = join(dir, 'site')
+  await buildSite({
+    dir,
+    config: { out, siteUrl: 'https://x.dev', og: true },
+    client: () => '',
+  })
+  expect(readFileSync(join(out, 'og.png')).subarray(1, 4).toString()).toBe(
+    'PNG',
+  )
+  expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain(
+    '<meta property="og:image" content="https://x.dev/og.png">',
+  )
+})
+
+test('a hidden page is built and linkable but missing from the nav, the steps, search, llms.txt and the sitemap', async () => {
+  const dir = folder({
+    'index.md': '# Home\n\n[hush](secret.md)',
+    'next.md': '# Next',
+    'secret.md': '---\nhidden: true\n---\n# Secret\n\nShh.',
+  })
+  const docs = createDocs({ dir, template, siteUrl: 'https://x.dev' })
+  expect(docs.pageRoutes()).toEqual(['/', '/next', '/secret'])
+  const secret = (await docs.page('/secret'))!
+  expect(secret).toContain('Shh.')
+  expect(secret).not.toContain('data-charon-docs-step')
+  expect(await docs.page('/')).not.toContain('>Secret</a></li>')
+  for (const route of [
+    '/search-index.json',
+    '/llms.txt',
+    '/llms-full.txt',
+    '/sitemap.xml',
+  ])
+    expect(String((await docs.file(route))!.body)).not.toMatch(/Shh|Secret/)
+  expect(await docs.check()).toEqual([])
+})
+
+test('the template fails on a placeholder it does not know, and the card image is empty without og', async () => {
+  const dir = folder({
+    'index.md': '# Home',
+    'page.html': '<meta content="{{.image}}">{{.content}}',
+    'typo.html': 'one\n{{.titel}}',
+  })
+  expect(
+    await createDocs({
+      dir,
+      template: join(dir, 'page.html'),
+      exclude: [join(dir, 'page.html'), join(dir, 'typo.html')],
+    }).page('/'),
+  ).toContain('<meta content="">')
+  const typo = createDocs({ dir, template: join(dir, 'typo.html') }).page('/')
+  await expect(typo).rejects.toThrow(CharonError)
+  await expect(typo).rejects.toThrow(
+    'template: typo.html:2:2: executing "typo.html" at <.titel>: map has no entry for key "titel"; the template can use {{.lang}}, {{.name}}, {{.title}},',
+  )
+})
+
+test('the template is a Go template, so it can branch, loop and define blocks', async () => {
+  const dir = folder({
+    'index.md': '---\ndescription: Start here\n---\n# Home',
+    'bare.md': '# Bare',
+    'page.html': [
+      '{{define "tag"}}<meta name="description" content="{{.}}">{{end -}}',
+      '{{with .description}}{{template "tag" .}}{{else}}<!-- none -->{{end}}',
+      '{{if eq .title "Home"}}<body class="home">{{else}}<body>{{end}}',
+      '{{.title | printf "%s!" }}{{/* a note */}}',
+    ].join('\n'),
+  })
+  const docs = createDocs({
+    dir,
+    template: join(dir, 'page.html'),
+    exclude: [join(dir, 'page.html')],
+  })
+  expect(await docs.page('/')).toBe(
+    '<meta name="description" content="Start here">\n<body class="home">\nHome!',
+  )
+  expect(await docs.page('/bare')).toBe('<!-- none -->\n<body>\nBare!')
+})
+
+test('a template in the old {{name}} form fails and says to add the dot', async () => {
+  const dir = folder({
+    'index.md': '# Home',
+    'old.html': '<h1>{{title}}</h1>',
+    'broken.html': 'a\n{{if .title}}',
+  })
+  await expect(
+    createDocs({ dir, template: join(dir, 'old.html') }).page('/'),
+  ).rejects.toThrow(
+    'template: old.html:1: function "title" not defined; write {{.title}}: a placeholder starts with a dot',
+  )
+  const broken = createDocs({ dir, template: join(dir, 'broken.html') }).page(
+    '/',
+  )
+  await expect(broken).rejects.toThrow(CharonError)
+  await expect(broken).rejects.toThrow(
+    'template: broken.html:2: unexpected EOF',
+  )
+})
+
+test('the language and labels translate the chrome around a page', async () => {
+  const dir = folder({
+    'index.md': '# Home\n\n## A\n\n## B',
+    'next.md': '# Next',
+  })
+  const page = (await createDocs({
+    dir,
+    template,
+    lang: 'ja',
+    labels: { next: '次へ', onThisPage: '目次', linkTo: '{heading}へのリンク' },
+    contents: { minHeadings: 2 },
+  }).page('/'))!
+  expect(page).toContain('<html lang="ja">')
+  expect(page).toContain('<span class="charon-docs-label">次へ</span>')
+  expect(page).toContain('<p class="charon-docs-label">目次</p>')
+  expect(page).toContain('aria-label="Aへのリンク"')
+  expect(
+    await createDocs({
+      dir: folder({ 'index.md': '## Price $&' }),
+      template,
+    }).page('/'),
+  ).toContain('aria-label="Link to Price $&amp;"')
+})
+
+test('fonts, video and other common files are served with their own type', async () => {
+  const dir = folder({
+    'index.md': '# Home',
+    'font.woff2': 'f',
+    'clip.mp4': 'v',
+    'icon.avif': 'i',
+  })
+  const docs = createDocs({ dir, template })
+  expect((await docs.file('/font.woff2'))!.type).toBe('font/woff2')
+  expect((await docs.file('/clip.mp4'))!.type).toBe('video/mp4')
+  expect((await docs.file('/icon.avif'))!.type).toBe('image/avif')
+})
+
+test('each page shows the date of the last commit that touched its own file', async () => {
+  const dir = folder({ 'index.md': '# Home', 'old.md': '# Old' })
+  const git = (args: string[], date?: string) =>
+    execFileSync('git', args, {
+      cwd: dir,
+      env: {
+        ...process.env,
+        GIT_AUTHOR_NAME: 't',
+        GIT_AUTHOR_EMAIL: 't@t',
+        GIT_COMMITTER_NAME: 't',
+        GIT_COMMITTER_EMAIL: 't@t',
+        ...(date && { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }),
+      },
+    })
+  git(['init', '-q'])
+  git(['add', '.'])
+  git(['commit', '-qm', 'one'], '2026-01-02T00:00:00Z')
+  writeFileSync(join(dir, 'index.md'), '# Home again')
+  git(['commit', '-qam', 'two'], '2026-03-04T00:00:00Z')
+  const docs = createDocs({ dir, template })
+  expect(await docs.page('/')).toContain('datetime="2026-03-04"')
+  expect(await docs.page('/old')).toContain('datetime="2026-01-02"')
+})
+
+test('a rebuild removes the pages and files the last build wrote that are gone now', async () => {
+  const dir = folder({
+    'index.md': '# Home',
+    'old.md': '# Old',
+    'old.png': 'p',
+  })
+  const out = join(dir, 'site')
+  mkdirSync(out)
+  writeFileSync(join(out, 'keep.txt'), 'mine')
+  await buildSite({ dir, config: { out }, client: () => '' })
+  expect(existsSync(join(out, 'old/index.html'))).toBe(true)
+  rmSync(join(dir, 'old.md'))
+  rmSync(join(dir, 'old.png'))
+  await buildSite({ dir, config: { out }, client: () => '' })
+  expect(existsSync(join(out, 'old'))).toBe(false)
+  expect(existsSync(join(out, 'old.md'))).toBe(false)
+  expect(existsSync(join(out, 'old.png'))).toBe(false)
+  expect(readFileSync(join(out, 'keep.txt'), 'utf8')).toBe('mine')
+  expect(existsSync(join(out, 'index.html'))).toBe(true)
+})

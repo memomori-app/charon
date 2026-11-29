@@ -1,0 +1,287 @@
+{
+  "name": "@memomori-app/charon",
+  "version": "1.0.0",
+  "description": "Renders Markdown as an HTML string in Node, a worker or the browser, and builds docs sites from a folder of Markdown.",
+  "license": "MIT",
+  "homepage": "https://charon.memomori.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/memomori-app/charon.git"
+  },
+  "bugs": "https://github.com/memomori-app/charon/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./assets": "./src/assets.ts",
+    "./callouts": "./src/callouts.ts",
+    "./delimited": "./src/delimited.ts",
+    "./diagrams": "./src/diagrams.ts",
+    "./docs/build": "./src/docs/build.ts",
+    "./docs/client": "./src/docs/client.ts",
+    "./docs/og": "./src/docs/og.ts",
+    "./docs/outputs": "./src/docs/outputs.ts",
+    "./docs/page": "./src/docs/page.ts",
+    "./docs/site": "./src/docs/site.ts",
+    "./docs/vite": "./src/docs/vite.ts",
+    "./docs/write": "./src/docs/write.ts",
+    "./embedded-maps": "./src/embedded-maps.ts",
+    "./examples": "./src/examples.ts",
+    "./frontmatter": "./src/frontmatter.ts",
+    "./geojson": "./src/geojson.ts",
+    "./geojson-map": "./src/geojson-map.ts",
+    "./heading-links": "./src/heading-links.ts",
+    "./links": "./src/links.ts",
+    "./map-style": "./src/map-style.ts",
+    "./parser": "./src/parser.ts",
+    "./render-code": "./src/render-code.ts",
+    "./source-scan": "./src/source-scan.ts",
+    "./static-page": "./src/static-page.ts",
+    "./syntax": "./src/syntax.ts",
+    "./tags": "./src/tags.ts",
+    "./toc": "./src/toc.ts",
+    "./wiki-target": "./src/wiki-target.ts",
+    "./styles.css": "./styles.css",
+    "./reset.css": "./reset.css",
+    "./typography.css": "./typography.css",
+    "./charon.css": "./charon.css",
+    "./assets.css": "./assets.css",
+    "./examples.css": "./examples.css",
+    "./heading-links.css": "./heading-links.css",
+    "./docs.css": "./docs.css",
+    "./docs-layout.css": "./docs-layout.css",
+    "./docs-template.html": "./docs-template.html",
+    "./errors": "./src/errors.ts",
+    "./docs/labels": "./src/docs/labels.ts",
+    "./docs-site.css": "./docs-site.css",
+    "./fonts.css": "./fonts.css",
+    "./scrollbars.css": "./scrollbars.css"
+  },
+  "bin": {
+    "charon": "./src/bin.ts"
+  },
+  "files": [
+    "dist",
+    "fonts",
+    "*.css",
+    "docs-template.html",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES",
+    "docs"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./assets": {
+        "types": "./dist/assets.d.ts",
+        "default": "./dist/assets.js"
+      },
+      "./callouts": {
+        "types": "./dist/callouts.d.ts",
+        "default": "./dist/callouts.js"
+      },
+      "./delimited": {
+        "types": "./dist/delimited.d.ts",
+        "default": "./dist/delimited.js"
+      },
+      "./diagrams": {
+        "types": "./dist/diagrams.d.ts",
+        "default": "./dist/diagrams.js"
+      },
+      "./docs/build": {
+        "types": "./dist/docs/build.d.ts",
+        "default": "./dist/docs/build.js"
+      },
+      "./docs/client": {
+        "types": "./dist/docs/client.d.ts",
+        "default": "./dist/docs/client.js"
+      },
+      "./docs/og": {
+        "types": "./dist/docs/og.d.ts",
+        "default": "./dist/docs/og.js"
+      },
+      "./docs/outputs": {
+        "types": "./dist/docs/outputs.d.ts",
+        "default": "./dist/docs/outputs.js"
+      },
+      "./docs/page": {
+        "types": "./dist/docs/page.d.ts",
+        "default": "./dist/docs/page.js"
+      },
+      "./docs/site": {
+        "types": "./dist/docs/site.d.ts",
+        "default": "./dist/docs/site.js"
+      },
+      "./docs/vite": {
+        "types": "./dist/docs/vite.d.ts",
+        "default": "./dist/docs/vite.js"
+      },
+      "./docs/write": {
+        "types": "./dist/docs/write.d.ts",
+        "default": "./dist/docs/write.js"
+      },
+      "./embedded-maps": {
+        "types": "./dist/embedded-maps.d.ts",
+        "default": "./dist/embedded-maps.js"
+      },
+      "./examples": {
+        "types": "./dist/examples.d.ts",
+        "default": "./dist/examples.js"
+      },
+      "./frontmatter": {
+        "types": "./dist/frontmatter.d.ts",
+        "default": "./dist/frontmatter.js"
+      },
+      "./geojson": {
+        "types": "./dist/geojson.d.ts",
+        "default": "./dist/geojson.js"
+      },
+      "./geojson-map": {
+        "types": "./dist/geojson-map.d.ts",
+        "default": "./dist/geojson-map.js"
+      },
+      "./heading-links": {
+        "types": "./dist/heading-links.d.ts",
+        "default": "./dist/heading-links.js"
+      },
+      "./links": {
+        "types": "./dist/links.d.ts",
+        "default": "./dist/links.js"
+      },
+      "./map-style": {
+        "types": "./dist/map-style.d.ts",
+        "default": "./dist/map-style.js"
+      },
+      "./parser": {
+        "types": "./dist/parser.d.ts",
+        "default": "./dist/parser.js"
+      },
+      "./render-code": {
+        "types": "./dist/render-code.d.ts",
+        "default": "./dist/render-code.js"
+      },
+      "./source-scan": {
+        "types": "./dist/source-scan.d.ts",
+        "default": "./dist/source-scan.js"
+      },
+      "./static-page": {
+        "types": "./dist/static-page.d.ts",
+        "default": "./dist/static-page.js"
+      },
+      "./syntax": {
+        "types": "./dist/syntax.d.ts",
+        "default": "./dist/syntax.js"
+      },
+      "./tags": {
+        "types": "./dist/tags.d.ts",
+        "default": "./dist/tags.js"
+      },
+      "./toc": {
+        "types": "./dist/toc.d.ts",
+        "default": "./dist/toc.js"
+      },
+      "./wiki-target": {
+        "types": "./dist/wiki-target.d.ts",
+        "default": "./dist/wiki-target.js"
+      },
+      "./styles.css": "./styles.css",
+      "./reset.css": "./reset.css",
+      "./typography.css": "./typography.css",
+      "./charon.css": "./charon.css",
+      "./assets.css": "./assets.css",
+      "./examples.css": "./examples.css",
+      "./heading-links.css": "./heading-links.css",
+      "./docs.css": "./docs.css",
+      "./docs-layout.css": "./docs-layout.css",
+      "./docs-template.html": "./docs-template.html",
+      "./errors": {
+        "types": "./dist/errors.d.ts",
+        "default": "./dist/errors.js"
+      },
+      "./docs/labels": {
+        "types": "./dist/docs/labels.d.ts",
+        "default": "./dist/docs/labels.js"
+      },
+      "./docs-site.css": "./docs-site.css",
+      "./fonts.css": "./fonts.css",
+      "./scrollbars.css": "./scrollbars.css"
+    },
+    "bin": {
+      "charon": "./dist/bin.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/declarations.js && vite build --config vite.client.config.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepack": "pnpm build",
+    "lint": "oxlint src --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
+  },
+  "dependencies": {
+    "@memomori-app/obol": "^1.0.0",
+    "@tanstack/highlight": "^0.0.11",
+    "@vscode/markdown-it-katex": "^1.1.2",
+    "entities": "^4.5.0",
+    "katex": "^0.16.47",
+    "markdown-it": "^14.3.1",
+    "markdown-it-abbr": "^2.0.0",
+    "markdown-it-attrs": "^4.5.0",
+    "markdown-it-deflist": "^3.0.1",
+    "markdown-it-emoji": "^3.1.0",
+    "markdown-it-footnote": "^4.0.0",
+    "markdown-it-ins": "^4.0.0",
+    "markdown-it-mark": "^4.0.0",
+    "markdown-it-sub": "^2.0.0",
+    "markdown-it-sup": "^2.0.0",
+    "markdown-it-task-lists": "^2.1.1",
+    "minisearch": "^7.2.0",
+    "yaml": "^2.9.0"
+  },
+  "peerDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.63.2",
+    "maplibre-gl": "^6.19.0",
+    "pele": "^1.6.0"
+  },
+  "peerDependenciesMeta": {
+    "@resvg/resvg-js": {
+      "optional": true
+    },
+    "satori": {
+      "optional": true
+    },
+    "maplibre-gl": {
+      "optional": true
+    },
+    "pele": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/geojson": "^7946.0.16",
+    "@types/markdown-it": "^14.2.0",
+    "@types/markdown-it-emoji": "^3.0.1",
+    "@types/node": "^26.6.5",
+    "@vitest/browser-playwright": "^5.1.2",
+    "maplibre-gl": "^6.19.0",
+    "pele": "^1.6.0",
+    "playwright": "^1.63.0",
+    "satori": "^0.63.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.6",
+    "vitest": "^5.1.2",
+    "oxfmt": "^0.33.0",
+    "oxlint": "^1.81.0"
+  },
+  "packageManager": "pnpm@12.15.0"
+}

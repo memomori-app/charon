@@ -1,0 +1,35 @@
+import { escapeHtml } from './escape-html.ts'
+import { openingTag, replaceElements, withClass } from './html.ts'
+
+export const LINKED_HEADING_CLASS = 'charon-heading'
+export const HEADING_ANCHOR_CLASS = 'charon-anchor'
+
+export type Heading = { level: number; id: string; text: string }
+
+export type HeadingOptions = {
+  levels?: number[]
+  anchorLabel?: (text: string) => string
+}
+
+export function linkHeadings(
+  html: string,
+  {
+    levels = [2, 3],
+    anchorLabel = (text) => `Link to ${text}`,
+  }: HeadingOptions = {},
+): { html: string; headings: Heading[] } {
+  const headings: Heading[] = []
+  const linked = replaceElements(
+    html,
+    'h[1-6]',
+    ({ tag, attributes, inner }) => {
+      const level = Number(tag.slice(1))
+      const { id } = attributes
+      if (!id || !levels.includes(level)) return undefined
+      const text = inner.replace(/<[^>]+>/g, '').trim()
+      headings.push({ level, id, text })
+      return `${openingTag(tag, withClass(attributes, LINKED_HEADING_CLASS))}${inner} <a href="#${escapeHtml(id)}" aria-label="${anchorLabel(text)}" class="${HEADING_ANCHOR_CLASS}">#</a></${tag}>`
+    },
+  )
+  return { html: linked, headings }
+}

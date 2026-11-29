@@ -1,0 +1,22 @@
+.charon .charon-embed-image {
+  display: block;
+  margin-block: 1rem;
+}
+
+.charon .charon-embed-image img {
+  margin-block: 0;
+}
+
+.charon .charon-embed-note {
+  margin-block: 1rem;
+  border-left: 2px solid var(--charon-hr);
+  padding-left: 1rem;
+}
+
+.charon .charon-embed-note > :first-child {
+  margin-top: 0;
+}
+
+.charon .charon-embed-note > :last-child {
+  margin-bottom: 0;
+}

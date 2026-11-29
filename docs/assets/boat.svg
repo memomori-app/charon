@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" role="img" aria-label="A boat on a river">
+  <rect width="120" height="80" fill="#1e293b"/>
+  <path d="M0 62 Q15 56 30 62 T60 62 T90 62 T120 62 V80 H0Z" fill="#334155"/>
+  <path d="M22 50 H98 L86 62 H34Z" fill="#a16207"/>
+  <path d="M60 14 V50" stroke="#e2e8f0" stroke-width="2"/>
+  <path d="M60 18 L84 46 H60Z" fill="#e2e8f0"/>
+  <circle cx="94" cy="18" r="7" fill="#fde68a"/>
+</svg>

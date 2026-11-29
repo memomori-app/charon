@@ -1,0 +1,27 @@
+{
+  "name": "Charon",
+  "siteUrl": "https://charon.memomori.app",
+  "og": true,
+  "icon": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💀</text></svg>",
+  "sections": [
+    { "title": "Start", "pages": ["", "install"] },
+    { "title": "Write", "pages": ["syntax", "notes", "code"] },
+    {
+      "title": "Render",
+      "pages": ["render", "fences", "static-pages", "cli", "styles"]
+    },
+    {
+      "title": "Docs sites",
+      "pages": [
+        "sites",
+        "sites/pages",
+        "sites/vite",
+        "sites/template",
+        "sites/search",
+        "sites/social-cards",
+        "sites/labels"
+      ]
+    },
+    { "title": "Reference", "pages": ["modules"] }
+  ]
+}

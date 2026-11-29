@@ -1,0 +1,164 @@
+import {
+  Map as MapLibreMap,
+  NavigationControl,
+  Popup,
+  setWorkerUrl,
+  type ExpressionSpecification,
+  type GeoJSONSource,
+} from 'maplibre-gl'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import type { FeatureCollection } from 'geojson'
+import type { Bounds } from './geojson.ts'
+import type { MapStyle } from './map-style.ts'
+
+export { tileStyle, type MapStyle } from './map-style.ts'
+
+setWorkerUrl(new URL(workerUrl, location.href).href)
+
+const SOURCE = 'geojson'
+const LAYERS = ['geojson-fill', 'geojson-line', 'geojson-point']
+
+export type GeojsonMap = MapLibreMap
+
+export function drawGeojsonMap(
+  container: HTMLElement,
+  options: {
+    style: MapStyle
+    collection: FeatureCollection
+    bounds: Bounds | null
+    cooperativeGestures?: boolean
+    onLoad?: (map: GeojsonMap) => void
+    onStyleError?: () => void
+  },
+): GeojsonMap {
+  const { style, collection, bounds } = options
+  const map = new MapLibreMap({
+    container,
+    style,
+    ...(bounds
+      ? { bounds, fitBoundsOptions: { padding: 40, maxZoom: 15 } }
+      : { center: [0, 20], zoom: 1 }),
+    attributionControl: { compact: true },
+    cooperativeGestures: options.cooperativeGestures ?? false,
+  })
+
+  map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
+  let styled = false
+  map.once('style.load', () => {
+    styled = true
+  })
+  map.on('error', () => {
+    if (!styled) options.onStyleError?.()
+  })
+  map.on('load', () => {
+    addFeatureLayers(map, collection, accentColor(container))
+    options.onLoad?.(map)
+  })
+  map.on('click', (event) => {
+    const feature = map.queryRenderedFeatures(event.point, {
+      layers: LAYERS,
+    })[0]
+    const entries = Object.entries(feature?.properties ?? {})
+    if (entries.length === 0) return
+    new Popup({ maxWidth: '320px' })
+      .setLngLat(event.lngLat)
+      .setDOMContent(propertyList(entries))
+      .addTo(map)
+  })
+  for (const layer of LAYERS) {
+    map.on('mouseenter', layer, () => {
+      map.getCanvas().style.cursor = 'pointer'
+    })
+    map.on('mouseleave', layer, () => {
+      map.getCanvas().style.cursor = ''
+    })
+  }
+  return map
+}
+
+export function setGeojson(map: GeojsonMap, collection: FeatureCollection) {
+  map.getSource<GeoJSONSource>(SOURCE)?.setData(collection)
+}
+
+function addFeatureLayers(
+  map: MapLibreMap,
+  collection: FeatureCollection,
+  accent: string,
+) {
+  const styled = (property: string): ExpressionSpecification => [
+    'to-color',
+    ['get', property],
+    accent,
+  ]
+  const geometryIn = (types: string[]): ExpressionSpecification => [
+    'in',
+    ['geometry-type'],
+    ['literal', types],
+  ]
+
+  map.addSource(SOURCE, { type: 'geojson', data: collection })
+  map.addLayer({
+    id: 'geojson-fill',
+    type: 'fill',
+    source: SOURCE,
+    filter: geometryIn(['Polygon', 'MultiPolygon']),
+    paint: { 'fill-color': styled('fill'), 'fill-opacity': 0.2 },
+  })
+  map.addLayer({
+    id: 'geojson-line',
+    type: 'line',
+    source: SOURCE,
+    filter: geometryIn([
+      'LineString',
+      'MultiLineString',
+      'Polygon',
+      'MultiPolygon',
+    ]),
+    paint: { 'line-color': styled('stroke'), 'line-width': 2 },
+  })
+  map.addLayer({
+    id: 'geojson-point',
+    type: 'circle',
+    source: SOURCE,
+    filter: geometryIn(['Point', 'MultiPoint']),
+    paint: {
+      'circle-color': styled('marker-color'),
+      'circle-radius': 6,
+      'circle-stroke-color': '#ffffff',
+      'circle-stroke-width': 2,
+    },
+  })
+}
+
+function accentColor(element: HTMLElement): string {
+  const probe = document.createElement('span')
+  probe.style.color = 'var(--theme-accent)'
+  element.append(probe)
+  const computed = getComputedStyle(probe).color
+  probe.remove()
+
+  const context = document.createElement('canvas').getContext('2d')
+  if (!context) return '#8b5cf6'
+  context.fillStyle = computed
+  context.fillRect(0, 0, 1, 1)
+  const [r, g, b] = context.getImageData(0, 0, 1, 1).data
+  return `rgb(${r}, ${g}, ${b})`
+}
+
+function propertyList(entries: [string, unknown][]): HTMLElement {
+  const list = document.createElement('dl')
+  list.style.cssText =
+    'display:grid;grid-template-columns:auto 1fr;gap:0.25rem 0.75rem;margin:0;font-size:0.75rem;line-height:1rem'
+  for (const [key, value] of entries) {
+    const term = document.createElement('dt')
+    term.style.cssText = 'margin:0;font-weight:600'
+    term.textContent = key
+    const detail = document.createElement('dd')
+    detail.style.cssText = 'margin:0;overflow-wrap:break-word'
+    detail.textContent =
+      typeof value === 'string' ? value : JSON.stringify(value)
+    list.append(term, detail)
+  }
+  return list
+}

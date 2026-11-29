@@ -1,0 +1,111 @@
+import { decodeHTMLAttribute } from 'entities'
+import { escapeHtml } from './escape-html.ts'
+
+const ATTRIBUTES = `(?:"[^"]*"|'[^']*'|[^'">])*`
+const ATTRIBUTE_RE =
+  /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g
+
+export type Attributes = Record<string, string>
+
+export type Rewritten = { html: string; broken: string[] }
+
+function attributesOf(text: string): Attributes {
+  const attributes: Attributes = {}
+  for (const [, name, double, single, bare] of text.matchAll(ATTRIBUTE_RE))
+    attributes[name!.toLowerCase()] = decodeHTMLAttribute(
+      double ?? single ?? bare ?? '',
+    )
+  return attributes
+}
+
+export function hasClass(attributes: Attributes, name: string): boolean {
+  return (attributes.class ?? '').split(/\s+/).includes(name)
+}
+
+export function withClass(attributes: Attributes, name: string): Attributes {
+  return {
+    ...attributes,
+    class: attributes.class ? `${attributes.class} ${name}` : name,
+  }
+}
+
+export type Element = {
+  tag: string
+  attributes: Attributes
+  inner: string
+  whole: string
+  index: number
+}
+
+function find(html: string, tags: string, inner: string): Element[] {
+  const re = new RegExp(`<(${tags})\\b(${ATTRIBUTES})>(${inner})<\\/\\1>`, 'gi')
+  return [...html.matchAll(re)].map((match) => ({
+    tag: match[1]!.toLowerCase(),
+    attributes: attributesOf(match[2]!),
+    inner: match[3]!,
+    whole: match[0],
+    index: match.index,
+  }))
+}
+
+function splice(
+  html: string,
+  found: Element[],
+  next: (string | undefined)[],
+): string {
+  let result = ''
+  let at = 0
+  found.forEach((element, i) => {
+    if (next[i] === undefined) return
+    result += html.slice(at, element.index) + next[i]
+    at = element.index + element.whole.length
+  })
+  return result + html.slice(at)
+}
+
+export function elements(html: string, tags: string): Element[] {
+  return find(html, tags, '[\\s\\S]*?')
+}
+
+export function replaceElements(
+  html: string,
+  tags: string,
+  replace: (element: Element) => string | undefined,
+): string {
+  const found = elements(html, tags)
+  return splice(html, found, found.map(replace))
+}
+
+export async function replaceEmptyElements(
+  html: string,
+  tags: string,
+  replace: (element: Element) => Promise<string | undefined>,
+): Promise<string> {
+  const found = find(html, tags, '')
+  const next: (string | undefined)[] = []
+  for (const element of found) next.push(await replace(element))
+  return splice(html, found, next)
+}
+
+export function replaceOpeningTags(
+  html: string,
+  tags: string,
+  replace: (
+    tag: string,
+    attributes: Attributes,
+    whole: string,
+  ) => string | undefined,
+): string {
+  return html.replace(
+    new RegExp(`<(${tags})\\b(${ATTRIBUTES})>`, 'gi'),
+    (whole, tag: string, text: string) =>
+      replace(tag.toLowerCase(), attributesOf(text), whole) ?? whole,
+  )
+}
+
+export function openingTag(tag: string, attributes: Attributes): string {
+  const text = Object.entries(attributes)
+    .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
+    .join('')
+  return `<${tag}${text}>`
+}

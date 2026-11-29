@@ -1,0 +1,29 @@
+.charon-heading .charon-anchor {
+  font-weight: 400;
+  color: var(--charon-captions);
+  text-decoration: none;
+  opacity: 0;
+  transition:
+    color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.charon-heading .charon-anchor:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .charon-heading .charon-anchor:hover {
+    color: var(--charon-headings);
+  }
+
+  .charon-heading:hover .charon-anchor {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .charon-heading .charon-anchor {
+    opacity: 0.6;
+  }
+}

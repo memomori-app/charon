@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/charon",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Renders Markdown as an HTML string in Node, a worker or the browser, and builds docs sites from a folder of Markdown.",
   "license": "MIT",
   "homepage": "https://charon.memomori.app",

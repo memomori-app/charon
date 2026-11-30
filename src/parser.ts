@@ -5,12 +5,12 @@ import sup from 'markdown-it-sup'
 import footnote from 'markdown-it-footnote'
 import deflist from 'markdown-it-deflist'
 import abbr from 'markdown-it-abbr'
-import { full as emoji } from 'markdown-it-emoji'
 import ins from 'markdown-it-ins'
 import mark from 'markdown-it-mark'
 import taskLists from 'markdown-it-task-lists'
 import { calloutPlugin } from './callouts.ts'
 import { curlyAttributes } from './curly-attributes.ts'
+import { quickEmoji } from './emoji.ts'
 import { tagPlugin } from './tags.ts'
 import { stripFrontmatter } from './frontmatter.ts'
 import {
@@ -102,7 +102,7 @@ export async function createMarkdown({
     .use(footnote)
     .use(deflist)
     .use(abbr)
-    .use(emoji)
+    .use(quickEmoji)
     .use(ins)
     .use(mark)
     .use(taskLists)

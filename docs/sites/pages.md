@@ -34,9 +34,9 @@ All of it is optional:
 | `hidden`      | `true` builds the page but lists it nowhere                             |
 | `draft`       | `true` skips the file: no page, and links to it break                   |
 
-A leading `# Heading` becomes the title and leaves the body. A page with both a
-frontmatter `title` and a leading `# Heading` fails the build, since the
-template shows the title already. Keep one.
+A leading `# Heading` leaves the body, since the template shows the title. It
+becomes the title unless the frontmatter sets one, and then the frontmatter
+wins.
 
 A hidden page stays out of the sidebar, previous and next, search, `llms.txt`,
 `llms-full.txt` and the sitemap. Link to it to reach it.

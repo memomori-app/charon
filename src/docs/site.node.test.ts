@@ -85,10 +85,10 @@ test('routes work at the site root and under a base', () => {
   expect(markdownRouteOf('', 'guide/a')).toBe('/guide/a.md')
 })
 
-test('a page with both a frontmatter title and a leading h1 fails, since the template shows the title', () => {
-  expect(() =>
+test('a frontmatter title beats a leading h1, and the h1 still leaves the body so the title shows once', () => {
+  expect(
     parsePage('---\ntitle: Set up\n---\n# Install\n\nRun it.', 'a.md', 'a'),
-  ).toThrow('a.md: has both a frontmatter title and a leading "# Install"')
+  ).toMatchObject({ title: 'Set up', body: '\n\nRun it.' })
 })
 
 test('a hidden page needs no section and is left out of the order; a draft is not a page at all', () => {

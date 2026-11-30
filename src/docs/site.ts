@@ -94,11 +94,7 @@ export function parsePage(source: string, file: string, slug: string): DocPage {
   let title = text(fields.title)
   const heading = body.match(/^[ \t]*# (.+?)[ \t]*#*[ \t]*$/m)
   if (heading && body.slice(0, heading.index).trim() === '') {
-    if (title)
-      throw new CharonError(
-        `${file}: has both a frontmatter title and a leading "# ${heading[1]}"; keep one`,
-      )
-    title = heading[1]!
+    title ??= heading[1]!
     body = body.slice(heading.index! + heading[0].length)
   }
   const order = fields.order

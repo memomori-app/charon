@@ -66,8 +66,8 @@ See [pele's theming](https://pele.run/theming) for the full list.
 | `typography.css` | spacing, sizes and base colors, from Tailwind Typography                      |
 | `charon.css`     | tokens, code, callouts, tags, links and KaTeX                                 |
 
-Each optional module has its own file: `heading-links.css`, `examples.css` and
-`assets.css`. A docs site adds `docs.css`; see [Labels and styles](sites/labels.md).
+Each optional module has its own file: `heading-links.css`, `examples.css`,
+`assets.css` and `contents.css`. A docs site adds `docs.css`; see [Labels and styles](sites/labels.md).
 
 ## With Tailwind
 

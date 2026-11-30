@@ -15,17 +15,32 @@ or to `-o`. To build a whole site from a folder, use
 
 ## Flags
 
-| Flag                                   | Does                                                                                    |
-| -------------------------------------- | --------------------------------------------------------------------------------------- |
-| `-o, --out <file>`                     | writes to a file instead of stdout                                                      |
-| `--page`                               | wraps the HTML in a page with Charon's CSS inlined                                      |
-| `--title <text>`                       | the page title; defaults to the frontmatter `title`, the first `h1`, then the file name |
-| `--headings`                           | anchor links on `h2` and `h3`                                                           |
-| `--examples`                           | `example` fences as source beside output                                                |
-| `--diagrams`, `--diagram-font <font>`  | `mermaid` fences as inline SVG                                                          |
-| `--assets <dir>`, `--assets-url <url>` | embeds and images from a folder, at a URL that defaults to the folder as given          |
+| Flag                                    | Does                                                                                    |
+| --------------------------------------- | --------------------------------------------------------------------------------------- |
+| `-o, --out <file>`                      | writes to a file instead of stdout                                                      |
+| `--page`                                | wraps the HTML in a page with Charon's CSS inlined                                      |
+| `--title <text>`                        | the page title; defaults to the frontmatter `title`, the first `h1`, then the file name |
+| `--headings`                            | anchor links on `h2` and `h3`                                                           |
+| `--contents`, `--contents-label <text>` | an "On this page" list of the `h2`s and `h3`s, under the label given                    |
+| `--examples`                            | `example` fences as source beside output                                                |
+| `--diagrams`, `--diagram-font <font>`   | `mermaid` fences as inline SVG                                                          |
+| `--assets <dir>`, `--assets-url <url>`  | embeds and images from a folder, at a URL that defaults to the folder as given          |
 
 With `--page`, a page with math links KaTeX's stylesheet from jsDelivr.
+
+## Contents
+
+`--contents` puts an "On this page" list right after the first `h1`, or at the
+top when there is none, as a docs page does. It lists the `h2`s, with their
+`h3`s under them, and only shows once a page has three `h2`s, so a short post
+stays as it is. `--contents-label` names it in another language:
+
+```sh
+charon post.md --page --headings --contents --contents-label 目次 -o post.html
+```
+
+With `--page` the list's styles come inlined; without it, add `contents.css`
+to your own page.
 
 ## Images
 

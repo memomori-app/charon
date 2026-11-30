@@ -1,3 +1,5 @@
+@import './contents.css';
+
 .charon-docs-label {
   margin: 0;
   font-size: 0.75rem;
@@ -158,44 +160,6 @@
 
 .charon-docs-contents-empty {
   display: none;
-}
-
-.charon-docs-contents-inline {
-  margin-bottom: 2.5rem;
-  border-block: 1px solid var(--charon-hr);
-  padding-block: 1rem;
-  color: var(--charon-captions);
-}
-
-.charon-docs-contents-inline > ul {
-  columns: 2;
-  column-gap: 2rem;
-}
-
-.charon-docs-contents-inline > ul > li {
-  padding-block: 0.125rem;
-}
-
-.charon-docs-contents-nested > ul {
-  columns: auto;
-}
-
-.charon-docs-contents-nested > ul > li {
-  padding-block: 0;
-  break-inside: avoid;
-}
-
-.charon-docs-contents-nested > ul > li > span {
-  color: var(--charon-headings);
-}
-
-.charon-docs-contents-nested > ul ul {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-top: 0.25rem;
-  margin-bottom: 0.75rem;
-  padding-left: 1rem;
 }
 
 .charon-docs-contents-aside > ul {
@@ -533,14 +497,6 @@
 
   .charon-docs-nav {
     display: flex;
-  }
-
-  .charon-docs-contents-inline > ul {
-    columns: 3;
-  }
-
-  .charon-docs-contents-nested > ul {
-    columns: 2;
   }
 }
 

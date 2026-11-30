@@ -88,6 +88,7 @@ script, which the CLI adds.
 | `typography.css`     | spacing, sizes and base colors                 |
 | `charon.css`         | tokens, code, callouts, tags, links and KaTeX  |
 | `heading-links.css`  | heading anchors                                |
+| `contents.css`       | the "On this page" list above a page           |
 | `examples.css`       | source beside output                           |
 | `assets.css`         | embedded notes and images                      |
 | `docs.css`           | the docs chrome                                |

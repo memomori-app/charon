@@ -1,0 +1,73 @@
+.charon-docs-contents-inline {
+  margin-bottom: 2.5rem;
+  border-block: 1px solid var(--charon-hr);
+  padding-block: 1rem;
+  color: var(--charon-captions);
+}
+
+.charon-docs-contents-inline .charon-docs-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.charon-docs-contents-inline :is(ul, li) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.charon-docs-contents-inline a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.charon-docs-contents-inline > ul {
+  columns: 2;
+  column-gap: 2rem;
+}
+
+.charon-docs-contents-inline > ul > li {
+  padding-block: 0.125rem;
+}
+
+.charon-docs-contents-nested > ul {
+  columns: auto;
+}
+
+.charon-docs-contents-nested > ul > li {
+  padding-block: 0;
+  break-inside: avoid;
+}
+
+.charon-docs-contents-nested > ul > li > span {
+  color: var(--charon-headings);
+}
+
+.charon-docs-contents-nested > ul ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.75rem;
+  padding-left: 1rem;
+}
+
+@media (hover: hover) {
+  .charon-docs-contents-inline a:hover {
+    color: var(--charon-headings);
+  }
+}
+
+@media (width >= 40rem) {
+  .charon-docs-contents-inline > ul {
+    columns: 3;
+  }
+
+  .charon-docs-contents-nested > ul {
+    columns: 2;
+  }
+}

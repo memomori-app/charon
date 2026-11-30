@@ -51,6 +51,37 @@ test('a page inlines the styles it needs and is titled by its frontmatter or fir
   expect(full.stdout).toContain('katex.min.css')
 })
 
+test('contents list the sections after the h1, once a page has three', async () => {
+  const post =
+    '# Trip\n\nIntro\n\n## Fares & hours\n\n### Night\n\n## Route\n\n## Tips'
+  const { stdout } = await run(['--contents'], post)
+  expect(stdout).toMatch(
+    /<\/h1>\n<nav aria-label="On this page" class="[^"]*charon-docs-contents-inline[^"]*">.*<\/nav>\n<p>Intro/,
+  )
+  expect(stdout).toContain('<a href="#fares-hours">Fares &amp; hours</a>')
+  expect(stdout).toContain('<a href="#night">Night</a>')
+
+  const anchored = await run(['--contents', '--headings'], post)
+  expect(anchored.stdout).toContain('<a href="#route">Route</a>')
+
+  const page = await run(
+    ['--page', '--contents', '--contents-label', '目次'],
+    post,
+  )
+  expect(page.stdout).toContain('<p class="charon-docs-label">目次</p>')
+  expect(page.stdout).toContain('.charon-docs-contents-inline {')
+
+  expect((await run(['--contents'], '## A\n\n## B')).stdout).not.toContain(
+    '<nav',
+  )
+  expect((await run(['--contents'], '## A\n\n## B\n\n## C')).stdout).toMatch(
+    /^<nav/,
+  )
+  expect((await run(['--contents-label', 'x'])).stderr).toContain(
+    '--contents-label needs --contents',
+  )
+})
+
 test('assets resolve against the url as given, so a page beside its images works', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'charon-'))
   mkdirSync(join(dir, 'img'))

@@ -6,7 +6,10 @@ import { folderImages } from './assets.ts'
 import { CharonError } from './errors.ts'
 import { escapeHtml } from './escape-html.ts'
 import { buildCommand } from './docs/cli.ts'
+import { DEFAULT_LABELS } from './docs/labels.ts'
+import { contentsHtml } from './docs/page.ts'
 import { parseFrontmatter } from './frontmatter.ts'
+import { linkHeadings, type Heading } from './heading-links.ts'
 import { assetFolder, mathStylesheetUrl, stylesheet } from './package-files.ts'
 import { renderStaticPage, type StaticPageOptions } from './static-page.ts'
 
@@ -26,6 +29,10 @@ Render Markdown as HTML. Reads stdin when no file is given.
       --title <text>      page title; defaults to the frontmatter title, the first
                           heading or the file name
       --headings          add anchor links to h2 and h3 headings
+      --contents          list the h2 and h3 headings after the h1, when there
+                          are at least three h2s
+      --contents-label <text>
+                          the list's label; default: On this page
       --examples          show example fences as source beside output
       --diagrams          draw mermaid blocks as inline SVG
       --diagram-font <f>  font family for diagrams
@@ -40,6 +47,8 @@ const options = {
   page: { type: 'boolean' },
   title: { type: 'string' },
   headings: { type: 'boolean' },
+  contents: { type: 'boolean' },
+  'contents-label': { type: 'string' },
   examples: { type: 'boolean' },
   diagrams: { type: 'boolean' },
   'diagram-font': { type: 'string' },
@@ -91,6 +100,22 @@ function page(html: string, title: string, modules: string[]): string {
   ].join('\n')
 }
 
+function withContents(
+  html: string,
+  headings: Heading[],
+  label: string,
+): string {
+  const { inline } = contentsHtml(headings, {
+    ...DEFAULT_LABELS,
+    onThisPage: label,
+  })
+  if (!inline) return html
+  const end = html.indexOf('</h1>')
+  if (end < 0) return `${inline}\n${html}`
+  const at = end + '</h1>'.length
+  return `${html.slice(0, at)}\n${inline}${html.slice(at)}`
+}
+
 export async function main(argv: string[], io: CliIo): Promise<number> {
   if (argv[0] === 'build') return buildCommand(argv.slice(1), io)
   let parsed
@@ -111,6 +136,10 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
   }
   if (values['assets-url'] !== undefined && values.assets === undefined) {
     io.stderr('charon: --assets-url needs --assets\n')
+    return 2
+  }
+  if (values['contents-label'] !== undefined && !values.contents) {
+    io.stderr('charon: --contents-label needs --contents\n')
     return 2
   }
 
@@ -145,11 +174,21 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
       if (found !== undefined || raw.startsWith('/')) return found ?? raw
       return existsSync(join(from, decodeURIComponent(raw))) ? raw : undefined
     }
-    const { html, broken } = await renderStaticPage(markdown, render)
+    const rendered = await renderStaticPage(markdown, render)
+    const { broken } = rendered
     if (broken.length)
       throw new CharonError(
         broken.map((problem) => `broken ${problem}`).join('\n'),
       )
+    let { html } = rendered
+    if (values.contents) {
+      html = withContents(
+        html,
+        render.headings ? rendered.headings : linkHeadings(html).headings,
+        values['contents-label'] ?? DEFAULT_LABELS.onThisPage,
+      )
+      modules.push('contents.css')
+    }
     const result = values.page
       ? page(
           html,

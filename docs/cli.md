@@ -10,7 +10,8 @@ cat notes.md | charon --page > notes.html
 ```
 
 `charon` reads a file, or stdin when you give none, and writes HTML to stdout
-or to `-o`. To build a whole site from a folder, use
+or to `-o`, making its folder if needed. Run with neither in a terminal, it
+shows its usage instead of waiting. To build a whole site from a folder, use
 [`charon build`](sites/index.md).
 
 ## Flags
@@ -20,13 +21,32 @@ or to `-o`. To build a whole site from a folder, use
 | `-o, --out <file>`                      | writes to a file instead of stdout                                                      |
 | `--page`                                | wraps the HTML in a page with Charon's CSS inlined                                      |
 | `--title <text>`                        | the page title; defaults to the frontmatter `title`, the first `h1`, then the file name |
+| `--lang <code>`                         | the page language; defaults to the frontmatter `lang`, then `en`                        |
 | `--headings`                            | anchor links on `h2` and `h3`                                                           |
 | `--contents`, `--contents-label <text>` | an "On this page" list of the `h2`s and `h3`s, under the label given                    |
 | `--examples`                            | `example` fences as source beside output                                                |
 | `--diagrams`, `--diagram-font <font>`   | `mermaid` fences as inline SVG                                                          |
 | `--assets <dir>`, `--assets-url <url>`  | embeds and images from a folder, at a URL that defaults to the folder as given          |
 
-With `--page`, a page with math links KaTeX's stylesheet from jsDelivr.
+`--title` and `--lang` need `--page`. `--contents-label` turns on
+`--contents`, and `--diagram-font` turns on `--diagrams`.
+
+## Pages
+
+`--page` reads a post's frontmatter:
+
+```md
+---
+title: A week in Hakone
+lang: ja
+description: Ferries, ropeways and where to stay.
+---
+```
+
+`title` names the page and, when the post has no `h1` of its own, heads it.
+`lang` sets the page language, and `description` becomes its
+`<meta name="description">`. A page with math links KaTeX's stylesheet from
+jsDelivr.
 
 ## Contents
 
@@ -58,4 +78,4 @@ charon post/index.md --page --assets shared --assets-url /shared -o out/post.htm
 | ---- | ---------------------------------------------------------------------- |
 | 0    | done                                                                   |
 | 1    | rendering failed; it lists every missing link, embed and image at once |
-| 2    | a bad flag                                                             |
+| 2    | a bad flag, or no file and nothing piped in                            |

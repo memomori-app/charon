@@ -4,11 +4,12 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { main } from './cli.ts'
 
-async function run(argv: string[], stdin = '') {
+async function run(argv: string[], stdin = '', stdinIsTerminal = false) {
   let stdout = ''
   let stderr = ''
   const code = await main(argv, {
     stdin: async () => stdin,
+    stdinIsTerminal,
     stdout: (text) => (stdout += text),
     stderr: (text) => (stderr += text),
   })
@@ -24,7 +25,7 @@ test('the cli renders stdin, or a file into another file', async () => {
 
   const dir = mkdtempSync(join(tmpdir(), 'charon-'))
   writeFileSync(join(dir, 'in.md'), '# Hi')
-  const out = join(dir, 'out.html')
+  const out = join(dir, 'new', 'folder', 'out.html')
   expect((await run([join(dir, 'in.md'), '--out', out])).code).toBe(0)
   expect(readFileSync(out, 'utf8')).toContain('<h1')
 })
@@ -77,9 +78,33 @@ test('contents list the sections after the h1, once a page has three', async () 
   expect((await run(['--contents'], '## A\n\n## B\n\n## C')).stdout).toMatch(
     /^<nav/,
   )
-  expect((await run(['--contents-label', 'x'])).stderr).toContain(
-    '--contents-label needs --contents',
+  expect((await run(['--contents-label', 'x'], post)).stdout).toContain(
+    '<p class="charon-docs-label">x</p>',
   )
+})
+
+test('a page shows a frontmatter title with no h1, in the language and with the description it gives', async () => {
+  const post =
+    '---\ntitle: 富士 & 旅\nlang: ja\ndescription: A "trip" note\n---\nIntro\n\n## A\n\n## B\n\n## C'
+  const { stdout } = await run(['--page', '--contents'], post)
+  expect(stdout).toContain('<html lang="ja">')
+  expect(stdout).toContain('<title>富士 &amp; 旅</title>')
+  expect(stdout).toContain(
+    '<meta name="description" content="A &quot;trip&quot; note">',
+  )
+  expect(stdout).toMatch(
+    /<article class="charon"><h1>富士 &amp; 旅<\/h1>\n<nav aria-label="On this page"/,
+  )
+
+  expect((await run(['--page', '--lang', 'en-GB'], post)).stdout).toContain(
+    '<html lang="en-GB">',
+  )
+  expect((await run([], post)).stdout).not.toContain('<h1')
+  const titled = await run(['--page', '--title', 'Given'], '# Own\n\nText')
+  expect(titled.stdout).toContain('<title>Given</title>')
+  expect(titled.stdout).toContain('<h1 id="own">Own</h1>')
+  expect(titled.stdout).not.toContain('<h1>Given</h1>')
+  expect((await run(['--page'], 'Text')).stdout).toContain('<html lang="en">')
 })
 
 test('assets resolve against the url as given, so a page beside its images works', async () => {
@@ -109,9 +134,19 @@ test('a bad flag or a missing file fails with a message', async () => {
   expect((await run(['--assets-url', 'x'])).stderr).toContain(
     '--assets-url needs --assets',
   )
-  const missing = await run(['gone.md'])
-  expect(missing.code).toBe(1)
-  expect(missing.stderr).toContain('charon: ENOENT')
+  for (const flag of ['--title', '--lang'])
+    expect((await run([flag, 'x'])).stderr).toBe(
+      `charon: ${flag} needs --page\n`,
+    )
+  const waiting = await run(['--page'], '', true)
+  expect(waiting.code).toBe(2)
+  expect(waiting.stderr).toContain('give a file, or pipe Markdown in')
+  expect(await run(['gone.md'])).toMatchObject({
+    code: 1,
+    stderr: 'charon: no file gone.md\n',
+  })
+  const dir = mkdtempSync(join(tmpdir(), 'charon-'))
+  expect((await run([dir])).stderr).toContain(`charon: ${dir} is a folder`)
   const images = await run([], '![](gone.png) ![](lost.png)')
   expect(images.code).toBe(1)
   expect(images.stderr).toBe(

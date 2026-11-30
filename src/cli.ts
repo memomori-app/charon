@@ -1,4 +1,10 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { parse } from 'yaml'
@@ -15,6 +21,8 @@ import { renderStaticPage, type StaticPageOptions } from './static-page.ts'
 
 export type CliIo = {
   stdin: () => Promise<string>
+  /** True when stdin is a terminal rather than a pipe or a file. */
+  stdinIsTerminal?: boolean
   stdout: (text: string) => void
   stderr: (text: string) => void
 }
@@ -27,15 +35,17 @@ Render Markdown as HTML. Reads stdin when no file is given.
   -o, --out <file>        write to a file instead of stdout
       --page              wrap the HTML in a page with Charon's styles inlined
       --title <text>      page title; defaults to the frontmatter title, the first
-                          heading or the file name
+                          heading or the file name; a page with no h1 shows it
+      --lang <code>       page language; defaults to the frontmatter lang, then en
       --headings          add anchor links to h2 and h3 headings
       --contents          list the h2 and h3 headings after the h1, when there
                           are at least three h2s
-      --contents-label <text>
-                          the list's label; default: On this page
+      --contents-label <t>
+                          the list's label, which turns on --contents;
+                          default: On this page
       --examples          show example fences as source beside output
       --diagrams          draw mermaid blocks as inline SVG
-      --diagram-font <f>  font family for diagrams
+      --diagram-font <f>  font family for diagrams, which turns on --diagrams
       --assets <dir>      fill embeds and images from this folder; other
                           images resolve against the Markdown file's folder
       --assets-url <url>  where the page finds --assets; defaults to <dir>
@@ -46,6 +56,7 @@ const options = {
   out: { type: 'string', short: 'o' },
   page: { type: 'boolean' },
   title: { type: 'string' },
+  lang: { type: 'string' },
   headings: { type: 'boolean' },
   contents: { type: 'boolean' },
   'contents-label': { type: 'string' },
@@ -57,36 +68,58 @@ const options = {
   help: { type: 'boolean', short: 'h' },
 } as const
 
-function frontmatterTitle(markdown: string): string | undefined {
+type PageFields = { title?: string; lang?: string; description?: string }
+
+function frontmatterFields(markdown: string): PageFields {
   const raw = parseFrontmatter(markdown)?.raw
-  if (raw === undefined) return undefined
+  if (raw === undefined) return {}
+  let data: Record<string, unknown> | null
   try {
-    const title = (parse(raw) as { title?: unknown } | null)?.title
-    return typeof title === 'string' && title.trim() ? title.trim() : undefined
+    data = parse(raw) as Record<string, unknown> | null
   } catch {
-    return undefined
+    return {}
+  }
+  const text = (key: keyof PageFields) => {
+    const value = data?.[key]
+    return typeof value === 'string' && value.trim() ? value.trim() : undefined
+  }
+  return {
+    title: text('title'),
+    lang: text('lang'),
+    description: text('description'),
   }
 }
 
-function titleOf(markdown: string, html: string, file: string | undefined) {
-  const named = frontmatterTitle(markdown)
-  if (named) return escapeHtml(named)
-  const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]
+const H1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/
+
+function h1Text(html: string): string | undefined {
+  const heading = html.match(H1)?.[1]
   const text = heading
     ?.replace(/<a [^>]*>#<\/a>/g, '')
     .replace(/<[^>]+>/g, '')
     .trim()
-  return text || escapeHtml(file ? basename(file, extname(file)) : 'Document')
+  return text || undefined
 }
 
-function page(html: string, title: string, modules: string[]): string {
+function page(
+  html: string,
+  {
+    title,
+    lang,
+    description,
+  }: Required<Pick<PageFields, 'title' | 'lang'>> & PageFields,
+  modules: string[],
+): string {
   return [
     '<!doctype html>',
-    '<html lang="en">',
+    `<html lang="${escapeHtml(lang)}">`,
     '<head>',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>${title}</title>`,
+    ...(description
+      ? [`<meta name="description" content="${escapeHtml(description)}">`]
+      : []),
     ...(html.includes('class="katex')
       ? [`<link rel="stylesheet" href="${mathStylesheetUrl()}">`]
       : []),
@@ -138,13 +171,25 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
     io.stderr('charon: --assets-url needs --assets\n')
     return 2
   }
-  if (values['contents-label'] !== undefined && !values.contents) {
-    io.stderr('charon: --contents-label needs --contents\n')
-    return 2
-  }
+  for (const flag of ['title', 'lang'] as const)
+    if (values[flag] !== undefined && !values.page) {
+      io.stderr(`charon: --${flag} needs --page\n`)
+      return 2
+    }
 
   const [file] = positionals
+  if (file === undefined && io.stdinIsTerminal) {
+    io.stderr(`charon: give a file, or pipe Markdown in\n\n${USAGE}`)
+    return 2
+  }
   try {
+    if (file !== undefined) {
+      if (!existsSync(file)) throw new CharonError(`no file ${file}`)
+      if (statSync(file).isDirectory())
+        throw new CharonError(
+          `${file} is a folder; give one file, or build a site with charon build ${file}`,
+        )
+    }
     const markdown = file ? readFileSync(file, 'utf8') : await io.stdin()
     const render: StaticPageOptions = {}
     const modules: string[] = []
@@ -181,7 +226,12 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
         broken.map((problem) => `broken ${problem}`).join('\n'),
       )
     let { html } = rendered
-    if (values.contents) {
+    const fields = frontmatterFields(markdown)
+    const named =
+      values.title === undefined ? fields.title : values.title.trim()
+    if (values.page && named && !H1.test(html))
+      html = `<h1>${escapeHtml(named)}</h1>\n${html}`
+    if (values.contents || values['contents-label'] !== undefined) {
       html = withContents(
         html,
         render.headings ? rendered.headings : linkHeadings(html).headings,
@@ -192,14 +242,21 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
     const result = values.page
       ? page(
           html,
-          values.title === undefined
-            ? titleOf(markdown, html, file)
-            : escapeHtml(values.title),
+          {
+            title: named
+              ? escapeHtml(named)
+              : (h1Text(html) ??
+                escapeHtml(file ? basename(file, extname(file)) : 'Document')),
+            lang: values.lang ?? fields.lang ?? 'en',
+            description: fields.description,
+          },
           modules,
         )
       : `${html}\n`
-    if (values.out) writeFileSync(values.out, result)
-    else io.stdout(result)
+    if (values.out) {
+      mkdirSync(dirname(resolve(values.out)), { recursive: true })
+      writeFileSync(values.out, result)
+    } else io.stdout(result)
     return 0
   } catch (error) {
     io.stderr(`charon: ${(error as Error).message}\n`)

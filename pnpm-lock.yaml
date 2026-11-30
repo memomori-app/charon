@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@memomori-app/obol':
-        specifier: ^1.0.0
-        version: 1.0.0
+        specifier: ^1.1.0
+        version: 1.1.0
       '@tanstack/highlight':
         specifier: ^0.0.11
         version: 0.0.11
@@ -467,8 +467,8 @@ packages:
   '@maplibre/vt-pbf@4.3.3':
     resolution: {integrity: sha512-dEe5XUd64RQbxNxy2OzIkJnwNDWjVmSXjCd0A7zLirm7QJ/WWbmtDFIkfsiM4yt1cplqzG6oSivRYeWx1SM1yg==}
 
-  '@memomori-app/obol@1.0.0':
-    resolution: {integrity: sha512-WNO6iFJrnbw5BXLlhUm0KDkVo8lhJ65ddE9CTUDfuYrCcwHNYBKRJGziIk/fN8wH98Lza8NvbWJkStJmOMqayQ==}
+  '@memomori-app/obol@1.1.0':
+    resolution: {integrity: sha512-r63UVkH5qqH9cGcQFYdmMXHOy5sExBftIfiYdeGNi3hnXYT+lQd0Nvxq2QTPyLmaTzKZld/2bAKFp/gY4RVTLg==}
     engines: {node: '>=22.18'}
 
   '@oxfmt/binding-android-arm-eabi@0.33.0':
@@ -1607,7 +1607,7 @@ snapshots:
       '@types/geojson': 7946.0.16
       pbf: 5.2.1
 
-  '@memomori-app/obol@1.0.0': {}
+  '@memomori-app/obol@1.1.0': {}
 
   '@oxfmt/binding-android-arm-eabi@0.33.0':
     optional: true

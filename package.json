@@ -233,7 +233,7 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
   },
   "dependencies": {
-    "@memomori-app/obol": "^1.0.0",
+    "@memomori-app/obol": "^1.1.0",
     "@tanstack/highlight": "^0.0.11",
     "@vscode/markdown-it-katex": "^1.1.2",
     "entities": "^4.5.0",

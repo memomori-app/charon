@@ -1,6 +1,6 @@
 ---
 title: Labels and styles
-description: Translate the words Charon writes around a page, restyle the docs theme and change its font.
+description: Translate the words Charon writes around a page, restyle the docs theme, add a theme button and change its font.
 ---
 
 ## Labels
@@ -38,8 +38,6 @@ Charon fills in `{heading}` and `{count}`:
 | `oneResult`, `results`      | `1 result`, `{count} results`                     |
 | `noMatches`                 | `No matches found.`                               |
 | `searchFailed`              | `Search failed. Try again in a moment.`           |
-| `themeSystem`               | `Theme: system`, the theme button's name          |
-| `themeLight`, `themeDark`   | `Theme: light`, `Theme: dark`                     |
 
 `DEFAULT_LABELS` from `@memomori-app/charon/docs/labels` holds them all.
 
@@ -66,6 +64,50 @@ takes four tokens of its own, each with a fallback:
 
 To restyle the CLI's site, give it a [template](template.md) that links your
 own stylesheet after `_charon/docs.css`.
+
+## Light and dark
+
+The default theme ships light and dark colors and shows the one the reader's
+system asks for: `docs-layout.css` sets `color-scheme: light dark` on the root,
+and every color is a [`light-dark()` pair](../styles.md#dark-mode). Code
+blocks and maps follow it too. When the system states no preference, or the
+browser is too old for `light-dark()`, the page is light.
+
+The default template has no theme button. To add one, put it in your own
+[template](template.md) and have it set `color-scheme` on the root. A head
+script applies the saved choice before the page paints:
+
+```html
+<head>
+  <script>
+    try {
+      const theme = localStorage.getItem('theme')
+      if (theme) document.documentElement.style.colorScheme = theme
+    } catch {}
+  </script>
+  ...
+</head>
+<body>
+  <button type="button" id="theme-button">Toggle theme</button>
+  <script>
+    document.getElementById('theme-button').addEventListener('click', () => {
+      const root = document.documentElement
+      const dark = root.style.colorScheme
+        ? root.style.colorScheme === 'dark'
+        : matchMedia('(prefers-color-scheme: dark)').matches
+      const theme = dark ? 'light' : 'dark'
+      root.style.colorScheme = theme
+      try {
+        localStorage.setItem('theme', theme)
+      } catch {}
+    })
+  </script>
+  ...
+</body>
+```
+
+The [MemoMori docs](https://memomori.app/docs) keep theirs in the header
+above the sidebar.
 
 ## Font
 

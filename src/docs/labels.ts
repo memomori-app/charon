@@ -18,9 +18,6 @@ export type Labels = {
   results: string
   noMatches: string
   searchFailed: string
-  themeSystem: string
-  themeLight: string
-  themeDark: string
 }
 
 export const DEFAULT_LABELS: Labels = {
@@ -43,9 +40,6 @@ export const DEFAULT_LABELS: Labels = {
   results: '{count} results',
   noMatches: 'No matches found.',
   searchFailed: 'Search failed. Try again in a moment.',
-  themeSystem: 'Theme: system',
-  themeLight: 'Theme: light',
-  themeDark: 'Theme: dark',
 }
 
 const SEARCH_KEYS = [
@@ -67,19 +61,6 @@ export function searchLabels(labels: Labels): SearchLabels {
   return Object.fromEntries(
     SEARCH_KEYS.map((key) => [key, labels[key]]),
   ) as SearchLabels
-}
-
-export type ThemeLabels = Pick<
-  Labels,
-  'themeSystem' | 'themeLight' | 'themeDark'
->
-
-export function themeLabels({
-  themeSystem,
-  themeLight,
-  themeDark,
-}: Labels): ThemeLabels {
-  return { themeSystem, themeLight, themeDark }
 }
 
 export function fillLabel(label: string, values: Record<string, string>) {

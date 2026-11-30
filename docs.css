@@ -75,13 +75,6 @@
   padding-top: 0.25rem;
 }
 
-.charon-docs-nav-footer {
-  display: flex;
-  flex: none;
-  border-top: 1px solid var(--charon-hr);
-  padding-top: 1rem;
-}
-
 .charon-docs-nav-group {
   display: flex;
   flex-direction: column;
@@ -245,47 +238,6 @@
     background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.charon-docs-tools {
-  display: flex;
-  flex: none;
-  gap: 0.5rem;
-}
-
-.charon-docs-tools .charon-docs-search-button {
-  flex: 1;
-  width: auto;
-  min-width: 0;
-}
-
-.charon-docs-theme-button {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--charon-th-borders);
-  border-radius: 0.5rem;
-  padding: 0;
-  color: var(--charon-captions);
-  background: none;
-  cursor: pointer;
-  transition:
-    color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.charon-docs-theme-button svg {
-  display: none;
-}
-
-:root:not([data-charon-docs-theme='light'], [data-charon-docs-theme='dark'])
-  [data-charon-docs-theme-icon='system'],
-:root[data-charon-docs-theme='light'] [data-charon-docs-theme-icon='light'],
-:root[data-charon-docs-theme='dark'] [data-charon-docs-theme-icon='dark'] {
-  display: block;
-}
-
 .charon-docs-search-button span {
   flex: 1;
   text-align: left;
@@ -311,16 +263,6 @@
   min-width: 0;
   padding: 0 0.3125rem;
   font-size: 0.6875rem;
-}
-
-.charon-docs-phone .charon-docs-search-button kbd {
-  display: none;
-}
-
-@media (hover: none) {
-  .charon-docs-search-button kbd {
-    display: none;
-  }
 }
 
 .charon-docs-search {
@@ -565,8 +507,7 @@
 }
 
 @media (hover: hover) {
-  .charon-docs-search-button:hover,
-  .charon-docs-theme-button:hover {
+  .charon-docs-search-button:hover {
     color: var(--charon-headings);
     background: var(--charon-code-inline-background);
   }

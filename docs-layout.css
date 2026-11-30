@@ -2,16 +2,16 @@
   --charon-docs-font: 'JetBrains Mono', ui-monospace, monospace;
 }
 
+/* The reader's system theme, or light when it does not say. */
 :root {
   color-scheme: light dark;
 }
 
-:root[data-charon-docs-theme='light'] {
-  color-scheme: light;
-}
-
-:root[data-charon-docs-theme='dark'] {
-  color-scheme: dark;
+/* Without light-dark(), the colors cannot follow the system: keep them light. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    color-scheme: light;
+  }
 }
 
 body {

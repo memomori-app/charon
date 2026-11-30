@@ -45,21 +45,6 @@ test('the nav labels a page by its nav name, marks the current one and leaves an
   expect(nav.match(/class="charon-docs-label"/g)).toHaveLength(2)
 })
 
-test('phones get the theme button beside search, the sidebar at its foot', () => {
-  const nav = navHtml(site, 'install', labels)
-  const [phone, sidebar] = nav.split('<div class="charon-docs-nav">')
-  expect(phone).toMatch(
-    /<div class="charon-docs-tools"><button type="button" data-charon-docs-search=.*class="charon-docs-theme-button">/,
-  )
-  expect(sidebar).not.toContain('charon-docs-tools')
-  expect(sidebar).toMatch(
-    /<\/nav><div class="charon-docs-nav-footer"><button type="button" data-charon-docs-theme=/,
-  )
-  expect(nav).toContain('aria-label="Theme: system"')
-  for (const name of ['system', 'light', 'dark'])
-    expect(nav).toContain(`data-charon-docs-theme-icon="${name}"`)
-})
-
 test('the steps link the pages on either side across sections', () => {
   const steps = stepsHtml(site, 'install', labels)
   expect(steps).toContain('href="/docs" data-charon-docs-step="previous"')

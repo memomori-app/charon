@@ -73,11 +73,11 @@ export function loadFonts(fonts: OgFont[] = DEFAULT_CARD_FONTS): LoadedFont[] {
 
 async function renderers() {
   try {
-    const [{ default: satori }, { Resvg }] = await Promise.all([
+    const [{ default: satori }, { renderAsync }] = await Promise.all([
       import('satori'),
       import('@resvg/resvg-js'),
     ])
-    return { satori, Resvg }
+    return { satori, renderAsync }
   } catch {
     throw new CharonError(
       'social cards need satori and @resvg/resvg-js: install them beside Charon',
@@ -86,7 +86,7 @@ async function renderers() {
 }
 
 export async function ogImage(card: OgCard, options: OgOptions) {
-  const { satori, Resvg } = await renderers()
+  const { satori, renderAsync } = await renderers()
   const fonts = loadFonts(options.fonts)
   const {
     background = '#0a0a0a',
@@ -148,5 +148,9 @@ export async function ogImage(card: OgCard, options: OgOptions) {
       fonts,
     },
   )
-  return new Resvg(svg).render().asPng()
+  // Satori draws text as paths, so resvg needs no fonts of its own: loading
+  // the system's took 130 ms of each card's 160. renderAsync rasterizes off
+  // the main thread while the next card lays out.
+  const image = await renderAsync(svg, { font: { loadSystemFonts: false } })
+  return image.asPng()
 }

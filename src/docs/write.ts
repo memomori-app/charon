@@ -59,10 +59,12 @@ export async function writeDocs(
   const pages = docs.pageRoutes()
   for (const route of pages)
     write(outputPathOf(route), (await docs.page(route))!)
-  for (const route of docs.fileRoutes()) {
-    const found = await docs.file(route)
+  const files = docs.fileRoutes()
+  const bodies = await Promise.all(files.map((route) => docs.file(route)))
+  files.forEach((route, i) => {
+    const found = bodies[i]
     if (found) write(route.slice(1), found.body)
-  }
+  })
   if (assets && existsSync(assets.dir)) {
     const to = join(out, assets.url.slice(1))
     cpSync(assets.dir, to, { recursive: true })

@@ -38,11 +38,11 @@ and `CharonError`. Import everything else by its own path, such as
 
 ## Browser
 
-| Path            | Holds                                               |
-| --------------- | --------------------------------------------------- |
-| `geojson-map`   | draw a MapLibre map of GeoJSON                      |
-| `embedded-maps` | turn each `.geojson-map` block in a page into a map |
-| `map-style`     | the base style for maps                             |
+| Path            | Holds                                                 |
+| --------------- | ----------------------------------------------------- |
+| `geojson-map`   | draw a MapLibre map of GeoJSON                        |
+| `embedded-maps` | turn each `.geojson-map` block in a page into a map   |
+| `map-style`     | the base style for maps, and whether the page is dark |
 
 `geojson-map` imports MapLibre's CSS, so it needs a bundler that loads CSS
 imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import

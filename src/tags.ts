@@ -134,7 +134,12 @@ export function tagPlugin(md: MarkdownIt) {
 
   md.core.ruler.before('text_join', 'tags', (state) => {
     for (const block of state.tokens) {
-      if (block.type !== 'inline' || !block.children) continue
+      if (
+        block.type !== 'inline' ||
+        !block.children ||
+        !block.content.includes('#')
+      )
+        continue
       let linked = 0
       const children: Token[] = []
       for (const child of block.children) {

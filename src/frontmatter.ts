@@ -8,6 +8,7 @@ function isFence(line: string | undefined): boolean {
 }
 
 export function parseFrontmatter(source: string): Frontmatter | null {
+  if (!source.startsWith('---')) return null
   const lines = source.split('\n')
   if (!isFence(lines[0])) return null
   for (let i = 1; i < lines.length; i++) {

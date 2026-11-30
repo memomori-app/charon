@@ -10,6 +10,9 @@
   },
   "bugs": "https://github.com/memomori-app/charon/issues",
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "engines": {
     "node": ">=22.18"
   },

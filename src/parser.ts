@@ -9,8 +9,8 @@ import { full as emoji } from 'markdown-it-emoji'
 import ins from 'markdown-it-ins'
 import mark from 'markdown-it-mark'
 import taskLists from 'markdown-it-task-lists'
-import attrs from 'markdown-it-attrs'
 import { calloutPlugin } from './callouts.ts'
+import { curlyAttributes } from './curly-attributes.ts'
 import { tagPlugin } from './tags.ts'
 import { stripFrontmatter } from './frontmatter.ts'
 import {
@@ -106,7 +106,7 @@ export async function createMarkdown({
     .use(ins)
     .use(mark)
     .use(taskLists)
-    .use(attrs)
+    .use(curlyAttributes)
     .use(katex)
 
   const defaultImageRender =
@@ -222,6 +222,7 @@ function blockAnchor(id: string, tag: 'span' | 'div'): string {
 }
 
 function replaceBlockId(line: string): string {
+  if (!line.includes('^')) return line
   const standalone = line.match(STANDALONE_BLOCK_ID_RE)
   if (standalone) return blockAnchor(standalone[1]!, 'div')
   return line.replace(
@@ -239,6 +240,7 @@ function embedContainer(
 }
 
 function expandRefs(text: string): string {
+  if (!text.includes('[[')) return text
   return text
     .replace(
       EMBED_INLINE_RE,
@@ -270,7 +272,9 @@ export function preprocessSource(
       if (fenced[i]) return line
       const withAnchors = replaceBlockId(line)
 
-      const embedLine = withAnchors.match(EMBED_LINE_RE)
+      const embedLine = withAnchors.startsWith('![[')
+        ? withAnchors.match(EMBED_LINE_RE)
+        : null
       if (embedLine) {
         const lineAttrs = options.sourceLines
           ? ` data-source-line-start="${i}" data-source-line-end="${i}"`

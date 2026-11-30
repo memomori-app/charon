@@ -23,6 +23,9 @@ export function fenceMask(lines: readonly string[]): boolean[] {
 }
 
 function fenceDelimiter(line: string): string | null {
+  const first = line[0]
+  if (first !== ' ' && first !== '>' && first !== '`' && first !== '~')
+    return null
   let rest = line
   for (;;) {
     const indent = rest.length - rest.replace(/^ */, '').length
@@ -43,6 +46,7 @@ export function isEscaped(text: string, at: number): boolean {
 export type SourceSegment = { text: string; code: boolean }
 
 export function splitCodeSpans(line: string): SourceSegment[] {
+  if (!line.includes('`')) return line ? [{ text: line, code: false }] : []
   const runs = [...line.matchAll(/`+/g)]
   const segments: SourceSegment[] = []
   let at = 0

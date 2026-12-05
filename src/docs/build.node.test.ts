@@ -146,6 +146,8 @@ test('the CLI site ships every font its stylesheet names, beside the stylesheet'
   )
   expect(fonts.length).toBeGreaterThan(0)
   expect(css).toContain('font-family: var(--charon-docs-font)')
+  // Zero specificity, so a site's own :root rule sets the font in any order.
+  expect(css).toMatch(/:where\(:root\)\s*\{\s*--charon-docs-font:/)
   for (const font of fonts)
     expect(existsSync(join(out, '_charon', font)), font).toBe(true)
 })

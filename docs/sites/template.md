@@ -33,7 +33,7 @@ never reaches readers.
 | `{{.contents}}`       | the "On this page" column                                                        |
 | `{{.footer}}`         | the previous and next links                                                      |
 | `{{.meta}}`           | the icon, description, Open Graph and Twitter tags, with the card if `og` is set |
-| `{{.head}}`           | extra head tags, such as the KaTeX stylesheet                                    |
+| `{{.head}}`           | extra head tags: the KaTeX stylesheet, and the `font` stylesheet and family      |
 
 ## The default
 
@@ -97,7 +97,8 @@ they are.
 three-column grid lays them out. `docs-layout.css` does that, and stacks them
 on narrow screens.
 
-Keep `{{.head}}` in the `head`: pages with math put KaTeX's stylesheet there.
+Keep `{{.head}}` in the `head`: pages with math put KaTeX's stylesheet there,
+and `font` puts its stylesheet and family there.
 With the CLI, keep the `_charon/docs.css` and `_charon/docs.js` tags too, or
 add your own.
 

@@ -133,10 +133,15 @@ fetch it, a stylesheet that declares it:
 ```
 
 Each page links the stylesheet and sets `--charon-docs-font` to the family.
-Both keys are optional. Under a Content Security Policy without
-`style-src 'unsafe-inline'`, leave out `family` and set `--charon-docs-font` in
-the stylesheet itself. Charon doesn't copy the stylesheet or its font files:
-serve them yourself, or put them in the docs folder.
+Both keys are optional. The family goes into the page's CSS as written, so
+give it as you would in a `font-family` rule. Under a Content Security Policy
+without `style-src 'unsafe-inline'`, leave out `family` and set
+`--charon-docs-font` on `:root` in the stylesheet itself.
+
+Charon doesn't fetch the stylesheet or its font files: serve them yourself, or
+put them in the docs folder. A file there is served under the site's base, so
+with `--base /docs`, `fonts/inter.css` in the docs folder is
+`/docs/fonts/inter.css`.
 
 To use JetBrains Mono in your own template, import
 `@memomori-app/charon/fonts.css` and set `font-family: 'JetBrains Mono'`.

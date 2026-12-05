@@ -60,6 +60,8 @@ type Index = {
   files: Set<string>
 }
 
+export type DocsFont = { family?: string; stylesheet?: string }
+
 export type DocsOptions = {
   dir: string
   template?: string
@@ -71,6 +73,7 @@ export type DocsOptions = {
   links?: Record<string, string>
   diagrams?: DiagramOptions
   mathStylesheet?: string
+  font?: DocsFont
   og?: true | OgOptions
   icon?: string
   lang?: string
@@ -93,6 +96,16 @@ type Rendered = {
 }
 
 export type Docs = ReturnType<typeof createDocs>
+
+function fontHead({ family, stylesheet }: DocsFont = {}): string {
+  const link = stylesheet
+    ? `<link rel="stylesheet" href="${escapeHtml(stylesheet)}">`
+    : ''
+  const style = family
+    ? `<style>:root{--charon-docs-font:${family.replaceAll('<', '\\3c ')}}</style>`
+    : ''
+  return link + style
+}
 
 function git(dir: string, args: string[]): string {
   return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
@@ -424,7 +437,7 @@ export function createDocs(options: DocsOptions) {
       contentsInline,
       contents,
       footer: stepsHtml(current().site, slug, labels),
-      head: math,
+      head: fontHead(options.font) + math,
       meta: metaTags(doc.title, doc.description, route, slug),
     }
     template ??= pageTemplate(

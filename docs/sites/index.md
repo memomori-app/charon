@@ -80,6 +80,7 @@ the file:
 |                  | `sections` | one per folder         |
 |                  | `links`    | `{}`                   |
 |                  | `icon`     | none                   |
+|                  | `font`     | JetBrains Mono         |
 |                  | `lang`     | `en`                   |
 |                  | `labels`   | English                |
 |                  | `contents` | `{ "minHeadings": 3 }` |
@@ -92,6 +93,8 @@ the file:
   points at `https://app.acme.dev/settings`.
 - `contents.minHeadings` is how many `h2`s a page needs before it gets an "On
   this page" list.
+- `font` sets the family every page uses, and a stylesheet to link. See
+  [Font](labels.md#font).
 - `icon` is the URL of the favicon, such as `/favicon.svg` or a `data:` URL.
 - `lang` and `labels` set the language; see [Labels and styles](labels.md).
 

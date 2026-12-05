@@ -367,6 +367,38 @@ test('the language and labels translate the chrome around a page', async () => {
   ).toContain('aria-label="Link to Price $&amp;"')
 })
 
+test('a custom font links its stylesheet and sets the docs font, either alone, and a family cannot close the style tag', async () => {
+  const dir = folder({ 'index.md': '# Home' })
+  const page = (await createDocs({
+    dir,
+    template,
+    font: { family: "'Inter', sans-serif", stylesheet: '/fonts/inter.css?a&b' },
+  }).page('/'))!
+  expect(page).toContain(
+    `<link rel="stylesheet" href="/fonts/inter.css?a&amp;b"><style>:root{--charon-docs-font:'Inter', sans-serif}</style>`,
+  )
+  const hostile = (await createDocs({
+    dir,
+    template,
+    font: { family: 'x</style><script>' },
+  }).page('/'))!
+  expect(hostile).toContain('--charon-docs-font:x\\3c /style>\\3c script>}')
+  expect(hostile).not.toContain('<script>')
+  const linkOnly = (await createDocs({
+    dir,
+    template,
+    font: { stylesheet: '/fonts/inter.css' },
+  }).page('/'))!
+  expect(linkOnly).toContain('<link rel="stylesheet" href="/fonts/inter.css">')
+  expect(linkOnly).not.toContain('--charon-docs-font')
+  expect(
+    await createDocs({ dir, template, font: { family: 'Inter' } }).page('/'),
+  ).toContain('<style>:root{--charon-docs-font:Inter}</style>')
+  expect(await createDocs({ dir, template }).page('/')).not.toContain(
+    '--charon-docs-font',
+  )
+})
+
 test('fonts, video and other common files are served with their own type', async () => {
   const dir = folder({
     'index.md': '# Home',

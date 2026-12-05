@@ -120,14 +120,23 @@ so `==`, `~~` and `->` show as typed.
 - `charon build` writes them to `_charon/fonts/`.
 - The Vite plugin bundles them like any other asset.
 
-To use another font, set `--charon-docs-font` in your own stylesheet. With the
-CLI, link that stylesheet from a [template](template.md):
+To use another font, give `font` its family and, if the browser needs to
+fetch it, a stylesheet that declares it:
 
-```css
-:root {
-  --charon-docs-font: 'Inter', system-ui, sans-serif;
+```json
+{
+  "font": {
+    "family": "'Inter', system-ui, sans-serif",
+    "stylesheet": "/fonts/inter.css"
+  }
 }
 ```
+
+Each page links the stylesheet and sets `--charon-docs-font` to the family.
+Both keys are optional. Under a Content Security Policy without
+`style-src 'unsafe-inline'`, leave out `family` and set `--charon-docs-font` in
+the stylesheet itself. Charon doesn't copy the stylesheet or its font files:
+serve them yourself, or put them in the docs folder.
 
 To use JetBrains Mono in your own template, import
 `@memomori-app/charon/fonts.css` and set `font-family: 'JetBrains Mono'`.

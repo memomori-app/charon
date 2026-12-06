@@ -106,8 +106,8 @@ test('the site serves search, llms.txt, Markdown copies and, with a site URL, a 
 
 test('the build writes pages, files, assets and the bundled styles and script under the base', async () => {
   const dir = folder({
-    'index.md': '# Home\n\n![Fuji](/docs/assets/fuji.webp)',
-    'assets/fuji.webp': 'image',
+    'index.md': '# Home\n\n![Fuji](/docs/_assets/fuji.webp)',
+    '_assets/fuji.webp': 'image',
     'charon.json': JSON.stringify({ name: 'From config', base: '/docs' }),
   })
   const out = join(dir, 'site')
@@ -122,9 +122,11 @@ test('the build writes pages, files, assets and the bundled styles and script un
   expect(pages).toBe(1)
   const html = readFileSync(join(out, 'docs/index.html'), 'utf8')
   expect(html).toContain('<title>Home — From config</title>')
-  expect(html).toContain('<img alt="Fuji" src="/docs/assets/fuji.webp">')
+  expect(html).toContain('<img alt="Fuji" src="/docs/_assets/fuji.webp">')
   expect(html).toContain('href="/docs/_charon/docs.css"')
-  expect(readFileSync(join(out, 'docs/assets/fuji.webp'), 'utf8')).toBe('image')
+  expect(readFileSync(join(out, 'docs/_assets/fuji.webp'), 'utf8')).toBe(
+    'image',
+  )
   expect(readFileSync(join(out, 'docs/_charon/docs.js'), 'utf8')).toContain(
     'client',
   )
@@ -132,7 +134,7 @@ test('the build writes pages, files, assets and the bundled styles and script un
     '.charon-docs-layout',
   )
   expect(existsSync(join(out, 'docs.md'))).toBe(true)
-  expect(existsSync(join(out, 'docs/assets/index.html'))).toBe(false)
+  expect(existsSync(join(out, 'docs/_assets/index.html'))).toBe(false)
 })
 
 test('the CLI site ships every font its stylesheet names, beside the stylesheet', async () => {

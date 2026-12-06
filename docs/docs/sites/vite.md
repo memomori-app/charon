@@ -25,7 +25,7 @@ In dev it re-renders when a page, an asset or a template changes.
 | `dir`      | `docs`                                          | content folder, from the Vite root                                                                  |
 | `route`    | `/<dir>`                                        | where the site is served; `/` for the whole site                                                    |
 | `template` | `<dir>/_templates`, if there, else Charon's own | a page template, or a [folder](template.md#a-template-per-page) pages pick from, from the Vite root |
-| `assets`   | `public/<dir>/assets`                           | images and notes that pages embed                                                                   |
+| `assets`   | `<dir>/_assets`                                 | images and notes that pages embed, from the Vite root                                               |
 | `sections` | one per folder                                  | sidebar groups; their order sets previous and next                                                  |
 | `siteUrl`  |                                                 | origin for canonical URLs and the sitemap                                                           |
 | `name`     | `Docs`                                          | heading of `llms.txt` and label on the social cards                                                 |

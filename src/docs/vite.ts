@@ -1,4 +1,4 @@
-import { extname, relative, resolve } from 'node:path'
+import { extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin, ViteDevServer } from 'vite'
 import { CharonError } from '../errors.ts'
@@ -9,12 +9,12 @@ import { outputPathOf, themeRouteOf } from './site.ts'
 
 export type DocsPluginOptions = Omit<
   DocsOptions,
-  'dir' | 'template' | 'base' | 'assets' | 'mathStylesheet' | 'exclude'
+  'dir' | 'base' | 'mathStylesheet' | 'exclude'
 > & {
+  /** The content folder, from the Vite root; default: `docs`. */
   dir?: string
+  /** Where the site is served; default: `/<dir>`. */
   route?: string
-  template?: string
-  assets?: string
 }
 
 const clientEntry = fileURLToPath(
@@ -23,12 +23,26 @@ const clientEntry = fileURLToPath(
 
 const ADDRESS_RELS = new Set(['canonical', 'alternate'])
 
-function addressesAsText(html: string): string {
-  return replaceOpeningTags(html, 'link|meta', (tag, attributes, whole) =>
-    ADDRESS_RELS.has(attributes.rel ?? '') ||
-    attributes.property?.startsWith('og:')
-      ? `<${tag} vite-ignore${whole.slice(tag.length + 1)}`
-      : undefined,
+/**
+ * Marks the addresses Vite must leave alone: the page's own URLs, and the
+ * files Charon serves and emits itself, such as `_assets`.
+ */
+function leftToCharon(html: string, files: Set<string>): string {
+  const served = (url: string) => {
+    const path = url.split(/[?#]/)[0]!
+    return files.has(path) || files.has(decodeURI(path))
+  }
+  return replaceOpeningTags(
+    html,
+    'link|meta|img|source|video|audio',
+    (tag, attributes, whole) => {
+      const url = attributes.src ?? attributes.href
+      return ADDRESS_RELS.has(attributes.rel ?? '') ||
+        attributes.property?.startsWith('og:') ||
+        (url !== undefined && served(url))
+        ? `<${tag} vite-ignore${whole.slice(tag.length + 1)}`
+        : undefined
+    },
   )
 }
 
@@ -43,12 +57,13 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
   }
   let root = process.cwd()
   let built: Docs | undefined
-  let routes: { byEntry: Map<string, string>; pages: Set<string> } | undefined
+  let routes:
+    | { byEntry: Map<string, string>; pages: Set<string>; files: Set<string> }
+    | undefined
 
-  const start = (at: string, publicDir: string) => {
+  const start = (at: string) => {
     root = at
-    const assetsDir = resolve(root, options.assets ?? `public/${dir}/assets`)
-    const { route: _route, assets: _assets, ...rest } = options
+    const { route: _route, ...rest } = options
     built = createDocs({
       ...rest,
       og:
@@ -64,8 +79,8 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
             },
       dir: resolve(root, dir),
       template: options.template && resolve(root, options.template),
+      assets: options.assets && resolve(root, options.assets),
       base: route,
-      assets: { dir: assetsDir, url: `/${relative(publicDir, assetsDir)}` },
     })
   }
   const docsOf = () => built!
@@ -76,18 +91,21 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
       routes = {
         byEntry: new Map(pages.map((page) => [entryOf(page), page])),
         pages: new Set(pages),
+        files: new Set(docsOf().fileRoutes()),
       }
     }
     return routes
   }
   const routeOfEntry = (id: string) => built && routesOf().byEntry.get(id)
+  const pageHtml = async (page: string) =>
+    leftToCharon((await docsOf().page(page))!, routesOf().files)
 
   return {
     name: 'charon-docs',
     enforce: 'pre',
     config(config) {
       const at = config.root ? resolve(config.root) : process.cwd()
-      start(at, resolve(at, config.publicDir || 'public'))
+      start(at)
       return {
         build: {
           rollupOptions: { input: docsOf().pageRoutes().map(entryOf) },
@@ -101,9 +119,7 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
     },
     async load(id) {
       const page = routeOfEntry(id)
-      return page === undefined
-        ? null
-        : addressesAsText((await docsOf().page(page))!)
+      return page === undefined ? null : pageHtml(page)
     },
     async generateBundle() {
       for (const file of docsOf().fileRoutes()) {
@@ -133,7 +149,7 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
           const { pathname } = new URL(req.url ?? '/', 'http://site')
           const page = pathname.replace(/(\/index\.html|\/)$/, '') || '/'
           if (routesOf().pages.has(page)) {
-            const html = addressesAsText((await docsOf().page(page))!)
+            const html = await pageHtml(page)
             res.setHeader('Content-Type', 'text/html; charset=utf-8')
             res.end(
               await server.transformIndexHtml(pathname, html, req.originalUrl),

@@ -1,5 +1,4 @@
 import {
-  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -8,7 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, join, posix, relative, sep } from 'node:path'
+import { dirname, join } from 'node:path'
 import { CharonError } from '../errors.ts'
 import type { Docs } from './build.ts'
 import { outputPathOf, themeRouteOf } from './site.ts'
@@ -16,16 +15,7 @@ import { outputPathOf, themeRouteOf } from './site.ts'
 export type WriteOptions = {
   out: string
   base?: string
-  assets?: { dir: string; url: string }
   extras?: Record<string, string | Uint8Array>
-}
-
-function filesUnder(dir: string): string[] {
-  return readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) =>
-      relative(dir, join(entry.parentPath, entry.name)).split(sep).join('/'),
-    )
 }
 
 function removeEmptyParents(out: string, file: string) {
@@ -41,7 +31,7 @@ function removeEmptyParents(out: string, file: string) {
 
 export async function writeDocs(
   docs: Docs,
-  { out, base = '', assets, extras = {} }: WriteOptions,
+  { out, base = '', extras = {} }: WriteOptions,
 ): Promise<number> {
   const broken = await docs.check()
   if (broken.length) throw new CharonError(broken.join('\n'))
@@ -65,12 +55,6 @@ export async function writeDocs(
     const found = bodies[i]
     if (found) write(route.slice(1), found.body)
   })
-  if (assets && existsSync(assets.dir)) {
-    const to = join(out, assets.url.slice(1))
-    cpSync(assets.dir, to, { recursive: true })
-    for (const path of filesUnder(assets.dir))
-      written.add(posix.join(assets.url.slice(1), path))
-  }
   for (const [path, body] of Object.entries(extras)) write(path, body)
   for (const path of before)
     if (!written.has(path) && existsSync(join(out, path))) {

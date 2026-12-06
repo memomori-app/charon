@@ -63,20 +63,19 @@ imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import
 | `docs/labels`  | `DEFAULT_LABELS` and the `Labels` type                             |
 
 Each piece has its own path, so you can build a different kind of site from
-them. `createDocs` takes the Vite plugin's options, with `dir` as a path and
-`assets` as a folder and its URL:
+them. `createDocs` takes the Vite plugin's options, with `dir`, `template`
+and `assets` as paths:
 
 ```ts
 import { createDocs } from '@memomori-app/charon/docs/build'
 import { writeDocs } from '@memomori-app/charon/docs/write'
 
-const assets = { dir: 'docs/assets', url: '/assets' }
-const docs = createDocs({ dir: 'docs', name: 'Acme Docs', assets })
-await writeDocs(docs, { out: 'site', assets })
+const docs = createDocs({ dir: 'docs', name: 'Acme Docs' })
+await writeDocs(docs, { out: 'site' })
 ```
 
 `writeDocs` checks the site, throws a `CharonError` listing anything broken,
-then writes every page and file. It leaves out the default theme's CSS and
+then writes every page and file, `_assets` included. It leaves out the default theme's CSS and
 script, which the CLI adds.
 
 ## Stylesheets

@@ -83,7 +83,6 @@ test('in dev the template folder is watched, and a changed template reloads the 
   const { watcher, send } = devServer(plugin, root)
   expect(watcher.add).toHaveBeenCalledWith([
     join(root, 'docs'),
-    join(root, 'public/docs/assets'),
     join(root, 'templates'),
   ])
   const load = () =>
@@ -95,4 +94,25 @@ test('in dev the template folder is watched, and a changed template reloads the 
   watcher.emit('change', join(root, 'templates/page.html'))
   expect(send).toHaveBeenCalledWith({ type: 'full-reload' })
   expect(await load()).toBe('<b>Home</b>')
+})
+
+test('the plugin emits the _assets folder beside the pages, and Vite leaves its URLs alone', async () => {
+  const root = folder({
+    'docs/index.md': '# Home\n\n![Boat](/docs/_assets/boat.svg)\n\n![[fare]]',
+    'docs/_assets/boat.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
+    'docs/_assets/fare.md': 'One obol.',
+  })
+  await build({
+    root,
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [docs()],
+  })
+  const out = join(root, 'dist')
+  const html = readFileSync(join(out, 'docs/index.html'), 'utf8')
+  expect(html).toMatch(/<img +alt="Boat" src="\/docs\/_assets\/boat\.svg">/)
+  expect(html).toContain('One obol.')
+  expect(readFileSync(join(out, 'docs/_assets/boat.svg'), 'utf8')).toContain(
+    '<svg',
+  )
 })

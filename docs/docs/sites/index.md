@@ -72,7 +72,7 @@ the file:
 | `--base`         | `base`     | none                                            |
 | `--site-url`     | `siteUrl`  | none                                            |
 | `--template`     | `template` | `<dir>/_templates`, if there, else Charon's own |
-| `--assets`       | `assets`   | `<dir>/assets`                                  |
+| `--assets`       | `assets`   | `<dir>/_assets`                                 |
 | `--diagram-font` | `diagrams` | pele's default                                  |
 | `--og`           | `og`       | no cards                                        |
 | `--og-font`      | `og.fonts` | JetBrains Mono                                  |
@@ -108,7 +108,7 @@ the file:
 | `llms.txt`, `llms-full.txt`       | page lists for language models |
 | `sitemap.xml`                     | every page, with a site URL    |
 | `<page>/og.png`                   | social cards, with `og`        |
-| `assets/`                         | the assets folder, as is       |
+| `_assets/`                        | the assets folder, as is       |
 | `_charon/`                        | the theme's CSS and script     |
 
 Pages with math load KaTeX's CSS from jsDelivr.

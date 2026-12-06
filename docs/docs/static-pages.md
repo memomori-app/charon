@@ -58,16 +58,16 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const folder = {
-  url: '/assets',
-  has: (name) => existsSync(join('public/assets', name)),
+  url: '/_assets',
+  has: (name) => existsSync(join('public/_assets', name)),
   read: (name) =>
-    existsSync(join('public/assets', name))
-      ? readFileSync(join('public/assets', name), 'utf8')
+    existsSync(join('public/_assets', name))
+      ? readFileSync(join('public/_assets', name), 'utf8')
       : undefined,
 }
 ```
 
-`![[boat.svg]]` becomes an image at `/assets/boat.svg`, and `![[fare]]` reads
+`![[boat.svg]]` becomes an image at `/_assets/boat.svg`, and `![[fare]]` reads
 `fare.md` and renders it in place. An embedded note fills its own embeds, and
 its relative images resolve beside it in the folder.
 

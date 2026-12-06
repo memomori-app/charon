@@ -94,7 +94,7 @@ An `example` fence shows the source beside the output, as on
 An image resolves the way it does on GitHub:
 
 - `![Shot](shot.png)` and `![Logo](../logo.svg)` are relative to the page's file.
-- `![Boat](/assets/boat.svg)` points into the assets folder by its URL.
+- `![Boat](/_assets/boat.svg)` points into the assets folder by its URL.
 - A path with spaces goes in angle brackets: `![Shot](<my shot.png>)`.
 
 A missing image, or one outside the docs folder, fails the build and names the
@@ -103,8 +103,8 @@ page.
 ## Embeds
 
 `![[Note]]`, `![[Note#Heading]]` and `![[photo.webp|300]]` embed files from the
-assets folder by name. The assets folder is `<dir>/assets` for the CLI and
-`public/<dir>/assets` for Vite, served at `/assets` under the base.
+assets folder by name. The assets folder is `<dir>/_assets`, served at
+`/_assets` under the base.
 
 ## Diagrams
 

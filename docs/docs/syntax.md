@@ -92,7 +92,7 @@ Any other type shows in blue. Case does not matter.
 ```example
 [Charon](https://charon.memomori.app) or just https://charon.memomori.app
 
-![A boat](/assets/boat.svg){width=160}
+![A boat](/_assets/boat.svg){width=160}
 ```
 
 Bare URLs become links. `{width=…}` sets an image's width. An image link to a

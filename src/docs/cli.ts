@@ -24,7 +24,7 @@ Build a docs site from every Markdown file under <dir>.
       --template <path>   a page template, or a folder of them that pages
                           pick from; default: <dir>/_templates if it exists,
                           else Charon's own
-      --assets <dir>      images and notes the pages embed; default: <dir>/assets
+      --assets <dir>      images and notes the pages embed; default: <dir>/_assets
       --diagram-font <f>  font family for diagrams
       --og                draw a social card per page, in JetBrains Mono
       --og-font <file>    draw the cards in this TTF, OTF or WOFF font
@@ -37,10 +37,9 @@ Build a docs site from every Markdown file under <dir>.
 
 export type BuildConfig = Omit<
   DocsOptions,
-  'dir' | 'assets' | 'mathStylesheet' | 'fences' | 'exclude'
+  'dir' | 'mathStylesheet' | 'fences' | 'exclude'
 > & {
   out?: string
-  assets?: string
 }
 
 const options = {
@@ -74,20 +73,14 @@ export async function buildSite({
   if (base && !base.startsWith('/'))
     throw new CharonError(`--base must start with /, got ${base}`)
   const out = resolve(config.out ?? 'site')
-  const assetsDir = resolve(config.assets ?? join(dir, 'assets'))
-  const assets = existsSync(assetsDir)
-    ? { dir: assetsDir, url: `${base}/assets` }
-    : undefined
-  if (config.assets && !assets)
-    throw new CharonError(`no folder ${config.assets}`)
-  const { out: _out, assets: _assets, ...rest } = config
+  const { out: _out, ...rest } = config
   const docs = createDocs({
     ...rest,
     dir,
     template: config.template && resolve(config.template),
     base,
     siteUrl: config.siteUrl?.replace(/\/+$/, ''),
-    assets,
+    assets: config.assets && resolve(config.assets),
     mathStylesheet: mathStylesheetUrl(),
     exclude,
   })
@@ -95,7 +88,6 @@ export async function buildSite({
   const pages = await writeDocs(docs, {
     out,
     base,
-    assets,
     extras: {
       [at('docs.css')]: stylesheet('docs-site.css'),
       [at('docs.js')]: client(),

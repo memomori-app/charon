@@ -58,6 +58,7 @@ type Target =
   | { kind: 'search' | 'llms' | 'llms-full' | 'sitemap' }
   | { kind: 'markdown' | 'card'; slug: string }
   | { kind: 'own'; path: string }
+  | { kind: 'asset'; path: string }
 
 type Index = {
   site: Site
@@ -83,7 +84,11 @@ export type DocsOptions = {
   name?: string
   siteUrl?: string
   sections?: Section[]
-  assets?: { dir: string; url: string }
+  /**
+   * Images and notes the pages embed, served at `<base>/_assets`; default:
+   * `<dir>/_assets`.
+   */
+  assets?: string
   links?: Record<string, string>
   diagrams?: DiagramOptions
   mathStylesheet?: string
@@ -132,9 +137,10 @@ type Templates = {
   shared: TemplateFile[]
 }
 
-function templateFiles(dir: string): string[] {
+/** The files under `dir` but dotfiles, as sorted slash paths. */
+function filesUnder(dir: string): string[] {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
+    .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
     .map((entry) =>
       relative(dir, join(entry.parentPath, entry.name)).split(sep).join('/'),
     )
@@ -162,7 +168,9 @@ function loadTemplates(path: string, given: boolean): Templates {
     return templates
   }
   templates.from = 'folder'
-  for (const name of templateFiles(path)) {
+  for (const name of filesUnder(path).filter((name) =>
+    name.endsWith('.html'),
+  )) {
     const file = { name, text: readFileSync(join(path, name), 'utf8') }
     if (posix.basename(name).startsWith('_')) templates.shared.push(file)
     else templates.pages.set(name.slice(0, -'.html'.length), file)
@@ -301,12 +309,12 @@ export function createDocs(options: DocsOptions) {
   const templatePath = resolve(
     options.template ?? join(options.dir, '_templates'),
   )
-  const sources = [options.assets?.dir, options.template].filter(
+  const assetsDir = resolve(options.assets ?? join(options.dir, '_assets'))
+  const sources = [options.assets, options.template].filter(
     (path) => path !== undefined,
   )
-  const assets =
-    options.assets && assetFolder(options.assets.dir, options.assets.url)
-  const inAssets = assets && folderImages(assets)
+  const assets = assetFolder(assetsDir, fileRouteOf(base, '_assets'))
+  const inAssets = folderImages(assets)
   const ogOptions = options.og === true ? {} : options.og
   const og = ogOptions && {
     ...ogOptions,
@@ -335,6 +343,8 @@ export function createDocs(options: DocsOptions) {
         fileOfRoute.set(imageRouteOf(base, slug), { kind: 'card', slug })
     for (const path of site.files)
       fileOfRoute.set(fileRouteOf(base, path), { kind: 'own', path })
+    for (const path of assetFiles())
+      fileOfRoute.set(`${assets.url}/${path}`, { kind: 'asset', path })
     const slugsOfName = new Map<string, Set<string>>()
     const named = (key: string, slug: string) =>
       slugsOfName.set(key, (slugsOfName.get(key) ?? new Set()).add(slug))
@@ -360,6 +370,15 @@ export function createDocs(options: DocsOptions) {
       slugsOfName,
       files: new Set(site.files),
     }
+  }
+
+  const assetFiles = (): string[] => {
+    if (!existsSync(assetsDir)) {
+      if (options.assets !== undefined)
+        throw new CharonError(`no folder ${options.assets}`)
+      return []
+    }
+    return filesUnder(assetsDir)
   }
 
   const current = () =>
@@ -711,6 +730,11 @@ export function createDocs(options: DocsOptions) {
           type: typeOf(target.path),
           body: readFileSync(join(dir, target.path)),
         }
+      case 'asset':
+        return {
+          type: typeOf(target.path),
+          body: readFileSync(join(assetsDir, target.path)),
+        }
     }
   }
 
@@ -731,18 +755,12 @@ export function createDocs(options: DocsOptions) {
       for (const problem of broken)
         problems.push(`${routeOf(base, slug)}: broken ${problem}`)
     }
-    const assetsAt = assets && `${assets.url}/`
     return [
       ...problems,
       ...brokenLinks(
         contents,
         base,
-        (path) =>
-          fileOfRoute.has(path) ||
-          fileOfRoute.has(decodeURI(path)) ||
-          (assetsAt !== undefined &&
-            path.startsWith(assetsAt) &&
-            assets!.has(decodeURIComponent(path.slice(assetsAt.length)))),
+        (path) => fileOfRoute.has(path) || fileOfRoute.has(decodeURI(path)),
       ),
     ]
   }
@@ -763,7 +781,7 @@ export function createDocs(options: DocsOptions) {
      */
     changed: (file: string): boolean => {
       if (within(file, templatePath)) resetTemplates()
-      else if (within(file, options.dir) || within(file, options.assets?.dir))
+      else if (within(file, options.dir) || within(file, assetsDir))
         invalidate()
       else return false
       return true

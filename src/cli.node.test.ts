@@ -57,7 +57,7 @@ test('contents list the sections after the h1, once a page has three', async () 
     '# Trip\n\nIntro\n\n## Fares & hours\n\n### Night\n\n## Route\n\n## Tips'
   const { stdout } = await run(['--contents'], post)
   expect(stdout).toMatch(
-    /<\/h1>\n<nav aria-label="On this page" class="[^"]*charon-docs-contents-inline[^"]*">.*<\/nav>\n<p>Intro/,
+    /<\/h1>\n<nav aria-label="On this page" class="not-prose charon-contents charon-contents-nested">.*<\/nav>\n<p>Intro/,
   )
   expect(stdout).toContain('<a href="#fares-hours">Fares &amp; hours</a>')
   expect(stdout).toContain('<a href="#night">Night</a>')
@@ -69,8 +69,8 @@ test('contents list the sections after the h1, once a page has three', async () 
     ['--page', '--contents', '--contents-label', '目次'],
     post,
   )
-  expect(page.stdout).toContain('<p class="charon-docs-label">目次</p>')
-  expect(page.stdout).toContain('.charon-docs-contents-inline {')
+  expect(page.stdout).toContain('<p class="charon-contents-label">目次</p>')
+  expect(page.stdout).toContain('.charon-contents {')
 
   expect((await run(['--contents'], '## A\n\n## B')).stdout).not.toContain(
     '<nav',
@@ -79,7 +79,7 @@ test('contents list the sections after the h1, once a page has three', async () 
     /^<nav/,
   )
   expect((await run(['--contents-label', 'x'], post)).stdout).toContain(
-    '<p class="charon-docs-label">x</p>',
+    '<p class="charon-contents-label">x</p>',
   )
 })
 

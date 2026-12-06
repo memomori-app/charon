@@ -46,8 +46,8 @@ export function contentsHtml(
   )
   const named = escapeHtml(label)
   return [
-    `<nav aria-label="${named}" class="not-prose charon-docs-contents charon-docs-contents-inline${nested ? ' charon-docs-contents-nested' : ''}">`,
-    `<p class="charon-docs-label">${named}</p>`,
+    `<nav aria-label="${named}" class="not-prose charon-contents${nested ? ' charon-contents-nested' : ''}">`,
+    `<p class="charon-contents-label">${named}</p>`,
     `<ul>${items.join('')}</ul>`,
     '</nav>',
   ].join('')

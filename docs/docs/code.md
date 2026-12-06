@@ -41,7 +41,8 @@ graph LR
 
 A `mermaid` fence renders as `<div class="mermaid" data-content="…">`, its
 source in base64 UTF-8. To draw it as inline SVG at build time, use the
-`diagrams` module, which needs `pele`. A docs site draws every diagram for you.
+`diagrams` module, which needs `pele`. An [Elysium](https://elysium.memomori.app) docs site draws every diagram
+for you.
 
 ## Maps
 
@@ -80,7 +81,7 @@ light or dark, from the `color-scheme` on its root or else the system, and
 `watchColorScheme` calls back when that changes, so maps follow a
 theme button. The module needs `maplibre-gl`, the
 URL of MapLibre's worker, and a bundler that loads CSS imports.
-`tileStyle` points at OpenFreeMap. A docs site leaves maps alone.
+`tileStyle` points at OpenFreeMap. An Elysium docs site leaves maps alone.
 
 ## Examples
 
@@ -92,7 +93,7 @@ URL of MapLibre's worker, and a bundler that loads CSS imports.
 
 An `example` fence shows its source beside its output, as on every page here.
 Turn it on with `examples` in [`renderStaticPage`](static-pages.md), `--examples`
-on the [CLI](cli.md), or use a docs site, which always has it.
+on the [CLI](cli.md), or build an Elysium docs site, which always has it.
 
 ## Your own fences
 

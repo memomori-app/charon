@@ -155,8 +155,8 @@ $$
 $$
 ```
 
-KaTeX draws the math. Pages with math need KaTeX's stylesheet; a docs site adds
-it for you.
+KaTeX draws the math. Pages with math need KaTeX's stylesheet; an
+[Elysium](https://elysium.memomori.app) docs site adds it for you.
 
 ## HTML
 

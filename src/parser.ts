@@ -11,6 +11,7 @@ import taskLists from 'markdown-it-task-lists'
 import { calloutPlugin } from './callouts.ts'
 import { curlyAttributes } from './curly-attributes.ts'
 import { quickEmoji } from './emoji.ts'
+import { latexDelimiters } from './latex-delimiters.ts'
 import { tagPlugin } from './tags.ts'
 import { stripFrontmatter } from './frontmatter.ts'
 import {
@@ -108,6 +109,7 @@ export async function createMarkdown({
     .use(taskLists)
     .use(curlyAttributes)
     .use(katex)
+    .use(latexDelimiters)
 
   const defaultImageRender =
     md.renderer.rules.image ||

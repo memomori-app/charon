@@ -1,0 +1,56 @@
+import { expect, test } from 'vitest'
+import { renderToHtml } from './parser.ts'
+
+const tex = (latex: string) =>
+  `<annotation encoding="application/x-tex">${latex}</annotation>`
+
+test('backslash parentheses render inline math inside the paragraph', async () => {
+  const html = await renderToHtml('The area is \\(A = \\pi r^2\\) here.')
+  expect(html).toMatch(/^<p>The area is <span class="katex">/)
+  expect(html).toContain(tex('A = \\pi r^2'))
+  expect(html).not.toContain('katex-display')
+})
+
+test('backslash brackets on their own lines render display math and keep trailing braces', async () => {
+  const html = await renderToHtml(
+    'Series:\n\\[\nS_n = \\frac{n(a_1 + a_n)}{2}\n\\]\nAfter.',
+  )
+  expect(html).toContain('<p>Series:</p>')
+  expect(html).toContain('<p class="katex-block">')
+  expect(html).toContain(tex('\nS_n = \\frac{n(a_1 + a_n)}{2}\n'))
+  expect(html).toContain('<p>After.</p>')
+  expect(html).not.toContain('2=""')
+})
+
+test('backslash brackets on one line render display math', async () => {
+  const html = await renderToHtml('\\[ x^2 \\]')
+  expect(html).toContain('<p class="katex-block">')
+  expect(html).toContain(tex(' x^2 '))
+})
+
+test('escaped brackets inside prose stay brackets, as pandoc writes them', async () => {
+  expect(await renderToHtml('See \\[1\\] and \\[2\\].')).toBe(
+    '<p>See [1] and [2].</p>',
+  )
+})
+
+test('a bracket line with text after its close is not display math', async () => {
+  expect(await renderToHtml('\\[1\\] is the first source.')).toBe(
+    '<p>[1] is the first source.</p>',
+  )
+})
+
+test('an escaped backslash, an unclosed parenthesis and a code span stay text', async () => {
+  expect(await renderToHtml('A \\\\(b\\\\) c')).toBe('<p>A \\(b\\) c</p>')
+  expect(await renderToHtml('Open \\( only')).toBe('<p>Open ( only</p>')
+  expect(await renderToHtml('Code `\\(x\\)` here')).toBe(
+    '<p>Code <code>\\(x\\)</code> here</p>',
+  )
+})
+
+test('latex line breaks inside parentheses do not close the math early', async () => {
+  const html = await renderToHtml(
+    '\\(\\begin{matrix} a \\\\ b \\end{matrix}\\)',
+  )
+  expect(html).toContain(tex('\\begin{matrix} a \\\\ b \\end{matrix}'))
+})

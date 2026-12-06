@@ -21,8 +21,9 @@ Build a docs site from every Markdown file under <dir>.
       --name <text>       site name; default: Docs
       --base <path>       URL path the site lives under, such as /docs
       --site-url <url>    origin for canonical URLs and the sitemap
-      --template <file>   your own page template
-      --templates <dir>   a folder of page templates that pages pick from
+      --template <path>   a page template, or a folder of them that pages
+                          pick from; default: <dir>/_templates if it exists,
+                          else Charon's own
       --assets <dir>      images and notes the pages embed; default: <dir>/assets
       --diagram-font <f>  font family for diagrams
       --og                draw a social card per page, in JetBrains Mono
@@ -48,7 +49,6 @@ const options = {
   base: { type: 'string' },
   'site-url': { type: 'string' },
   template: { type: 'string' },
-  templates: { type: 'string' },
   assets: { type: 'string' },
   'diagram-font': { type: 'string' },
   og: { type: 'boolean' },
@@ -85,7 +85,6 @@ export async function buildSite({
     ...rest,
     dir,
     template: config.template && resolve(config.template),
-    templates: config.templates && resolve(config.templates),
     base,
     siteUrl: config.siteUrl?.replace(/\/+$/, ''),
     assets,
@@ -136,7 +135,7 @@ export async function buildCommand(
     const fromFile: BuildConfig = existsSync(configFile)
       ? JSON.parse(readFileSync(configFile, 'utf8'))
       : {}
-    for (const key of ['out', 'template', 'templates', 'assets'] as const)
+    for (const key of ['out', 'template', 'assets'] as const)
       if (fromFile[key])
         fromFile[key] = resolve(dirname(configFile), fromFile[key])
     for (const font of (fromFile.og !== true && fromFile.og?.fonts) || [])
@@ -149,7 +148,6 @@ export async function buildCommand(
       ...(values.base !== undefined && { base: values.base }),
       ...(values['site-url'] !== undefined && { siteUrl: values['site-url'] }),
       ...(values.template !== undefined && { template: values.template }),
-      ...(values.templates !== undefined && { templates: values.templates }),
       ...(values.assets !== undefined && { assets: values.assets }),
       ...(values['diagram-font'] !== undefined && {
         diagrams: { ...fromFile.diagrams, fontFamily: values['diagram-font'] },

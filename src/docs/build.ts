@@ -1,6 +1,12 @@
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync, realpathSync } from 'node:fs'
-import { basename, join, posix, resolve, sep } from 'node:path'
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+} from 'node:fs'
+import { basename, join, posix, relative, resolve, sep } from 'node:path'
 import type { Template } from '@memomori-app/obol'
 import { folderImages } from '../assets.ts'
 import type { DiagramOptions } from '../diagrams.ts'
@@ -30,10 +36,11 @@ import {
   markdownLinkHtml,
   navHtml,
   pageTemplate,
-  sharedTemplates,
+  searchHtml,
   searchRouteOf,
-  type TemplateFile,
+  sharedTemplates,
   stepsHtml,
+  type TemplateFile,
   updatedHtml,
 } from './page.ts'
 import {
@@ -67,8 +74,11 @@ export type DocsFont = { family?: string; stylesheet?: string }
 
 export type DocsOptions = {
   dir: string
+  /**
+   * A page template, or a folder of them that pages pick from; default:
+   * `<dir>/_templates` if it exists, else Charon's own.
+   */
   template?: string
-  templates?: string
   base?: string
   name?: string
   siteUrl?: string
@@ -111,28 +121,88 @@ function fontHead({ family, stylesheet }: DocsFont = {}): string {
   return link + style
 }
 
-type TemplateFolder = {
+/** The name of Charon's own page template, which every template can call. */
+const CHARON = 'charon'
+
+type Templates = {
+  /** Where the templates came from: a file, a folder or none. */
+  from: 'file' | 'folder' | 'charon'
+  /** Page templates by the name a page gives in frontmatter. */
   pages: Map<string, TemplateFile>
   shared: TemplateFile[]
 }
 
-function templateFolder(dir: string): TemplateFolder {
-  let names: string[]
-  try {
-    names = readdirSync(dir, { withFileTypes: true })
-      .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
-      .map((entry) => entry.name)
-      .sort()
-  } catch {
-    throw new CharonError(`no folder ${dir}`)
+function templateFiles(dir: string): string[] {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
+    .map((entry) =>
+      relative(dir, join(entry.parentPath, entry.name)).split(sep).join('/'),
+    )
+    .sort()
+}
+
+function loadTemplates(path: string, given: boolean): Templates {
+  const charon = {
+    name: CHARON,
+    text: readFileSync(packagePath('docs-template.html'), 'utf8'),
   }
-  const folder: TemplateFolder = { pages: new Map(), shared: [] }
-  for (const name of names) {
-    const file = { name, text: readFileSync(join(dir, name), 'utf8') }
-    if (name.startsWith('_')) folder.shared.push(file)
-    else folder.pages.set(name.slice(0, -'.html'.length), file)
+  const templates: Templates = {
+    from: 'charon',
+    pages: new Map(),
+    shared: [charon],
   }
-  return folder
+  if (!existsSync(path)) {
+    if (given) throw new CharonError(`no template file or folder ${path}`)
+    return templates
+  }
+  if (!statSync(path).isDirectory()) {
+    const name = basename(path)
+    templates.from = 'file'
+    templates.pages.set('page', { name, text: readFileSync(path, 'utf8') })
+    return templates
+  }
+  templates.from = 'folder'
+  for (const name of templateFiles(path)) {
+    const file = { name, text: readFileSync(join(path, name), 'utf8') }
+    if (posix.basename(name).startsWith('_')) templates.shared.push(file)
+    else templates.pages.set(name.slice(0, -'.html'.length), file)
+  }
+  return templates
+}
+
+/** The values a page template can print. */
+const PLACEHOLDERS = [
+  'lang',
+  'name',
+  'title',
+  'documentTitle',
+  'description',
+  'url',
+  'home',
+  'base',
+  'markdown',
+  'markdownLink',
+  'image',
+  'updated',
+  'nav',
+  'search',
+  'content',
+  'contentsInline',
+  'contents',
+  'footer',
+  'head',
+  'meta',
+  'frontmatter',
+] as const
+
+function escapedData(value: unknown): unknown {
+  if (typeof value === 'string') return escapeHtml(value)
+  if (Array.isArray(value)) return value.map(escapedData)
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value).map(([key, field]) => [key, escapedData(field)]),
+    )
+  return value
 }
 
 function git(dir: string, args: string[]): string {
@@ -228,29 +298,12 @@ export function createDocs(options: DocsOptions) {
   const lang = options.lang ?? 'en'
   const labels: Labels = { ...DEFAULT_LABELS, ...options.labels }
   const renderer = createRenderer({ fences: options.fences })
-  if (options.template && options.templates)
-    throw new CharonError('give a template or a templates folder, not both')
-  const templatePath = options.template ?? packagePath('docs-template.html')
-  const loadTemplates = (): TemplateFolder =>
-    options.templates
-      ? templateFolder(options.templates)
-      : {
-          pages: new Map([
-            [
-              'page',
-              {
-                name: basename(templatePath),
-                text: readFileSync(templatePath, 'utf8'),
-              },
-            ],
-          ]),
-          shared: [],
-        }
-  const sources = [
-    options.assets?.dir,
-    options.template,
-    options.templates,
-  ].filter((path) => path !== undefined)
+  const templatePath = resolve(
+    options.template ?? join(options.dir, '_templates'),
+  )
+  const sources = [options.assets?.dir, options.template].filter(
+    (path) => path !== undefined,
+  )
   const assets =
     options.assets && assetFolder(options.assets.dir, options.assets.url)
   const inAssets = assets && folderImages(assets)
@@ -260,9 +313,9 @@ export function createDocs(options: DocsOptions) {
     fonts: loadFonts(ogOptions.fonts),
   }
   let index: Index | undefined
-  let folder: TemplateFolder | undefined
+  let templates: Templates | undefined
   let shared: Template | undefined
-  const templateSets = new Map<string, Template>()
+  const templateSets = new Map<string, { file: string; set: Template }>()
   const rendered = new Map<string, Promise<Rendered>>()
   let dates: { head: string; byFile: Map<string, string> } | undefined
   let datesChecked = false
@@ -468,7 +521,7 @@ export function createDocs(options: DocsOptions) {
       options.mathStylesheet && content.includes('class="katex')
         ? `<link rel="stylesheet" href="${options.mathStylesheet}">`
         : ''
-    const values = {
+    const values: Record<(typeof PLACEHOLDERS)[number], unknown> = {
       lang: escapeHtml(lang),
       name: escapeHtml(name),
       title: escapeHtml(doc.title),
@@ -482,42 +535,96 @@ export function createDocs(options: DocsOptions) {
       image: og ? siteUrl + imageRouteOf(base, slug) : '',
       updated: updatedHtml(updatedOf(slug), labels, lang),
       nav: navHtml(current().site, slug, labels),
+      search: searchHtml(current().site, labels),
       content,
       contentsInline,
       contents,
       footer: stepsHtml(current().site, slug, labels),
       head: fontHead(options.font) + math,
       meta: metaTags(doc.title, doc.description, route, slug),
+      frontmatter: escapedData(doc.frontmatter),
     }
-    return fillTemplate(templateOf(doc, Object.keys(values)), values)
+    const { file, set } = templateOf(doc)
+    try {
+      return fillTemplate(set, values)
+    } catch (error) {
+      if (!(error instanceof CharonError)) throw error
+      throw new CharonError(`${doc.path} (${file}): ${error.message}`, {
+        cause: error,
+      })
+    }
   }
 
-  const templateOf = (doc: DocPage, placeholders: string[]): Template => {
-    if (!options.templates && doc.template !== undefined)
-      throw new CharonError(
-        `${doc.path}: template ${doc.template} needs a templates folder`,
-      )
-    const name = doc.template ?? 'page'
-    let set = templateSets.get(name)
-    if (!set) {
-      folder ??= loadTemplates()
-      const page = folder.pages.get(name)
-      if (!page) {
-        const has = [...folder.pages.values()].map((file) => file.name)
-        throw new CharonError(
-          `${doc.path}: no template ${name}.html in ${options.templates}` +
-            (has.length ? `; it has ${has.join(', ')}` : ''),
-        )
-      }
-      shared ??= sharedTemplates(folder.shared, placeholders)
-      set = pageTemplate(page, placeholders, shared)
-      templateSets.set(name, set)
+  const loaded = () =>
+    (templates ??= loadTemplates(templatePath, options.template !== undefined))
+
+  const sharedSet = () =>
+    (shared ??= sharedTemplates(loaded().shared, {
+      placeholders: PLACEHOLDERS,
+    }))
+
+  /** The template set for page template `name`, parsed once. */
+  const templateSet = (name: string) => {
+    let found = templateSets.get(name)
+    if (!found) {
+      const page = loaded().pages.get(name)
+      found = page
+        ? {
+            file: page.name,
+            set: pageTemplate(page, {
+              shared: sharedSet(),
+              placeholders: PLACEHOLDERS,
+            }),
+          }
+        : { file: CHARON, set: sharedSet().lookup(CHARON)! }
+      templateSets.set(name, found)
     }
-    return set
+    return found
+  }
+
+  const templateOf = (doc: DocPage) => {
+    const { from, pages } = loaded()
+    const name = doc.template?.replace(/\.html$/, '')
+    if (name === undefined) return templateSet('page')
+    if (from !== 'folder')
+      throw new CharonError(
+        `${doc.path}: template ${name} needs a template folder` +
+          (from === 'file'
+            ? `, but ${templatePath} is a file`
+            : `; add ${join(options.dir, '_templates')} or set template to a folder`),
+      )
+    if (!pages.has(name)) {
+      const shared = posix.basename(name).startsWith('_')
+      const has = [...pages.keys()].join(', ')
+      throw new CharonError(
+        shared
+          ? `${doc.path}: ${name}.html is shared, so a page cannot pick it`
+          : `${doc.path}: no template ${name}.html in ${templatePath}` +
+              (has ? `; it has ${has}` : ''),
+      )
+    }
+    return templateSet(name)
+  }
+
+  /** Problems with the templates, from every page and every template file. */
+  const templateProblems = (): string[] => {
+    const problems = new Set<string>()
+    const tried = (parse: () => unknown) => {
+      try {
+        parse()
+      } catch (error) {
+        if (!(error instanceof CharonError)) throw error
+        problems.add(error.message)
+      }
+    }
+    for (const slug of current().site.slugs)
+      tried(() => templateOf(pageOf(slug)))
+    for (const name of loaded().pages.keys()) tried(() => templateSet(name))
+    return [...problems]
   }
 
   const resetTemplates = () => {
-    folder = undefined
+    templates = undefined
     shared = undefined
     templateSets.clear()
   }
@@ -617,7 +724,7 @@ export function createDocs(options: DocsOptions) {
   const check = async (): Promise<string[]> => {
     const { site, fileOfRoute } = current()
     const contents = new Map<string, string>()
-    const problems: string[] = []
+    const problems = templateProblems()
     for (const slug of site.slugs) {
       const { content, contentsInline, broken } = await render(slug)
       contents.set(routeOf(base, slug), contentsInline + content)
@@ -655,8 +762,7 @@ export function createDocs(options: DocsOptions) {
      * template did. False when the site does not read `file`.
      */
     changed: (file: string): boolean => {
-      if (within(file, options.template) || within(file, options.templates))
-        resetTemplates()
+      if (within(file, templatePath)) resetTemplates()
       else if (within(file, options.dir) || within(file, options.assets?.dir))
         invalidate()
       else return false

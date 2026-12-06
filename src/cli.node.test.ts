@@ -169,32 +169,29 @@ test('build needs one folder, a base that starts with a slash, and an existing c
   ).toContain('no config')
 })
 
-test('build reads the templates folder from the flag, or from charon.json beside it', async () => {
+test('build reads the template folder from charon.json beside it, and a --template file overrides it', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'charon-'))
   mkdirSync(join(dir, 'docs'))
   mkdirSync(join(dir, 'templates'))
-  writeFileSync(join(dir, 'docs/index.md'), '---\ntemplate: home\n---\n# Home')
-  writeFileSync(
-    join(dir, 'docs/charon.json'),
-    '{ "templates": "../templates" }',
-  )
-  writeFileSync(join(dir, 'templates/home.html'), '<h1>{{.title}}</h1>')
+  writeFileSync(join(dir, 'docs/index.md'), '---\ntemplate: top\n---\n# Top')
+  writeFileSync(join(dir, 'docs/charon.json'), '{ "template": "../templates" }')
+  writeFileSync(join(dir, 'templates/top.html'), '<h1>{{.title}}</h1>')
   const out = join(dir, 'site')
   expect(await run(['build', join(dir, 'docs'), '-o', out])).toMatchObject({
     code: 0,
   })
-  expect(readFileSync(join(out, 'index.html'), 'utf8')).toBe('<h1>Home</h1>')
-  writeFileSync(join(dir, 'templates/home.html'), '<p>{{.title}}</p>')
-  writeFileSync(join(dir, 'docs/charon.json'), '{}')
+  expect(readFileSync(join(out, 'index.html'), 'utf8')).toBe('<h1>Top</h1>')
+  writeFileSync(join(dir, 'docs/index.md'), '# Top')
+  writeFileSync(join(dir, 'one.html'), '<p>{{.title}}</p>')
   expect(
     await run([
       'build',
       join(dir, 'docs'),
       '-o',
       out,
-      '--templates',
-      join(dir, 'templates'),
+      '--template',
+      join(dir, 'one.html'),
     ]),
   ).toMatchObject({ code: 0 })
-  expect(readFileSync(join(out, 'index.html'), 'utf8')).toBe('<p>Home</p>')
+  expect(readFileSync(join(out, 'index.html'), 'utf8')).toBe('<p>Top</p>')
 })

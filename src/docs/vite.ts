@@ -64,7 +64,6 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
             },
       dir: resolve(root, dir),
       template: options.template && resolve(root, options.template),
-      templates: options.templates && resolve(root, options.templates),
       base: route,
       assets: { dir: assetsDir, url: `/${relative(publicDir, assetsDir)}` },
     })

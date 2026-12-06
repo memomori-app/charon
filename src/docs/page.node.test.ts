@@ -14,6 +14,7 @@ const page = (slug: string, title: string): DocPage => ({
   title,
   file: `${slug}.md`,
   path: `${slug}.md`,
+  frontmatter: {},
   hidden: false,
   draft: false,
   body: '',

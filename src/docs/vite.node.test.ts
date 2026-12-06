@@ -73,3 +73,26 @@ test('with no template the plugin builds the default theme, at any route', async
     expect(readFileSync(join(out, 'assets', css), 'utf8')).toContain(font)
   expect(readFileSync(join(out, 'next.md'), 'utf8')).toBe('# Next\n\n')
 })
+
+test('in dev the template folder is watched, and a changed template reloads the page', async () => {
+  const root = folder({
+    'docs/index.md': '# Home',
+    'templates/page.html': '<p>{{.title}}</p>',
+  })
+  const plugin = docs({ template: 'templates' })
+  const { watcher, send } = devServer(plugin, root)
+  expect(watcher.add).toHaveBeenCalledWith([
+    join(root, 'docs'),
+    join(root, 'public/docs/assets'),
+    join(root, 'templates'),
+  ])
+  const load = () =>
+    (plugin.load as (id: string) => Promise<string | null>)(
+      join(root, 'docs/index.html'),
+    )
+  expect(await load()).toBe('<p>Home</p>')
+  writeFileSync(join(root, 'templates/page.html'), '<b>{{.title}}</b>')
+  watcher.emit('change', join(root, 'templates/page.html'))
+  expect(send).toHaveBeenCalledWith({ type: 'full-reload' })
+  expect(await load()).toBe('<b>Home</b>')
+})

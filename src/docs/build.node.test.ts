@@ -325,76 +325,183 @@ test('the template is a Go template, so it can branch, loop and define blocks', 
   expect(await docs.page('/bare')).toBe('<!-- none -->\n<body>\nBare!')
 })
 
-test('a page picks its template from the templates folder, which shares the files starting with _', async () => {
+test('a page picks its template from a template folder, which shares the files starting with _', async () => {
   const templates = folder({
     '_base.html': '<html>{{block "body" .}}{{end}}{{template "foot"}}</html>',
     '_parts.html': '{{define "foot"}}<footer>{{end}}',
     'page.html':
       '{{template "_base.html" .}}{{define "body"}}<main>{{.title}}</main>{{end}}',
-    'home.html':
+    'top.html':
       '{{template "_base.html" .}}{{define "body"}}<section>{{.name}}</section>{{end}}',
     'bare.html': '<p>{{.title}}</p>',
+    'blog/post.html': '<article>{{.title}}</article>',
     'notes.txt': 'not a template',
   })
   const dir = folder({
-    'index.md': '---\ntemplate: home\n---\n# Home',
+    'index.md': '---\ntemplate: top\n---\n# Top',
     'guide.md': '# Guide',
-    'plain.md': '---\ntemplate: bare\n---\n# Plain',
+    'plain.md': '---\ntemplate: bare.html\n---\n# Plain',
+    'post.md': '---\ntemplate: blog/post\n---\n# Post',
   })
-  const docs = createDocs({ dir, templates, name: 'Acme' })
+  const docs = createDocs({ dir, template: templates, name: 'Acme' })
   expect(await docs.page('/')).toBe(
     '<html><section>Acme</section><footer></html>',
   )
   expect(await docs.page('/plain')).toBe('<p>Plain</p>')
+  expect(await docs.page('/post')).toBe('<article>Post</article>')
   expect(await docs.page('/guide')).toBe(
     '<html><main>Guide</main><footer></html>',
   )
+  expect(await docs.check()).toEqual([])
 })
 
-test('a template a page names must be in the templates folder', async () => {
+test("a folder without page.html gives the other pages Charon's own, which any template can call and fill", async () => {
+  const dir = folder({
+    'index.md': '---\ntemplate: top\n---\n# Top',
+    'guide.md': '# Guide',
+    '_templates/top.html': [
+      '{{template "charon" .}}',
+      '{{define "charon-head"}}<style>.top{}</style>{{end}}',
+      '{{define "charon-body"}}<main class="top">{{.search}}{{.title}}</main>{{end}}',
+    ].join(''),
+  })
+  const docs = createDocs({ dir })
+  const top = (await docs.page('/'))!
+  expect(top).toContain('<style>.top{}</style>')
+  expect(top).toMatch(
+    /<main class="top"><button type="button" data-charon-docs-search="\/search-index.json"[^]*<\/button>Top<\/main>/,
+  )
+  expect(top).toContain('/_charon/docs.css')
+  expect(top).not.toContain('charon-docs-layout')
+  const guide = (await docs.page('/guide'))!
+  expect(guide).toContain('<main class="charon-docs-layout">')
+  expect(guide).not.toContain('.top{}')
+  expect(docs.fileRoutes()).not.toContain('/_templates/top.html')
+})
+
+test("a template file can call and fill Charon's own too", async () => {
+  const dir = folder({
+    'index.md': '# Home',
+    'page.html':
+      '{{template "charon" .}}{{define "charon-head"}}<style>h1{}</style>{{end}}',
+  })
+  const html = await createDocs({
+    dir,
+    template: join(dir, 'page.html'),
+  }).page('/')
+  expect(html).toContain('<style>h1{}</style>')
+  expect(html).toContain('<main class="charon-docs-layout">')
+})
+
+test('a template a page names must be in the folder, and the check lists every template problem at once', async () => {
   const templates = folder({
     '_base.html': '{{.content}}',
-    'home.html': '{{.content}}',
+    'top.html': '{{.content}}',
+    'unused.html': '{{if .title}}',
   })
   const dir = folder({
-    'index.md': '---\ntemplate: landing\n---\n# Home',
+    'index.md': '---\ntemplate: landing\n---\n# Top',
     'guide.md': '# Guide',
     'base.md': '---\ntemplate: _base\n---\n# Base',
   })
-  const docs = createDocs({ dir, templates })
+  const docs = createDocs({ dir, template: templates })
   await expect(docs.page('/')).rejects.toThrow(
-    'index.md: no template landing.html in ' + templates + '; it has home.html',
-  )
-  await expect(docs.page('/guide')).rejects.toThrow(
-    'guide.md: no template page.html in',
+    `index.md: no template landing.html in ${templates}; it has top, unused`,
   )
   await expect(docs.page('/base')).rejects.toThrow(
-    'base.md: no template _base.html in',
+    'base.md: _base.html is shared, so a page cannot pick it',
   )
-  await expect(createDocs({ dir, template }).page('/')).rejects.toThrow(
-    'index.md: template landing needs a templates folder',
+  expect(await docs.page('/guide')).toContain('charon-docs-layout')
+  expect(await docs.check()).toEqual([
+    `index.md: no template landing.html in ${templates}; it has top, unused`,
+    'base.md: _base.html is shared, so a page cannot pick it',
+    'template: unused.html:1: unexpected EOF',
+  ])
+  const file = join(templates, 'top.html')
+  await expect(createDocs({ dir, template: file }).page('/')).rejects.toThrow(
+    `index.md: template landing needs a template folder, but ${file} is a file`,
   )
-  expect(() => createDocs({ dir, template, templates })).toThrow(
-    'give a template or a templates folder, not both',
+  await expect(createDocs({ dir }).page('/')).rejects.toThrow(
+    `index.md: template landing needs a template folder; add ${join(dir, '_templates')} or set template to a folder`,
   )
   await expect(
-    createDocs({ dir, templates: join(dir, 'none') }).page('/guide'),
-  ).rejects.toThrow(`no folder ${join(dir, 'none')}`)
+    createDocs({ dir, template: join(dir, 'none') }).page('/guide'),
+  ).rejects.toThrow(`no template file or folder ${join(dir, 'none')}`)
 })
 
-test('a changed template is read again, and keeps the pages already rendered', async () => {
+test('a template that fails while filling names the page and the template it started from', async () => {
+  const templates = folder({
+    '_base.html': '<x>{{.titel}}</x>',
+    'top.html': '{{template "_base.html" .}}',
+    'page.html': '{{template "_bsae.html" .}}',
+    'hero.html': '{{.frontmatter.tagline}}',
+  })
+  const dir = folder({
+    'index.md': '---\ntemplate: top\n---\n# Top',
+    'guide.md': '# Guide',
+    'hero.md': '---\ntemplate: hero\n---\n# Hero',
+  })
+  const docs = createDocs({ dir, template: templates })
+  await expect(docs.page('/')).rejects.toThrow(
+    'index.md (top.html): template: _base.html:1:5: executing "_base.html" at <.titel>: map has no entry for key "titel"; the template can use {{.lang}},',
+  )
+  await expect(docs.page('/guide')).rejects.toThrow(
+    /^guide\.md \(page\.html\): .* template "_bsae\.html" not defined; it can call "charon-head", "charon-body", "charon", "_base\.html", "page\.html"$/,
+  )
+  await expect(docs.page('/hero')).rejects.toThrow(
+    'the page has no tagline in its frontmatter, so write {{with index .frontmatter "tagline"}} where it may be missing',
+  )
+})
+
+test('a template reads the frontmatter, escaped', async () => {
+  const dir = folder({
+    'index.md': [
+      '---',
+      'hero:',
+      '  tagline: Fast & small',
+      '  links: [{ text: "<Start>", to: install }]',
+      'stars: 3',
+      '---',
+      '# Home',
+    ].join('\n'),
+    'page.html':
+      '{{.frontmatter.hero.tagline}}|{{range .frontmatter.hero.links}}{{.text}}>{{.to}}{{end}}|{{.frontmatter.stars}}',
+  })
+  expect(
+    await createDocs({ dir, template: join(dir, 'page.html') }).page('/'),
+  ).toBe('Fast &amp; small|&lt;Start&gt;>install|3')
+})
+
+test('a changed or added template is read again, and keeps the pages already rendered', async () => {
   const templates = folder({ 'page.html': '<p>{{.content}}</p>' })
-  const dir = folder({ 'index.md': 'One' })
-  const docs = createDocs({ dir, templates })
+  const dir = folder({
+    'index.md': 'One',
+    'other.md': '---\ntemplate: other\n---\nOther',
+  })
+  const docs = createDocs({ dir, template: templates })
   expect(docs.inputs()).toEqual([dir, templates])
   expect(await docs.page('/')).toBe('<p><p>One</p></p>')
+  await expect(docs.page('/other')).rejects.toThrow('no template other.html')
   writeFileSync(join(templates, 'page.html'), '<div>{{.content}}</div>')
+  writeFileSync(join(templates, 'other.html'), '<b>{{.content}}</b>')
   writeFileSync(join(dir, 'index.md'), 'Two')
   expect(docs.changed(join(templates, 'page.html'))).toBe(true)
+  expect(docs.changed(join(templates, 'other.html'))).toBe(true)
   expect(await docs.page('/')).toBe('<div><p>One</p></div>')
+  expect(await docs.page('/other')).toBe('<b><p>Other</p></b>')
   expect(docs.changed(join(dir, 'index.md'))).toBe(true)
   expect(await docs.page('/')).toBe('<div><p>Two</p></div>')
   expect(docs.changed(`${dir}-other/index.md`)).toBe(false)
+})
+
+test('a _templates folder made while the site runs is picked up', async () => {
+  const dir = folder({ 'index.md': 'One' })
+  const docs = createDocs({ dir })
+  expect(await docs.page('/')).toContain('charon-docs-layout')
+  mkdirSync(join(dir, '_templates'))
+  writeFileSync(join(dir, '_templates/page.html'), '<p>{{.content}}</p>')
+  expect(docs.changed(join(dir, '_templates/page.html'))).toBe(true)
+  expect(await docs.page('/')).toBe('<p><p>One</p></p>')
 })
 
 test('a broken shared template fails every page and names its file', async () => {
@@ -403,19 +510,21 @@ test('a broken shared template fails every page and names its file', async () =>
     'page.html': '{{.title}}',
   })
   const dir = folder({ 'index.md': '# Home' })
-  const page = createDocs({ dir, templates }).page('/')
+  const page = createDocs({ dir, template: templates }).page('/')
   await expect(page).rejects.toThrow(CharonError)
   await expect(page).rejects.toThrow('template: _parts.html:2: unexpected EOF')
 })
 
-test('the templates folder inside the docs is not served', async () => {
+test('a template folder inside the docs is not served', async () => {
   const dir = folder({
     'index.md': '# Home',
     'templates/page.html': '{{.title}}',
+    'templates/top.css': 'h1 {}',
   })
-  const docs = createDocs({ dir, templates: join(dir, 'templates') })
+  const docs = createDocs({ dir, template: join(dir, 'templates') })
   expect(await docs.page('/')).toBe('Home')
   expect(docs.fileRoutes()).not.toContain('/templates/page.html')
+  expect(docs.fileRoutes()).not.toContain('/templates/top.css')
 })
 
 test('a template in the old {{name}} form fails and says to add the dot', async () => {

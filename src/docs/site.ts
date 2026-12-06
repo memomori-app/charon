@@ -15,6 +15,8 @@ export type DocPage = {
   description?: string
   order?: number
   template?: string
+  /** Every field of the frontmatter, as written. */
+  frontmatter: Record<string, unknown>
   hidden: boolean
   draft: boolean
   body: string
@@ -78,7 +80,7 @@ export function parsePage(source: string, file: string, slug: string): DocPage {
   if (frontmatter) {
     try {
       const parsed: unknown = parse(frontmatter.raw)
-      if (parsed && typeof parsed === 'object')
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
         fields = parsed as Record<string, unknown>
     } catch (error) {
       throw new CharonError(
@@ -108,6 +110,7 @@ export function parsePage(source: string, file: string, slug: string): DocPage {
     description: text(fields.description),
     order: typeof order === 'number' ? order : undefined,
     template: text(fields.template),
+    frontmatter: fields,
     hidden: fields.hidden === true,
     draft: fields.draft === true,
     body,

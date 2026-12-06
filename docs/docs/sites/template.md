@@ -1,17 +1,18 @@
 ---
 title: Template
-description: The placeholders a page template can use, how to lay them out, and how a page picks its own.
+description: The placeholders a page template can use, how to change part of Charon's own, and how a page picks its own.
 ---
 
-The template is the HTML shell around each page. Pass your own with
-`--template`, `"template"` in `charon.json`, or the Vite plugin's `template`.
-To give some pages a different shell, pass a [templates folder](#a-template-per-page)
-instead.
+The template is the HTML shell around each page. Charon uses its own unless
+you give `template`: `--template`, `"template"` in `charon.json`, or the Vite
+plugin's `template`. Point it at a file to wrap every page, or at a
+[folder](#a-template-per-page) that pages pick from. A `_templates` folder
+beside the pages is used without being named.
 
 The template is a [Go template](https://pkg.go.dev/text/template). A
 placeholder is a field, written with a leading dot: `{{.title}}`. Charon never
-reads text in the page as template code. A placeholder Charon does not know fails the build, so a typo
-never reaches readers.
+reads text in the page as template code. A placeholder Charon does not know
+fails the build, so a typo never reaches readers.
 
 ## Placeholders
 
@@ -29,19 +30,24 @@ never reaches readers.
 | `{{.markdownLink}}`   | a "View as Markdown" button that opens the copy                                  |
 | `{{.image}}`          | the URL of the page's social card; empty without `og`                            |
 | `{{.updated}}`        | a `p.charon-docs-updated` with the last commit date                              |
-| `{{.nav}}`            | a `details` menu for phones and a sticky `nav`                                   |
+| `{{.nav}}`            | a `details` menu for phones and a sticky `nav`, each with the search button      |
+| `{{.search}}`         | the search button alone, for a page without `{{.nav}}`                           |
 | `{{.content}}`        | the rendered page; wrap it in `.charon`                                          |
 | `{{.contentsInline}}` | "On this page" for narrow screens, to put above the content                      |
 | `{{.contents}}`       | the "On this page" column                                                        |
 | `{{.footer}}`         | the previous and next links                                                      |
 | `{{.meta}}`           | the icon, description, Open Graph and Twitter tags, with the card if `og` is set |
 | `{{.head}}`           | extra head tags: the KaTeX stylesheet, and the `font` stylesheet and family      |
+| `{{.frontmatter}}`    | the page's [frontmatter](#frontmatter), every string escaped                     |
+
+Search and <kbd>Ctrl</kbd> <kbd>K</kbd> work on a page that has the search
+button, from `{{.nav}}` or `{{.search}}`.
 
 ## The default
 
-Start from Charon's own template:
+Charon's own template:
 
-```html
+```go-template
 <!doctype html>
 <html lang="{{.lang}}">
   <head>
@@ -51,10 +57,13 @@ Start from Charon's own template:
     <link rel="canonical" href="{{.url}}" />
     <link rel="alternate" type="text/markdown" href="{{.markdown}}" />
     <link rel="stylesheet" href="{{.base}}/_charon/docs.css" />
-    {{.meta}} {{.head}}
+    {{.meta}}
+    {{.head}}
+    {{block "charon-head" .}}{{end}}
     <script type="module" src="{{.base}}/_charon/docs.js"></script>
   </head>
   <body>
+    {{block "charon-body" .}}
     <main class="charon-docs-layout">
       {{.nav}}
       <div class="charon-docs-main">
@@ -63,12 +72,15 @@ Start from Charon's own template:
             <h1>{{.title}}</h1>
             {{.markdownLink}}
           </div>
-          {{.contentsInline}} {{.content}}
+          {{.contentsInline}}
+          {{.content}}
         </article>
-        {{.updated}} {{.footer}}
+        {{.updated}}
+        {{.footer}}
       </div>
       {{.contents}}
     </main>
+    {{end}}
   </body>
 </html>
 ```
@@ -78,14 +90,27 @@ The package ships it as `docs-template.html`, with its layout in
 no theme button; [Light and dark](labels.md#light-and-dark) shows how to add
 one.
 
+### Change part of it
+
+Every template can call the default as `charon` and fill its two blocks:
+`charon-head` goes at the end of the `head`, and `charon-body` replaces the
+docs layout. This template adds a stylesheet and keeps the rest:
+
+```go-template
+{{template "charon" .}}
+{{define "charon-head"}}<link rel="stylesheet" href="/brand.css" />{{end}}
+```
+
+To change more, copy the default and edit it.
+
 ## Logic
 
-Every placeholder is a string, and an empty one is false, so the template can
-branch on it:
+Every placeholder but `{{.frontmatter}}` is a string, and an empty one is
+false, so the template can branch on it:
 
-```html
-{{with .description}}<meta name="description" content="{{.}}" />{{end}} {{if
-.image}}<meta property="og:image" content="{{.image}}" />{{end}}
+```go-template
+{{with .description}}<meta name="description" content="{{.}}" />{{end}}
+{{if .image}}<meta property="og:image" content="{{.image}}" />{{end}}
 ```
 
 `{{define}}` and `{{template}}` name a block and reuse it, `{{- ` and ` -}}`
@@ -95,36 +120,43 @@ they are.
 
 ## A template per page
 
-Pass a folder with `--templates`, `"templates"` in `charon.json`, or the Vite
-plugin's `templates`, in place of `template`:
+Make the template a folder:
 
 ```text
-templates/
-  _base.html   the shell every page shares
-  page.html    the docs layout
-  home.html    a landing page
+docs/
+  _templates/
+    _base.html   the shell the templates share
+    page.html    the docs layout
+    top.html     the top page
+    blog/
+      post.html  a blog post
 ```
 
-A page names its template in frontmatter; the rest use `page.html`:
+A page names its template in frontmatter, by its path in the folder:
 
 ```md
 ---
-template: home
+template: top
 ---
 ```
 
-Files that start with `_` are shared: every template can use their
-`{{define}}`s, and a page cannot pick one. Leave a `{{block}}` open in a shared
-file and fill it from each template:
+`template: blog/post` picks `blog/post.html`; the `.html` is optional. The
+other pages use `page.html`, and Charon's own template when the folder has no
+`page.html`, so a folder with only `top.html` changes the top page alone.
 
-```html
-<!-- _base.html -->
+Files that start with `_` are shared: every template can call them by their
+path, and a page cannot pick one. Leave a `{{block}}` open in a shared file and
+fill it from each template:
+
+```go-template
+{{/* _base.html */}}
 <!doctype html>
 <html lang="{{.lang}}">
   <head>
     <title>{{.documentTitle}}</title>
     <link rel="stylesheet" href="{{.base}}/_charon/docs.css" />
-    {{.meta}} {{.head}}
+    {{.meta}}
+    {{.head}}
     <script type="module" src="{{.base}}/_charon/docs.js"></script>
   </head>
   <body>
@@ -134,25 +166,55 @@ file and fill it from each template:
 ```
 
 ```go-template
-{{/* home.html */}}
+{{/* top.html */}}
 {{template "_base.html" .}}
 {{define "body"}}
-<main class="landing">
-  <h1>{{.name}}</h1>
+<main class="charon-top">
+  <header class="charon-top-hero">
+    <h1>{{.name}}</h1>
+    <div class="charon-top-actions">{{.search}}</div>
+  </header>
   <article class="charon">{{.content}}</article>
 </main>
 {{end}}
 ```
 
-Each template gets its own copy of the shared files, so the `body` that
-`home.html` defines never reaches a page on `page.html`. A template uses a
-shared file only where it calls it: one that never does is a whole page of its
-own.
+`docs-layout.css` styles a top page: `.charon-top` centers it,
+`.charon-top-hero` sets the title and description large, and
+`.charon-top-actions` lines up its links and search button.
 
-A page that names a template the folder lacks fails the build, and so does a
-`template` in frontmatter without a folder. Give `template` or `templates`,
-not both. A folder inside the docs is not served; neither is a `template`
-file.
+Each template gets its own copy of the shared files, so the `body` that
+`top.html` defines never reaches a page on `page.html`. A template prints what
+it holds outside its `{{define}}`s, here the call to `_base.html` and the
+line breaks around it, so a template that calls no shared file is a whole
+page of its own.
+
+The build checks every template and lists each problem at once: a page that names a template the folder lacks, a shared one, or any
+template when `template` is a file; and a template that does not parse, even
+one no page uses yet. The folder holds templates only: Charon reads its
+`.html` files, and serves nothing from it when it sits inside the docs. Put
+stylesheets and images in the [assets](index.md) folder.
+
+## Frontmatter
+
+`{{.frontmatter}}` holds every field of the page's frontmatter, with lists and
+nested fields as they are and every string escaped. A top page can keep its
+words in its Markdown:
+
+```md
+---
+template: top
+start: docs/install
+---
+```
+
+```go-template
+<a href="{{.base}}/{{.frontmatter.start}}">Get started</a>
+```
+
+A field the page lacks fails the build, like a placeholder Charon does not
+know. Where a field is optional, read it with `index`:
+`{{with index .frontmatter "start"}}…{{end}}`.
 
 ## Layout
 

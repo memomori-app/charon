@@ -1,4 +1,9 @@
-import { ParseError, Template, TemplateError } from '@memomori-app/obol'
+import {
+  ExecError,
+  ParseError,
+  Template,
+  TemplateError,
+} from '@memomori-app/obol'
 import { CharonError } from '../errors.ts'
 import { escapeHtml } from '../escape-html.ts'
 import type { Heading } from '../heading-links.ts'
@@ -12,6 +17,11 @@ function labelOf(site: Site, slug: string): string {
 
 export function searchRouteOf(base: string): string {
   return fileRouteOf(base, 'search-index.json')
+}
+
+/** The search button that opens search and ⌘K, apart from the nav. */
+export function searchHtml(site: Site, labels: Labels): string {
+  return `<button type="button" data-charon-docs-search="${searchRouteOf(site.base)}" data-charon-docs-labels="${escapeHtml(JSON.stringify(searchLabels(labels)))}" class="charon-docs-search-button"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>${escapeHtml(labels.search)}</span><kbd>⌘K</kbd></button>`
 }
 
 export function navHtml(site: Site, current: string, labels: Labels): string {
@@ -30,7 +40,7 @@ export function navHtml(site: Site, current: string, labels: Labels): string {
       ].join(''),
     )
     .join('')
-  const search = `<button type="button" data-charon-docs-search="${searchRouteOf(site.base)}" data-charon-docs-labels="${escapeHtml(JSON.stringify(searchLabels(labels)))}" class="charon-docs-search-button"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>${escapeHtml(labels.search)}</span><kbd>⌘K</kbd></button>`
+  const search = searchHtml(site, labels)
   const docs = escapeHtml(labels.docs)
   return [
     '<div class="charon-docs-phone">',
@@ -142,10 +152,15 @@ export function markdownLinkHtml(href: string, labels: Labels): string {
 
 export type TemplateFile = { name: string; text: string }
 
+export type TemplateOptions = {
+  /** Placeholder names, to hint at `{{.title}}` when `{{title}}` fails. */
+  placeholders?: readonly string[]
+}
+
 /** Parses the files every page template can call into one set. */
 export function sharedTemplates(
   files: readonly TemplateFile[],
-  placeholders: readonly string[],
+  { placeholders = [] }: TemplateOptions = {},
 ): Template {
   return parsing(placeholders, () => {
     const set = new Template('').option('missingkey=error')
@@ -155,17 +170,18 @@ export function sharedTemplates(
 }
 
 /**
- * Parses `page` into its own copy of `shared`, so its `{{define}}`s fill the
- * `{{block}}`s the shared files leave open without reaching any other page
- * template.
+ * Parses a page template. Given `shared`, from `sharedTemplates`, it parses
+ * into its own copy of that set, so its `{{define}}`s fill the `{{block}}`s
+ * the shared files leave open without reaching any other page template.
  */
 export function pageTemplate(
   page: TemplateFile,
-  placeholders: readonly string[],
-  shared = sharedTemplates([], placeholders),
+  { shared, placeholders = [] }: TemplateOptions & { shared?: Template } = {},
 ): Template {
   return parsing(placeholders, () =>
-    shared.clone().new(page.name).parse(page.text),
+    (shared ? shared.clone() : new Template('').option('missingkey=error'))
+      .new(page.name)
+      .parse(page.text),
   )
 }
 
@@ -187,18 +203,40 @@ function parsing(
   }
 }
 
+function fillHint(
+  error: TemplateError,
+  template: Template,
+  values: Record<string, unknown>,
+): string {
+  const context = error instanceof ExecError ? error.context : undefined
+  const missing = error.message.match(/map has no entry for key "([^"]*)"/)
+  if (missing && context?.startsWith('.frontmatter.'))
+    return `; the page has no ${missing[1]} in its frontmatter, so write {{with index .frontmatter "${missing[1]}"}} where it may be missing`
+  if (missing) {
+    const known = Object.keys(values)
+      .map((name) => `{{.${name}}}`)
+      .join(', ')
+    return `; the template can use ${known}`
+  }
+  if (/template "[^"]*" not defined/.test(error.message)) {
+    const names = template
+      .templates()
+      .map(({ name }) => `"${name}"`)
+      .filter((name) => name !== '""')
+    return names.length ? `; it can call ${names.join(', ')}` : ''
+  }
+  return ''
+}
+
 export function fillTemplate(
   template: Template,
-  values: Record<string, string>,
+  values: Record<string, unknown>,
 ): string {
   try {
     return template.execute(values)
   } catch (error) {
     if (!(error instanceof TemplateError)) throw error
-    const known = Object.keys(values)
-      .map((name) => `{{.${name}}}`)
-      .join(', ')
-    throw new CharonError(`${error.message}; the template can use ${known}`, {
+    throw new CharonError(error.message + fillHint(error, template, values), {
       cause: error,
     })
   }

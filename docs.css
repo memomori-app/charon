@@ -66,6 +66,11 @@
 .charon-docs-nav {
   flex-direction: column;
   gap: 1.5rem;
+  padding-inline: 0.75rem 3.25rem;
+}
+
+.charon-docs-contents-aside {
+  padding-inline: 1rem 3.5rem;
 }
 
 .charon-docs-nav-pages {

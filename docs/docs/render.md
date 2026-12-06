@@ -25,13 +25,15 @@ Wrap the HTML in an element with the `charon` class, and import the styles:
 @import '@memomori-app/charon/styles.css';
 ```
 
-The parser keeps raw HTML. Sanitize the output before you show text from users:
-
-```ts
-import DOMPurify from 'dompurify'
-
-article.innerHTML = DOMPurify.sanitize(await renderToHtml(source))
-```
+> [!WARNING]
+> The parser keeps raw HTML. Sanitize the output before you show text from
+> users:
+>
+> ```ts
+> import DOMPurify from 'dompurify'
+>
+> article.innerHTML = DOMPurify.sanitize(await renderToHtml(source))
+> ```
 
 See [Styles](styles.md) for dark mode and colors.
 
@@ -60,7 +62,7 @@ To fill them all at build time instead, with no app, use
 const html = await renderToHtml(source, { sourceLines: true })
 ```
 
-`sourceLines` stamps `data-source-line-start` and `data-source-line-end` on
+`sourceLines` adds `data-source-line-start` and `data-source-line-end` to
 each block. Lines count from 0 and include the frontmatter, so a preview can
 follow an editor.
 
@@ -74,7 +76,8 @@ slugify('Set up')
 ```
 
 `extractToc` lists a note's headings with their level, text, line and the id
-the renderer gives them. `slugify` turns text into an id, as headings get.
+the renderer gives them. `slugify` turns text into an id, the way headings get
+theirs.
 
 ## Plugins and tokens
 

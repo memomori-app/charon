@@ -17,8 +17,8 @@ import { renderToHtml } from '@memomori-app/charon'
 const html = await renderToHtml('# Hello\n\nSome **bold** text.')
 ```
 
-Import `@memomori-app/charon/styles.css` and wrap the HTML in `<article class="charon">`
-to style it. See [Render in your app](docs/render.md).
+To style it, import `@memomori-app/charon/styles.css` and wrap the HTML in
+`<article class="charon">`. See [Render in your app](docs/render.md).
 
 ## Build a docs site
 
@@ -33,7 +33,8 @@ npx @memomori-app/elysium build docs -o site
 
 CommonMark and GFM, plus:
 
-- footnotes, definition lists, abbreviations, `^sup^`, `~sub~`, `==mark==`, `++ins++`, `:emoji:` and `{.attrs}`
+- footnotes, definition lists and abbreviations
+- `^sup^`, `~sub~`, `==mark==`, `++ins++`, `:emoji:` and `{.attrs}`
 - math with `$inline$` and `$$block$$`, drawn by KaTeX
 - callouts such as `> [!NOTE]`
 - `[[wikilinks]]`, `![[embeds]]`, `^block-ids` and `#tags`
@@ -47,9 +48,9 @@ CommonMark and GFM, plus:
 Charon renders every note in [MemoMori](https://memomori.app), a Markdown
 notes app, and every page of MemoMori's docs, through Elysium.
 
-It fills page templates and highlights `go-template` code with
-[Obol](https://obol.memomori.app), Go's `text/template` for Node.js, which
-also came out of MemoMori.
+Charon fills page templates and highlights `go-template` code with
+[Obol](https://obol.memomori.app), Go's `text/template` for Node.js. Obol also
+came out of MemoMori.
 
 ## License
 

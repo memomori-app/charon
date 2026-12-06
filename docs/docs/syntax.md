@@ -70,9 +70,10 @@ Three dashes draw a rule.
 > Bring a coin for the way back.
 ```
 
-Start a quote with a type in brackets. Text after it becomes the title; without
-it, the type does. Put `-` after the type to fold the callout shut, or `+` to
-fold it but start open.
+- Start a quote with a type in brackets, such as `[!NOTE]`.
+- Text after the type becomes the title. Without it, the type is the title.
+- Put `-` after the type to fold the callout shut, or `+` to fold it but start
+  open.
 
 The type sets the color:
 
@@ -183,5 +184,6 @@ Nothing here shows.
 Text between `%%` marks stays in the source and out of the output, on one line
 or across many.
 
-Links between notes, embeds, tags and block ids have [a page of their own](notes.md).
-Code blocks, tables from CSV and diagrams are on [Code blocks](code.md).
+Links between notes, embeds, tags and block ids have
+[a page of their own](notes.md). Code blocks, tables from CSV and diagrams are
+on [Code blocks](code.md).

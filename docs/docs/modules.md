@@ -67,6 +67,6 @@ imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import
 | `typography.css`    | spacing, sizes and base colors                 |
 | `charon.css`        | tokens, code, callouts, tags, links and KaTeX  |
 | `heading-links.css` | heading anchors                                |
-| `contents.css`      | the "On this page" list above a page           |
+| `contents.css`      | the "On this page" list                        |
 | `examples.css`      | source beside output                           |
 | `assets.css`        | embedded notes and images                      |

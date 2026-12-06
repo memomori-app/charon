@@ -12,8 +12,10 @@ const fare = (heads: number) => heads * 1
 ````
 
 Name the language after the backticks to color the code. Every block gets a
-copy button. An [Elysium](https://elysium.memomori.app) docs site makes it work; on your own page,
-call its [`startDocs`](https://elysium.memomori.app/docs/search#client) or add a click handler.
+copy button. An [Elysium](https://elysium.memomori.app) docs site makes it
+work. On your own page, call Elysium's
+[`startDocs`](https://elysium.memomori.app/docs/search#client) or add a click
+handler.
 
 ## Tables from CSV
 
@@ -41,8 +43,8 @@ graph LR
 
 A `mermaid` fence renders as `<div class="mermaid" data-content="…">`, its
 source in base64 UTF-8. To draw it as inline SVG at build time, use the
-`diagrams` module, which needs `pele`. An [Elysium](https://elysium.memomori.app) docs site draws every diagram
-for you.
+`diagrams` module, which needs `pele`. An
+[Elysium](https://elysium.memomori.app) docs site draws every diagram for you.
 
 ## Maps
 
@@ -75,13 +77,17 @@ maps.take(article)
 watchColorScheme((scheme) => maps.restyle(tileStyle(scheme)))
 ```
 
-Each map draws once it nears the screen. `restyle` swaps the style and
-`remove` deletes every map. `pageColorScheme` reads whether the page shows
-light or dark, from the `color-scheme` on its root or else the system, and
-`watchColorScheme` calls back when that changes, so maps follow a
-theme button. The module needs `maplibre-gl`, the
-URL of MapLibre's worker, and a bundler that loads CSS imports.
-`tileStyle` points at OpenFreeMap. An Elysium docs site leaves maps alone.
+Each map draws once it nears the screen.
+
+- `restyle` swaps the style, and `remove` deletes every map.
+- `pageColorScheme` reads whether the page shows light or dark, from the
+  `color-scheme` on its root or else the system.
+- `watchColorScheme` calls back when that changes, so maps follow a theme
+  button.
+- `tileStyle` points at OpenFreeMap.
+
+The module needs `maplibre-gl`, the URL of MapLibre's worker, and a bundler
+that loads CSS imports. An Elysium docs site leaves maps alone.
 
 ## Examples
 
@@ -92,8 +98,9 @@ URL of MapLibre's worker, and a bundler that loads CSS imports.
 ````
 
 An `example` fence shows its source beside its output, as on every page here.
-Turn it on with `examples` in [`renderStaticPage`](static-pages.md), `--examples`
-on the [CLI](cli.md), or build an Elysium docs site, which always has it.
+Turn it on with `examples` in [`renderStaticPage`](static-pages.md),
+`--examples` on the [CLI](cli.md), or build an Elysium docs site, which always
+has it.
 
 ## Your own fences
 

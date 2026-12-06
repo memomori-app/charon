@@ -6,7 +6,8 @@ description: Wikilinks, embeds, block ids, tags and frontmatter, and the placeho
 
 Charon knows nothing about your files. When a note links to or embeds another
 file, the parser writes a placeholder, and your app fills it in. A docs site
-built with [Elysium](https://elysium.memomori.app/docs/pages) fills them at build time.
+built with [Elysium](https://elysium.memomori.app/docs/pages) fills them at
+build time.
 
 ## Wikilinks
 
@@ -25,11 +26,14 @@ See [[Ferry]], [[Ferry|the boat]] or [[Ferry#Fares]].
 | `[[map.png]]`         | a file of another type, by its full name |
 
 Each one renders as `<a class="wiki-link" data-link-id="Ferry#Fares">`. Your
-app reads the target from `data-link-id`, sets `href`, and adds
-`wiki-link-broken` when it finds no file or `wiki-link-ambiguous` when it finds
-two. The theme styles both.
-`parseWikiTarget` from `@memomori-app/charon/wiki-target` splits a target into its
-path, heading or block, and label.
+app:
+
+- reads the target from `data-link-id` and sets `href`
+- adds `wiki-link-broken` when it finds no file, or `wiki-link-ambiguous` when
+  it finds two; the theme styles both
+
+`parseWikiTarget` from `@memomori-app/charon/wiki-target` splits a target into
+its path, heading or block, and label.
 
 ## Embeds
 
@@ -104,4 +108,5 @@ tags: [travel, river]
 ```
 
 YAML between `---` lines at the top of a note is its frontmatter. The output
-leaves it out. `parseFrontmatter` from `@memomori-app/charon/frontmatter` reads it.
+leaves it out. `parseFrontmatter` from `@memomori-app/charon/frontmatter` reads
+it.

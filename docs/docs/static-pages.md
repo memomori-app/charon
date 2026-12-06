@@ -42,9 +42,12 @@ With no options it returns what `renderToHtml` does.
 - `broken` lists every link, embed and image that did not resolve.
 
 A missing file never throws. `broken` holds entries such as `link guide.md`,
-`![[Trip plan]]` or `image shot.png`, so you can report them all at once. A
-path that climbs out of its folder with `..`, or a note that embeds itself,
-throws a `CharonError`.
+`![[Trip plan]]` or `image shot.png`, so you can report them all at once.
+
+Two mistakes do throw a `CharonError`:
+
+- a path that climbs out of its folder with `..`
+- a note that embeds itself
 
 Links inside an example stay as written, since they show syntax.
 
@@ -73,11 +76,12 @@ its relative images resolve beside it in the folder.
 
 ## Links
 
-`links.file` gets the path of every `[text](page.md)` link and returns its
-route. `links.wiki` gets the name in every `[[wikilink]]`. Return `undefined`
-for a page that does not exist: the link goes to `broken`, and a wikilink gets
-`wiki-link-broken`. A heading in the target, as in `[[Ferry#Fares]]`, becomes
-the fragment.
+- `links.file` gets the path of every `[text](page.md)` link and returns its
+  route.
+- `links.wiki` gets the name in every `[[wikilink]]` and returns its route.
+- Return `undefined` for a page that does not exist. The link goes to
+  `broken`, and a wikilink gets `wiki-link-broken`.
+- A heading in the target, as in `[[Ferry#Fares]]`, becomes the fragment.
 
 ## Chain the modules yourself
 
@@ -124,8 +128,8 @@ const page = insertExamples(await fill(html), (i) => parts[i])
   `fillImagesWith` for anything else.
 - `diagramDrawer` returns a function that turns each `.mermaid` block into SVG.
   One drawer numbers ids across all its calls, so use one per page.
-- `resolveLinks(html, { file, wiki })` from `@memomori-app/charon/links` does what
-  the `links` option does.
+- `resolveLinks(html, { file, wiki })` from `@memomori-app/charon/links` does
+  what the `links` option does.
 
 ## Styles
 

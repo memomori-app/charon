@@ -9,9 +9,11 @@ charon notes.md -o notes.html
 cat notes.md | charon --page > notes.html
 ```
 
-`charon` reads a file, or stdin when you give none, and writes HTML to stdout
-or to `-o`, making its folder if needed. Run with neither in a terminal, it
-shows its usage instead of waiting. To build a whole site from a folder, use
+`charon` reads a file, or stdin when you give none. It writes HTML to stdout,
+or to `-o`, and makes the folder if needed. With no file and nothing piped in,
+it shows its usage instead of waiting.
+
+To build a whole site from a folder, use
 [Elysium](https://elysium.memomori.app).
 
 ## Flags
@@ -28,8 +30,10 @@ shows its usage instead of waiting. To build a whole site from a folder, use
 | `--diagrams`, `--diagram-font <font>`   | `mermaid` fences as inline SVG                                                          |
 | `--assets <dir>`, `--assets-url <url>`  | embeds and images from a folder, at a URL that defaults to the folder as given          |
 
-`--title` and `--lang` need `--page`. `--contents-label` turns on
-`--contents`, and `--diagram-font` turns on `--diagrams`.
+- `--title` and `--lang` need `--page`.
+- `--assets-url` needs `--assets`.
+- `--contents-label` turns on `--contents`, and `--diagram-font` turns on
+  `--diagrams`.
 
 ## Pages
 
@@ -43,30 +47,35 @@ description: Ferries, ropeways and where to stay.
 ---
 ```
 
-`title` names the page and, when the post has no `h1` of its own, heads it.
-`lang` sets the page language, and `description` becomes its
-`<meta name="description">`. A page with math links KaTeX's stylesheet from
-jsDelivr.
+- `title` names the page, and heads it when the post has no `h1` of its own.
+- `lang` sets the page language.
+- `description` becomes its `<meta name="description">`.
+
+A page with math links KaTeX's stylesheet from jsDelivr.
 
 ## Contents
 
-`--contents` puts an "On this page" list right after the first `h1`, or at the
-top when there is none, as a docs page does. It lists the `h2`s, with their
-`h3`s under them, and only shows once a page has three `h2`s, so a short post
-stays as it is. `--contents-label` names it in another language:
+`--contents` puts an "On this page" list after the first `h1`, or at the top
+when there is none. It lists the `h2`s, with their `h3`s under them. A page
+with fewer than three `h2`s gets no list, so a short post stays as it is.
+
+`--contents-label` names the list in another language:
 
 ```sh
 charon post.md --page --headings --contents --contents-label 目次 -o post.html
 ```
 
-With `--page` the list's styles come inlined; without it, add `contents.css`
-to your own page.
+With `--page`, Charon inlines the list's styles. Without it, add
+`contents.css` to your own page.
 
 ## Images
 
-Without `--assets`, an image path resolves against the Markdown file's folder
-and stays as written, so the HTML works beside the Markdown. A path starting
-with `/` stays as is.
+An image path resolves against the Markdown file's folder and stays as
+written, so the HTML works beside the Markdown. A path starting with `/` stays
+as is.
+
+With `--assets`, `![[embeds]]` come from that folder, and so do images under
+`--assets-url`:
 
 ```sh
 charon post/index.md --page --assets shared --assets-url /shared -o out/post.html

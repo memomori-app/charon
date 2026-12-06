@@ -35,3 +35,50 @@ test('each option turns on one module, and examples fill like the page around th
   expect(searchHtml).not.toContain('charon-example-source')
   expect(searchHtml).toContain('<img src="/a/fuji.webp"')
 })
+
+const notesFolder = (files: Record<string, string>) => ({
+  url: '/a',
+  has: (name: string) => name in files,
+  read: (name: string) => files[name],
+})
+
+test('an embedded note resolves its links, reports its broken ones and takes heading ids the page left free', async () => {
+  const page = await renderStaticPage('## Intro\n\n![[note]]', {
+    headings: true,
+    assets: notesFolder({
+      'note.md': '## Intro\n\nSee [[Guide]] and [[Nowhere]].',
+    }),
+    links: { wiki: (name) => (name === 'Guide' ? '/guide' : undefined) },
+  })
+  expect(page.html).toContain('<h2 id="intro" class="charon-heading">')
+  expect(page.html).toContain('<h2 id="intro-1">Intro</h2>')
+  expect(page.html).toContain('href="/guide"')
+  expect(page.broken).toEqual(['link [[Nowhere]]'])
+  expect(page.headings.map(({ id }) => id)).toEqual(['intro'])
+})
+
+test('a heading link finds the id the heading has, authored or deduplicated', async () => {
+  const page = await renderStaticPage(
+    '## Setup {#custom}\n\n## Tom & Jerry\n\n[[#Setup]] [[#Tom & Jerry]] [[Guide#Install]]',
+    {
+      headings: true,
+      links: {
+        wiki: () => '/guide',
+        heading: (name, heading) =>
+          name === 'Guide' && heading === 'Install' ? 'get-it' : undefined,
+      },
+    },
+  )
+  expect(page.html).toContain('href="#custom"')
+  expect(page.html).toContain('href="#tom-jerry"')
+  expect(page.html).toContain('href="/guide#get-it"')
+})
+
+test('an anchor label gets the plain heading text and is escaped once', async () => {
+  const { html } = await renderStaticPage('## Tom & "Jerry"', {
+    headings: { anchorLabel: (text) => `Link to "${text}"` },
+  })
+  expect(html).toContain(
+    'aria-label="Link to &quot;Tom &amp; &quot;Jerry&quot;&quot;"',
+  )
+})

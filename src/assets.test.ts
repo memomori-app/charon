@@ -85,3 +85,17 @@ test('an embed inside a callout or another block is filled too', async () => {
   expect(html).not.toContain('data-file-id')
   expect(broken).toEqual([])
 })
+
+test('a section embed skips headings inside code blocks', async () => {
+  const fenced: AssetFolder = {
+    url: '/a',
+    has: () => true,
+    read: () => '```sh\n# Install\nnpm i\n```\n\n# Install\n\nReal section.',
+  }
+  const { html } = await fillEmbeds(
+    await renderToHtml('![[note#Install]]'),
+    fenced,
+  )
+  expect(html).toContain('Real section.')
+  expect(html).not.toContain('npm i')
+})

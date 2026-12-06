@@ -3,7 +3,7 @@ import type Token from 'markdown-it/lib/token.mjs'
 import { parse } from 'yaml'
 import { parseFrontmatter, stripFrontmatter } from './frontmatter.ts'
 import { EMBED_INLINE_RE, WIKILINK_RE } from './syntax.ts'
-import { fenceMask, splitCodeSpans } from './source-scan.ts'
+import { fenceMask, splitCodeSpans, stripComments } from './source-scan.ts'
 import { escapeHtml } from './escape-html.ts'
 
 export const TAG_CLASS = 'tag'
@@ -65,8 +65,9 @@ export function frontmatterTags(source: string): string[] {
   return written.flatMap((tag) => foldTag(tag) ?? [])
 }
 
+/** What renders as no tag: embeds, wikilinks, HTML tags and link text. */
 const MASKED_RE = new RegExp(
-  `${EMBED_INLINE_RE.source}|${WIKILINK_RE.source}|<[A-Za-z/][^<>\\n]*>`,
+  `${EMBED_INLINE_RE.source}|${WIKILINK_RE.source}|<[A-Za-z/][^<>\\n]*>|!?\\[[^\\]\\n]*\\](?:\\([^)\\n]*\\)|\\[[^\\]\\n]*\\])`,
   'g',
 )
 
@@ -83,7 +84,7 @@ function tagAt(
 
 export function noteTags(source: string): string[] {
   const tags = new Set(frontmatterTags(source))
-  const lines = stripFrontmatter(source).split('\n')
+  const lines = stripComments(stripFrontmatter(source).split('\n'))
   const fenced = fenceMask(lines)
   lines.forEach((line, i) => {
     if (fenced[i]) return

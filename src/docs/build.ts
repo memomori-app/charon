@@ -13,6 +13,7 @@ import type { DiagramOptions } from '../diagrams.ts'
 import { CharonError } from '../errors.ts'
 import { escapeHtml } from '../escape-html.ts'
 import type { Heading } from '../heading-links.ts'
+import { extractToc } from '../toc.ts'
 import { assetFolder, packagePath } from '../package-files.ts'
 import { createRenderer } from '../parser.ts'
 import type { Fences } from '../render-code.ts'
@@ -402,8 +403,18 @@ export function createDocs(options: DocsOptions) {
     return dates!.byFile.get(join(realDir, pageOf(slug).path))
   }
 
+  /** The page `[[target]]` names: by slug, else by a name only one page has. */
+  const slugOfWiki = (target: string): string | undefined => {
+    const { slugOfLower, slugsOfName } = current()
+    const wanted = target.replace(/\.md$/, '').toLowerCase()
+    const exact = slugOfLower.get(wanted)
+    if (exact !== undefined) return exact
+    const named = slugsOfName.get(wanted)
+    return named?.size === 1 ? [...named][0]! : undefined
+  }
+
   const resolverFor = (slug: string) => {
-    const { slugOfPath, slugOfLower, slugsOfName, files } = current()
+    const { slugOfPath, files } = current()
     const from = posix.dirname(pageOf(slug).path)
     return {
       image: (raw: string) => {
@@ -426,11 +437,16 @@ export function createDocs(options: DocsOptions) {
         return found === undefined ? undefined : routeOf(base, found)
       },
       wiki: (target: string) => {
-        const wanted = target.replace(/\.md$/, '').toLowerCase()
-        const exact = slugOfLower.get(wanted)
-        if (exact !== undefined) return routeOf(base, exact)
-        const named = slugsOfName.get(wanted)
-        return named?.size === 1 ? routeOf(base, [...named][0]!) : undefined
+        const found = slugOfWiki(target)
+        return found === undefined ? undefined : routeOf(base, found)
+      },
+      heading: (target: string, heading: string) => {
+        const found = slugOfWiki(target)
+        if (found === undefined) return undefined
+        const wanted = heading.toLowerCase()
+        return extractToc(pageOf(found).body).find(
+          (entry) => entry.text.toLowerCase() === wanted,
+        )?.id
       },
     }
   }

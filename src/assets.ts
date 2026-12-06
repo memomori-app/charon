@@ -1,3 +1,4 @@
+import { fenceMask } from './source-scan.ts'
 import { CharonError } from './errors.ts'
 import {
   hasClass,
@@ -43,14 +44,16 @@ function joinPath(folder: string, path: string): string {
 
 function section(note: string, heading: string): string {
   const lines = note.split('\n')
+  const fenced = fenceMask(lines)
+  const levelAt = (i: number) =>
+    fenced[i] ? 0 : (lines[i]!.match(/^(#+)\s/)?.[1]!.length ?? 0)
   const start = lines.findIndex(
-    (line) => line.replace(/^#+\s*/, '') === heading && /^#+\s/.test(line),
+    (line, i) => levelAt(i) > 0 && line.replace(/^#+\s*/, '') === heading,
   )
   if (start < 0) return note
-  const level = lines[start]!.match(/^#+/)![0].length
+  const level = levelAt(start)
   const end = lines.findIndex(
-    (line, i) =>
-      i > start && /^#+\s/.test(line) && line.match(/^#+/)![0].length <= level,
+    (_, i) => i > start && levelAt(i) > 0 && levelAt(i) <= level,
   )
   return lines.slice(start, end < 0 ? undefined : end).join('\n')
 }
@@ -77,7 +80,10 @@ export function fillEmbeds(
   folder: AssetFolder,
   { renderer = defaultRenderer }: EmbedOptions = {},
 ): Promise<Rewritten> {
-  return fillWithin(html, folder, renderer, [])
+  const taken = new Set(
+    Array.from(html.matchAll(/\sid="([^"]*)"/g), (m) => m[1]!),
+  )
+  return fillWithin(html, folder, renderer, [], taken)
 }
 
 async function fillWithin(
@@ -85,6 +91,7 @@ async function fillWithin(
   folder: AssetFolder,
   renderer: Renderer,
   within: string[],
+  taken: Set<string>,
 ): Promise<Rewritten> {
   const broken: string[] = []
   const filled = await replaceEmptyElements(
@@ -122,12 +129,15 @@ async function fillWithin(
         subpath?.kind === 'heading'
           ? section(note, subpath.headings.at(-1)!)
           : note,
+        { takenIds: taken },
       )
+      for (const [, id] of rendered.matchAll(/\sid="([^"]*)"/g)) taken.add(id!)
       const inner = await fillWithin(
         imagesBeside(rendered, file, folder),
         folder,
         renderer,
         [...within, file],
+        taken,
       )
       broken.push(...inner.broken)
       return `<div class="${EMBED_NOTE_CLASS}">${inner.html}</div>`

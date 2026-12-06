@@ -1,3 +1,4 @@
+import { decodeHTML } from 'entities'
 import { escapeHtml } from './escape-html.ts'
 import { openingTag, replaceElements, withClass } from './html.ts'
 
@@ -8,6 +9,7 @@ export type Heading = { level: number; id: string; text: string }
 
 export type HeadingOptions = {
   levels?: number[]
+  /** The anchor's label, from the heading's plain text; Charon escapes it. */
   anchorLabel?: (text: string) => string
 }
 
@@ -28,7 +30,8 @@ export function linkHeadings(
       if (!id || !levels.includes(level)) return undefined
       const text = inner.replace(/<[^>]+>/g, '').trim()
       headings.push({ level, id, text })
-      return `${openingTag(tag, withClass(attributes, LINKED_HEADING_CLASS))}${inner} <a href="#${escapeHtml(id)}" aria-label="${anchorLabel(text)}" class="${HEADING_ANCHOR_CLASS}">#</a></${tag}>`
+      const label = escapeHtml(anchorLabel(decodeHTML(text)))
+      return `${openingTag(tag, withClass(attributes, LINKED_HEADING_CLASS))}${inner} <a href="#${escapeHtml(id)}" aria-label="${label}" class="${HEADING_ANCHOR_CLASS}">#</a></${tag}>`
     },
   )
   return { html: linked, headings }

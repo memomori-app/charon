@@ -120,13 +120,15 @@ export async function createMarkdown({
     const src = token.attrGet('src') || ''
     const videoId = parseYouTubeId(src)
     if (videoId) {
-      const width = token.attrGet('width')
-      const height = token.attrGet('height')
-      const cssLen = (v: string) =>
-        v.includes('%') || v.includes('px') ? v : v + 'px'
+      const cssLen = (v: string | null) => {
+        const length = v?.trim().match(/^(\d+(?:\.\d+)?)(px|%)?$/)
+        return length ? length[1]! + (length[2] ?? 'px') : undefined
+      }
+      const width = cssLen(token.attrGet('width'))
+      const height = cssLen(token.attrGet('height'))
       const style =
         width || height
-          ? ` style="${width ? `max-width:${cssLen(width)};` : ''}${height ? `aspect-ratio:auto;height:${cssLen(height)};` : ''}"`
+          ? ` style="${width ? `max-width:${width};` : ''}${height ? `aspect-ratio:auto;height:${height};` : ''}"`
           : ''
       return `<span class="iframe-container"${style}><iframe src="https://www.youtube-nocookie.com/embed/${videoId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></span>`
     }
@@ -196,18 +198,22 @@ function headingIdPlugin(md: MarkdownIt) {
   md.core.ruler.push('heading_ids', (state) => {
     const outline: ReadonlyMap<number, string> =
       state.env?.headingAnchors ?? new Map()
-    const used = new Set<string>(outline.values())
+    const taken: ReadonlySet<string> = state.env?.takenIds ?? new Set()
+    const used = new Set<string>([...taken, ...outline.values()])
+    const unique = (id: string) =>
+      taken.has(id) ? deduplicateId(id, used) : id
     for (let i = 0; i < state.tokens.length; i++) {
       const token = state.tokens[i]
       if (token.type !== 'heading_open') continue
       const existing = token.attrGet('id')
       if (existing) {
+        token.attrSet('id', unique(existing))
         used.add(existing)
         continue
       }
       const authored = token.map ? outline.get(token.map[0]) : undefined
       if (authored) {
-        token.attrSet('id', authored)
+        token.attrSet('id', unique(authored))
         continue
       }
       const slug = slugify(headingText(state.tokens[i + 1]))
@@ -258,6 +264,8 @@ function expandRefs(text: string): string {
 
 export type RenderOptions = {
   sourceLines?: boolean
+  /** Ids the surrounding page already uses, which headings must not take. */
+  takenIds?: ReadonlySet<string>
 }
 
 export function preprocessSource(

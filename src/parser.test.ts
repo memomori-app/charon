@@ -308,3 +308,13 @@ test('each markdown instance is its own, so a plugin on one leaves rendering alo
   const { renderToHtml } = await import('./parser.ts')
   expect(await renderToHtml('**x**')).toContain('<strong>')
 })
+
+test('a YouTube embed takes a size only as a CSS length', async () => {
+  const md = await createMarkdown()
+  const render = (attrs: string) =>
+    md.render(`![v](https://youtu.be/abc){${attrs}}`)
+  expect(render('width=300 height=50%')).toContain(
+    'style="max-width:300px;aspect-ratio:auto;height:50%;"',
+  )
+  expect(render(`width='1" onmouseover="x'`)).not.toContain('style=')
+})

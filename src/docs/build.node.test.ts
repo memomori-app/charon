@@ -678,3 +678,15 @@ test('a rebuild removes the pages and files the last build wrote that are gone n
   expect(readFileSync(join(out, 'keep.txt'), 'utf8')).toBe('mine')
   expect(existsSync(join(out, 'index.html'))).toBe(true)
 })
+
+test("a link to another page's heading lands on the id that heading has", async () => {
+  const dir = folder({
+    'index.md': '# Home\n\n[[guide#Install]] [[guide#Use it]]',
+    'guide.md': '# Guide\n\n## Install {#get-it}\n\n## Use it',
+  })
+  const docs = createDocs({ dir })
+  const html = (await docs.page('/'))!
+  expect(html).toContain('href="/guide#get-it"')
+  expect(html).toContain('href="/guide#use-it"')
+  expect(await docs.check()).toEqual([])
+})

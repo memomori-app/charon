@@ -72,11 +72,12 @@ export async function renderStaticPage(
   const linked = options.headings
     ? linkHeadings(rendered, settings(options.headings))
     : { html: rendered, headings: [] }
+  const filled = await fill(linked.html)
   const resolved = options.links
-    ? resolveLinks(linked.html, options.links)
-    : { html: linked.html, broken: [] }
+    ? resolveLinks(filled, options.links)
+    : { html: filled, broken: [] }
   broken.push(...resolved.broken)
-  const html = await fill(resolved.html)
+  const html = resolved.html
   const parts: { source: string; output: string }[] = []
   for (const example of examples)
     parts.push({

@@ -1,6 +1,8 @@
 import { decodeHTMLAttribute } from 'entities'
 import { escapeHtml } from './escape-html.ts'
 
+export { escapeHtml }
+
 const ATTRIBUTES = `(?:"[^"]*"|'[^']*'|[^'">])*`
 const ATTRIBUTE_RE =
   /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g

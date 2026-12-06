@@ -1,5 +1,4 @@
-import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, posix, resolve, sep } from 'node:path'
 import { folderImages } from '../assets.ts'
 import type { DiagramOptions } from '../diagrams.ts'
@@ -43,6 +42,7 @@ import {
   type Section,
   type Site,
 } from './site.ts'
+import { gitDates, type PageDates } from './dates.ts'
 import { pageTemplates, type Placeholder } from './templates.ts'
 
 type Target =
@@ -53,7 +53,6 @@ type Target =
 
 type Index = {
   site: Site
-  realDir: string
   pageOfRoute: Map<string, string>
   fileOfRoute: Map<string, Target>
   slugOfPath: Map<string, string>
@@ -127,44 +126,6 @@ function escapedData(value: unknown): unknown {
   return value
 }
 
-function git(dir: string, args: string[]): string {
-  return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
-    cwd: dir,
-    encoding: 'utf8',
-    maxBuffer: 1 << 28,
-    stdio: ['ignore', 'pipe', 'ignore'],
-  })
-}
-
-function gitHead(dir: string): string {
-  try {
-    return git(dir, ['rev-parse', 'HEAD']).trim()
-  } catch {
-    return ''
-  }
-}
-
-function gitDates(dir: string): Map<string, string> {
-  const dates = new Map<string, string>()
-  let top: string
-  let log: string
-  try {
-    top = git(dir, ['rev-parse', '--show-toplevel']).trim()
-    log = git(dir, ['log', '--format=%x00%cs', '--name-only', '--', '.'])
-  } catch {
-    return dates
-  }
-  let date = ''
-  for (const line of log.split('\n')) {
-    if (line.startsWith('\0')) date = line.slice(1)
-    else if (line) {
-      const file = resolve(top, line)
-      if (!dates.has(file)) dates.set(file, date)
-    }
-  }
-  return dates
-}
-
 const TYPES: Record<string, string> = {
   apng: 'image/apng',
   avif: 'image/avif',
@@ -221,6 +182,7 @@ export function createDocs(options: DocsOptions) {
   const labels: Labels = { ...DEFAULT_LABELS, ...options.labels }
   const renderer = createRenderer({ fences: options.fences })
   const assetsDir = resolve(options.assets ?? join(options.dir, '_assets'))
+  const dates: PageDates = options.updated ?? gitDates(options.dir)
   const templates = pageTemplates({
     dir: options.dir,
     template: options.template,
@@ -237,8 +199,6 @@ export function createDocs(options: DocsOptions) {
   }
   let index: Index | undefined
   const rendered = new Map<string, Promise<Rendered>>()
-  let dates: { head: string; byFile: Map<string, string> } | undefined
-  let datesChecked = false
 
   const indexOf = (site: Site): Index => {
     const fileOfRoute = new Map<string, Target>([
@@ -266,7 +226,6 @@ export function createDocs(options: DocsOptions) {
     }
     return {
       site,
-      realDir: realpathSync(site.dir),
       pageOfRoute: new Map(
         site.slugs.map((slug) => [routeOf(base, slug), slug]),
       ),
@@ -303,16 +262,7 @@ export function createDocs(options: DocsOptions) {
       }),
     ))
   const pageOf = (slug: string) => current().site.pages.get(slug)!
-  const updatedOf = (slug: string) => {
-    if (options.updated) return options.updated(pageOf(slug).path)
-    const { site, realDir } = current()
-    if (!datesChecked) {
-      const head = gitHead(site.dir)
-      if (dates?.head !== head) dates = { head, byFile: gitDates(site.dir) }
-      datesChecked = true
-    }
-    return dates!.byFile.get(join(realDir, pageOf(slug).path))
-  }
+  const updatedOf = (slug: string) => dates(pageOf(slug).path)
 
   /** The page `[[target]]` names: by slug, else by a name only one page has. */
   const slugOfWiki = (target: string): string | undefined => {
@@ -497,7 +447,7 @@ export function createDocs(options: DocsOptions) {
     index = undefined
     templates.reload()
     rendered.clear()
-    datesChecked = false
+    dates.reload?.()
   }
 
   const within = (file: string, path: string | undefined) => {

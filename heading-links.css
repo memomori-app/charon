@@ -22,7 +22,9 @@
   }
 }
 
-@media (hover: none) {
+/* Samsung touchscreens pass for touchpads, so hover: none misses them; Android
+   browsers still call the primary pointer coarse when a touchscreen is there. */
+@media (pointer: coarse), (hover: none) {
   .charon-heading .charon-anchor {
     opacity: 0.6;
   }

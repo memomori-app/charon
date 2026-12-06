@@ -93,7 +93,9 @@ An `example` fence shows the source beside the output, as on
 
 An image resolves the way it does on GitHub:
 
-- `![Shot](shot.png)` and `![Logo](../logo.svg)` are relative to the page's file.
+- `![Shot](shot.png)` and `![Logo](../logo.svg)` are relative to the page's
+  file, and so is `![Boat](_assets/boat.svg)` on a page beside the assets
+  folder.
 - `![Boat](/_assets/boat.svg)` points into the assets folder by its URL.
 - A path with spaces goes in angle brackets: `![Shot](<my shot.png>)`.
 

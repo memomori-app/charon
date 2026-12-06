@@ -165,10 +165,11 @@ test('a broken link stops the build before anything is written', async () => {
 
 test('an image beside a page is served from the docs folder, and one that climbs out fails with its page named', async () => {
   const dir = folder({
-    'index.md': '# Home',
+    'index.md': '# Home\n\n![Boat](<_assets/boat one.svg>)',
     'guide/start.md':
-      '# Start\n\n![Shot](<img/shot one.png>) ![Up](../logo.svg)',
+      '# Start\n\n![Shot](<img/shot one.png>) ![Up](../logo.svg) ![Boat](../_assets/boat%20one.svg) ![Gone](../_assets/gone.svg)',
     'guide/img/shot one.png': 'png',
+    '_assets/boat one.svg': '<svg/>',
     'logo.svg': '<svg/>',
     'charon.json': '{}',
   })
@@ -183,6 +184,11 @@ test('an image beside a page is served from the docs folder, and one that climbs
     '<img alt="Shot" src="/docs/guide/img/shot%20one.png">',
   )
   expect(page).toContain('<img alt="Up" src="/docs/logo.svg">')
+  expect(page).toContain('<img alt="Boat" src="/docs/_assets/boat%20one.svg">')
+  expect(page).toContain('data-blob-path="../_assets/gone.svg"')
+  expect(await docs.page('/docs')).toContain(
+    '<img alt="Boat" src="/docs/_assets/boat%20one.svg">',
+  )
   expect(docs.fileRoutes()).toContain('/docs/guide/img/shot one.png')
   expect(docs.fileRoutes()).not.toContain('/docs/charon.json')
   expect(await docs.file('/docs/logo.svg')).toMatchObject({

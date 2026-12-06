@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { join, posix, resolve, sep } from 'node:path'
+import { isAbsolute, join, posix, relative, resolve, sep } from 'node:path'
 import { folderImages } from '../assets.ts'
 import type { DiagramOptions } from '../diagrams.ts'
 import { CharonError } from '../errors.ts'
@@ -296,6 +296,13 @@ export function createDocs(options: DocsOptions) {
         const target = posix.normalize(
           posix.join(from, decodeURIComponent(raw)),
         )
+        const asset = relative(assetsDir, join(dir, target))
+        if (!asset.startsWith('..') && !isAbsolute(asset)) {
+          const name = asset.split(sep).join('/')
+          return assets.has(name)
+            ? encodeURI(`${assets.url}/${name}`)
+            : undefined
+        }
         if (target.startsWith('../'))
           throw new CharonError(`image ${raw} is outside the docs folder`)
         return files.has(target)

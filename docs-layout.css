@@ -29,7 +29,7 @@ body {
 .charon-docs-layout {
   display: grid;
   gap: 2rem;
-  max-width: 88rem;
+  max-width: 104rem;
   margin: 0 auto;
   padding: 2rem 1rem 5rem;
 }
@@ -38,16 +38,16 @@ body {
   min-width: 0;
 }
 
-@media (width >= 40rem) {
+@media (width >= 48rem) {
   .charon-docs-layout {
-    grid-template-columns: 11rem minmax(0, 1fr);
+    grid-template-columns: 20rem minmax(0, 1fr);
     gap: 3rem;
     padding-top: 3rem;
   }
 }
 
-@media (width >= 80rem) {
+@media (width >= 96rem) {
   .charon-docs-layout {
-    grid-template-columns: 11rem minmax(0, 1fr) 13rem;
+    grid-template-columns: 20rem minmax(0, 1fr) 20rem;
   }
 }

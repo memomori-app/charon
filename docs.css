@@ -491,10 +491,6 @@
 }
 
 @media (width >= 40rem) {
-  .charon-docs-phone {
-    display: none;
-  }
-
   .charon-docs-search {
     margin-top: 12vh;
   }
@@ -502,13 +498,19 @@
   .charon-docs-search-hints {
     display: flex;
   }
+}
+
+@media (width >= 48rem) {
+  .charon-docs-phone {
+    display: none;
+  }
 
   .charon-docs-nav {
     display: flex;
   }
 }
 
-@media (width >= 80rem) {
+@media (width >= 96rem) {
   .charon-docs-contents-empty,
   .charon-docs-contents-aside {
     display: block;

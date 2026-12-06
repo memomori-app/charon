@@ -1,6 +1,7 @@
 ---
 title: Charon
 nav: Overview
+template: home
 description: Render Markdown as HTML, and turn a folder of Markdown into a docs site.
 ---
 

@@ -1,0 +1,43 @@
+{{template "_base.html" .}} {{define "head"}}
+<style>
+  .home {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 6rem 1rem 5rem;
+  }
+  .home-hero {
+    margin-bottom: 4rem;
+  }
+  .home-hero h1 {
+    margin: 0;
+    font-size: 3rem;
+    line-height: 1.1;
+    color: var(--charon-headings);
+  }
+  .home-hero p {
+    margin: 1rem 0 2rem;
+    font-size: 1.125rem;
+    color: var(--charon-lead);
+  }
+  .home-hero a {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1px solid currentColor;
+    border-radius: 0.375rem;
+    color: var(--charon-links);
+    text-decoration: none;
+  }
+</style>
+{{end}} {{define "body"}}
+<main class="home">
+  <header class="home-hero">
+    <h1>{{.title}}</h1>
+    {{with .description}}
+    <p>{{.}}</p>
+    {{end}}
+    <a href="{{.base}}/install">Get started →</a>
+  </header>
+  <article class="charon">{{.content}}</article>
+  {{.footer}}
+</main>
+{{end}}

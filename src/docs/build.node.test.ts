@@ -325,6 +325,73 @@ test('the template is a Go template, so it can branch, loop and define blocks', 
   expect(await docs.page('/bare')).toBe('<!-- none -->\n<body>\nBare!')
 })
 
+test('a page picks its template from the templates folder, which shares the files starting with _', async () => {
+  const templates = folder({
+    '_base.html': '<html>{{block "body" .}}{{end}}{{template "foot"}}</html>',
+    '_parts.html': '{{define "foot"}}<footer>{{end}}',
+    'page.html':
+      '{{template "_base.html" .}}{{define "body"}}<main>{{.title}}</main>{{end}}',
+    'home.html':
+      '{{template "_base.html" .}}{{define "body"}}<section>{{.name}}</section>{{end}}',
+    'bare.html': '<p>{{.title}}</p>',
+    'notes.txt': 'not a template',
+  })
+  const dir = folder({
+    'index.md': '---\ntemplate: home\n---\n# Home',
+    'guide.md': '# Guide',
+    'plain.md': '---\ntemplate: bare\n---\n# Plain',
+  })
+  const docs = createDocs({ dir, templates, name: 'Acme' })
+  expect(await docs.page('/')).toBe(
+    '<html><section>Acme</section><footer></html>',
+  )
+  expect(await docs.page('/plain')).toBe('<p>Plain</p>')
+  expect(await docs.page('/guide')).toBe(
+    '<html><main>Guide</main><footer></html>',
+  )
+})
+
+test('a template a page names must be in the templates folder', async () => {
+  const templates = folder({
+    '_base.html': '{{.content}}',
+    'home.html': '{{.content}}',
+  })
+  const dir = folder({
+    'index.md': '---\ntemplate: landing\n---\n# Home',
+    'guide.md': '# Guide',
+    'base.md': '---\ntemplate: _base\n---\n# Base',
+  })
+  const docs = createDocs({ dir, templates })
+  await expect(docs.page('/')).rejects.toThrow(
+    'index.md: no template landing.html in ' + templates + '; it has home.html',
+  )
+  await expect(docs.page('/guide')).rejects.toThrow(
+    'guide.md: no template page.html in',
+  )
+  await expect(docs.page('/base')).rejects.toThrow(
+    'base.md: no template _base.html in',
+  )
+  await expect(createDocs({ dir, template }).page('/')).rejects.toThrow(
+    'index.md: template landing needs a templates folder',
+  )
+  expect(() => createDocs({ dir, template, templates })).toThrow(
+    'give a template or a templates folder, not both',
+  )
+  await expect(
+    createDocs({ dir, templates: join(dir, 'none') }).page('/guide'),
+  ).rejects.toThrow(`no folder ${join(dir, 'none')}`)
+})
+
+test('the templates folder inside the docs is not served', async () => {
+  const dir = folder({
+    'index.md': '# Home',
+    'templates/page.html': '{{.title}}',
+  })
+  const docs = createDocs({ dir, templates: join(dir, 'templates') })
+  expect(await docs.page('/')).toBe('Home')
+  expect(docs.fileRoutes()).not.toContain('/templates/page.html')
+})
+
 test('a template in the old {{name}} form fails and says to add the dot', async () => {
   const dir = folder({
     'index.md': '# Home',

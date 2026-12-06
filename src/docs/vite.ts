@@ -9,11 +9,18 @@ import { outputPathOf, themeRouteOf } from './site.ts'
 
 export type DocsPluginOptions = Omit<
   DocsOptions,
-  'dir' | 'template' | 'base' | 'assets' | 'mathStylesheet' | 'exclude'
+  | 'dir'
+  | 'template'
+  | 'templates'
+  | 'base'
+  | 'assets'
+  | 'mathStylesheet'
+  | 'exclude'
 > & {
   dir?: string
   route?: string
   template?: string
+  templates?: string
   assets?: string
 }
 
@@ -45,6 +52,7 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
   let docsDir = ''
   let assetsDir = ''
   let templatePath: string | undefined
+  let templatesDir: string | undefined
   let built: Docs | undefined
   let routes: { byEntry: Map<string, string>; pages: Set<string> } | undefined
 
@@ -52,6 +60,7 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
     root = at
     docsDir = resolve(root, dir)
     templatePath = options.template && resolve(root, options.template)
+    templatesDir = options.templates && resolve(root, options.templates)
     assetsDir = resolve(root, options.assets ?? `public/${dir}/assets`)
     const { route: _route, assets: _assets, ...rest } = options
     built = createDocs({
@@ -69,6 +78,7 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
             },
       dir: docsDir,
       template: templatePath,
+      templates: templatesDir,
       base: route,
       assets: { dir: assetsDir, url: `/${relative(publicDir, assetsDir)}` },
     })
@@ -128,13 +138,15 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
         docsDir,
         assetsDir,
         ...(templatePath ? [templatePath] : []),
+        ...(templatesDir ? [templatesDir] : []),
       ]
       server.watcher.add(watched)
       const reload = (file: string) => {
         if (
           file.startsWith(docsDir) ||
           file.startsWith(assetsDir) ||
-          file === templatePath
+          file === templatePath ||
+          (templatesDir !== undefined && file.startsWith(templatesDir))
         ) {
           docsOf().invalidate()
           routes = undefined

@@ -1,10 +1,12 @@
 ---
 title: Template
-description: The placeholders a page template can use, and how to lay them out.
+description: The placeholders a page template can use, how to lay them out, and how a page picks its own.
 ---
 
 The template is the HTML shell around each page. Pass your own with
 `--template`, `"template"` in `charon.json`, or the Vite plugin's `template`.
+To give some pages a different shell, pass a [templates folder](#a-template-per-page)
+instead.
 
 The template is a [Go template](https://pkg.go.dev/text/template). A
 placeholder is a field, written with a leading dot: `{{.title}}`. Charon never
@@ -90,6 +92,67 @@ branch on it:
 trim the white space beside an action, and `{{/* a note */}}` is a comment.
 Values hold finished HTML, escaped where the table says so: print them as
 they are.
+
+## A template per page
+
+Pass a folder with `--templates`, `"templates"` in `charon.json`, or the Vite
+plugin's `templates`, in place of `template`:
+
+```text
+templates/
+  _base.html   the shell every page shares
+  page.html    the docs layout
+  home.html    a landing page
+```
+
+A page names its template in frontmatter; the rest use `page.html`:
+
+```md
+---
+template: home
+---
+```
+
+Files that start with `_` are shared: every template can use their
+`{{define}}`s, and a page cannot pick one. Leave a `{{block}}` open in a shared
+file and fill it from each template:
+
+```html
+<!-- _base.html -->
+<!doctype html>
+<html lang="{{.lang}}">
+  <head>
+    <title>{{.documentTitle}}</title>
+    <link rel="stylesheet" href="{{.base}}/_charon/docs.css" />
+    {{.meta}} {{.head}}
+    <script type="module" src="{{.base}}/_charon/docs.js"></script>
+  </head>
+  <body>
+    {{block "body" .}}{{end}}
+  </body>
+</html>
+```
+
+```go-template
+{{/* home.html */}}
+{{template "_base.html" .}}
+{{define "body"}}
+<main class="landing">
+  <h1>{{.name}}</h1>
+  <article class="charon">{{.content}}</article>
+</main>
+{{end}}
+```
+
+Each template gets its own copy of the shared files, so the `body` that
+`home.html` defines never reaches a page on `page.html`. A template uses a
+shared file only where it calls it: one that never does is a whole page of its
+own.
+
+A page that names a template the folder lacks fails the build, and so does a
+`template` in frontmatter without a folder. Give `template` or `templates`,
+not both. A folder inside the docs is not served; neither is a `template`
+file.
 
 ## Layout
 

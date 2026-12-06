@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync, realpathSync } from 'node:fs'
+import { readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { basename, join, posix, resolve } from 'node:path'
 import type { Template } from '@memomori-app/obol'
 import { folderImages } from '../assets.ts'
@@ -30,7 +30,9 @@ import {
   markdownLinkHtml,
   navHtml,
   pageTemplate,
+  pageTemplateWith,
   searchRouteOf,
+  type TemplateFile,
   stepsHtml,
   updatedHtml,
 } from './page.ts'
@@ -41,6 +43,7 @@ import {
   markdownRouteOf,
   routeOf,
   type Section,
+  type DocPage,
   type Site,
 } from './site.ts'
 
@@ -65,6 +68,7 @@ export type DocsFont = { family?: string; stylesheet?: string }
 export type DocsOptions = {
   dir: string
   template?: string
+  templates?: string
   base?: string
   name?: string
   siteUrl?: string
@@ -105,6 +109,30 @@ function fontHead({ family, stylesheet }: DocsFont = {}): string {
     ? `<style>:root{--charon-docs-font:${family.replaceAll('<', '\\3c ')}}</style>`
     : ''
   return link + style
+}
+
+type TemplateFolder = {
+  pages: Map<string, TemplateFile>
+  shared: TemplateFile[]
+}
+
+function templateFolder(dir: string): TemplateFolder {
+  let names: string[]
+  try {
+    names = readdirSync(dir, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
+      .map((entry) => entry.name)
+      .sort()
+  } catch {
+    throw new CharonError(`no folder ${dir}`)
+  }
+  const folder: TemplateFolder = { pages: new Map(), shared: [] }
+  for (const name of names) {
+    const file = { name, text: readFileSync(join(dir, name), 'utf8') }
+    if (name.startsWith('_')) folder.shared.push(file)
+    else folder.pages.set(name.slice(0, -'.html'.length), file)
+  }
+  return folder
 }
 
 function git(dir: string, args: string[]): string {
@@ -200,6 +228,8 @@ export function createDocs(options: DocsOptions) {
   const lang = options.lang ?? 'en'
   const labels: Labels = { ...DEFAULT_LABELS, ...options.labels }
   const renderer = createRenderer({ fences: options.fences })
+  if (options.template && options.templates)
+    throw new CharonError('give a template or a templates folder, not both')
   const templatePath = options.template ?? packagePath('docs-template.html')
   const assets =
     options.assets && assetFolder(options.assets.dir, options.assets.url)
@@ -211,6 +241,8 @@ export function createDocs(options: DocsOptions) {
   }
   let index: Index | undefined
   let template: Template | undefined
+  let folder: TemplateFolder | undefined
+  const templateSets = new Map<string, Template>()
   const rendered = new Map<string, Promise<Rendered>>()
   let dates: { head: string; byFile: Map<string, string> } | undefined
   let datesChecked = false
@@ -265,6 +297,8 @@ export function createDocs(options: DocsOptions) {
         sections: options.sections,
         exclude: [
           ...(options.assets ? [options.assets.dir] : []),
+          ...(options.template ? [options.template] : []),
+          ...(options.templates ? [options.templates] : []),
           ...(options.exclude ?? []),
         ],
       }),
@@ -440,12 +474,38 @@ export function createDocs(options: DocsOptions) {
       head: fontHead(options.font) + math,
       meta: metaTags(doc.title, doc.description, route, slug),
     }
-    template ??= pageTemplate(
-      readFileSync(templatePath, 'utf8'),
-      basename(templatePath),
-      Object.keys(values),
-    )
-    return fillTemplate(template, values)
+    return fillTemplate(templateOf(doc, Object.keys(values)), values)
+  }
+
+  const templateOf = (doc: DocPage, placeholders: string[]): Template => {
+    const dir = options.templates
+    if (!dir) {
+      if (doc.template !== undefined)
+        throw new CharonError(
+          `${doc.path}: template ${doc.template} needs a templates folder`,
+        )
+      return (template ??= pageTemplate(
+        readFileSync(templatePath, 'utf8'),
+        basename(templatePath),
+        placeholders,
+      ))
+    }
+    const name = doc.template ?? 'page'
+    let set = templateSets.get(name)
+    if (!set) {
+      folder ??= templateFolder(dir)
+      const page = folder.pages.get(name)
+      if (!page) {
+        const has = [...folder.pages.values()].map((file) => file.name)
+        throw new CharonError(
+          `${doc.path}: no template ${name}.html in ${dir}` +
+            (has.length ? `; it has ${has.join(', ')}` : ''),
+        )
+      }
+      set = pageTemplateWith(page, folder.shared, placeholders)
+      templateSets.set(name, set)
+    }
+    return set
   }
 
   const searchIndex = async () => {
@@ -563,6 +623,8 @@ export function createDocs(options: DocsOptions) {
     invalidate: () => {
       index = undefined
       template = undefined
+      folder = undefined
+      templateSets.clear()
       rendered.clear()
       datesChecked = false
     },

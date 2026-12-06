@@ -16,27 +16,28 @@ export default defineConfig({
 That is a whole site in Charon's default theme, served at `/docs` from the
 `docs/` folder. It needs no HTML file per page: each page is a Vite entry made
 from its Markdown, so your other plugins' `transformIndexHtml` hooks run on it.
-In dev it re-renders when a page, an asset or the template changes.
+In dev it re-renders when a page, an asset or a template changes.
 
 ## Options
 
-| Option     | Default               | Means                                               |
-| ---------- | --------------------- | --------------------------------------------------- |
-| `dir`      | `docs`                | content folder, from the Vite root                  |
-| `route`    | `/<dir>`              | where the site is served; `/` for the whole site    |
-| `template` | Charon's own          | path of the page template, from the Vite root       |
-| `assets`   | `public/<dir>/assets` | images and notes that pages embed                   |
-| `sections` | one per folder        | sidebar groups; their order sets previous and next  |
-| `siteUrl`  |                       | origin for canonical URLs and the sitemap           |
-| `name`     | `Docs`                | heading of `llms.txt` and label on the social cards |
-| `links`    | `{}`                  | link prefixes to swap, such as `{ 'app:/': '…' }`   |
-| `diagrams` |                       | diagram settings, such as `{ fontFamily }`          |
-| `og`       |                       | turns on [social cards](social-cards.md)            |
-| `icon`     |                       | URL of the favicon                                  |
-| `lang`     | `en`                  | `{{.lang}}` and the date format                     |
-| `labels`   | English               | the words around each page; see [Labels](labels.md) |
-| `contents` | `{ minHeadings: 3 }`  | how many `h2`s a page needs for "On this page"      |
-| `fences`   |                       | [custom fence renderers](../fences.md)              |
+| Option      | Default               | Means                                                                    |
+| ----------- | --------------------- | ------------------------------------------------------------------------ |
+| `dir`       | `docs`                | content folder, from the Vite root                                       |
+| `route`     | `/<dir>`              | where the site is served; `/` for the whole site                         |
+| `template`  | Charon's own          | path of the page template, from the Vite root                            |
+| `templates` |                       | a [folder of templates](template.md#a-template-per-page) pages pick from |
+| `assets`    | `public/<dir>/assets` | images and notes that pages embed                                        |
+| `sections`  | one per folder        | sidebar groups; their order sets previous and next                       |
+| `siteUrl`   |                       | origin for canonical URLs and the sitemap                                |
+| `name`      | `Docs`                | heading of `llms.txt` and label on the social cards                      |
+| `links`     | `{}`                  | link prefixes to swap, such as `{ 'app:/': '…' }`                        |
+| `diagrams`  |                       | diagram settings, such as `{ fontFamily }`                               |
+| `og`        |                       | turns on [social cards](social-cards.md)                                 |
+| `icon`      |                       | URL of the favicon                                                       |
+| `lang`      | `en`                  | `{{.lang}}` and the date format                                          |
+| `labels`    | English               | the words around each page; see [Labels](labels.md)                      |
+| `contents`  | `{ minHeadings: 3 }`  | how many `h2`s a page needs for "On this page"                           |
+| `fences`    |                       | [custom fence renderers](../fences.md)                                   |
 
 These match the keys of `charon.json`; see [Build a docs site](index.md).
 Unlike the CLI, the plugin reads no `charon.json`.

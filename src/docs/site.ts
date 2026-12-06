@@ -14,6 +14,7 @@ export type DocPage = {
   nav?: string
   description?: string
   order?: number
+  template?: string
   hidden: boolean
   draft: boolean
   body: string
@@ -106,6 +107,7 @@ export function parsePage(source: string, file: string, slug: string): DocPage {
     nav: text(fields.nav),
     description: text(fields.description),
     order: typeof order === 'number' ? order : undefined,
+    template: text(fields.template),
     hidden: fields.hidden === true,
     draft: fields.draft === true,
     body,

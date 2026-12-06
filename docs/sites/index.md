@@ -65,25 +65,26 @@ the file:
 }
 ```
 
-| Flag             | Key        | Default                |
-| ---------------- | ---------- | ---------------------- |
-| `-o, --out`      | `out`      | `site`                 |
-| `--name`         | `name`     | `Docs`                 |
-| `--base`         | `base`     | none                   |
-| `--site-url`     | `siteUrl`  | none                   |
-| `--template`     | `template` | Charon's own           |
-| `--assets`       | `assets`   | `<dir>/assets`         |
-| `--diagram-font` | `diagrams` | pele's default         |
-| `--og`           | `og`       | no cards               |
-| `--og-font`      | `og.fonts` | JetBrains Mono         |
-| `--config`       |            | `<dir>/charon.json`    |
-|                  | `sections` | one per folder         |
-|                  | `links`    | `{}`                   |
-|                  | `icon`     | none                   |
-|                  | `font`     | JetBrains Mono         |
-|                  | `lang`     | `en`                   |
-|                  | `labels`   | English                |
-|                  | `contents` | `{ "minHeadings": 3 }` |
+| Flag             | Key         | Default                |
+| ---------------- | ----------- | ---------------------- |
+| `-o, --out`      | `out`       | `site`                 |
+| `--name`         | `name`      | `Docs`                 |
+| `--base`         | `base`      | none                   |
+| `--site-url`     | `siteUrl`   | none                   |
+| `--template`     | `template`  | Charon's own           |
+| `--templates`    | `templates` | none                   |
+| `--assets`       | `assets`    | `<dir>/assets`         |
+| `--diagram-font` | `diagrams`  | pele's default         |
+| `--og`           | `og`        | no cards               |
+| `--og-font`      | `og.fonts`  | JetBrains Mono         |
+| `--config`       |             | `<dir>/charon.json`    |
+|                  | `sections`  | one per folder         |
+|                  | `links`     | `{}`                   |
+|                  | `icon`      | none                   |
+|                  | `font`      | JetBrains Mono         |
+|                  | `lang`      | `en`                   |
+|                  | `labels`    | English                |
+|                  | `contents`  | `{ "minHeadings": 3 }` |
 
 `--diagram-font Inter` is `"diagrams": { "fontFamily": "Inter" }` in the file.
 

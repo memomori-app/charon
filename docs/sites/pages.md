@@ -31,6 +31,7 @@ All of it is optional:
 | `nav`         | a shorter label for the sidebar                                         |
 | `description` | the meta tag, the search entry and the line in `llms.txt`               |
 | `order`       | the page's place in its section, before titles sort the rest            |
+| `template`    | the [template](template.md#a-template-per-page) to use, by file name    |
 | `hidden`      | `true` builds the page but lists it nowhere                             |
 | `draft`       | `true` skips the file: no page, and links to it break                   |
 

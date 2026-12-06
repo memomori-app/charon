@@ -145,8 +145,25 @@ export function pageTemplate(
   name: string,
   placeholders: readonly string[],
 ): Template {
+  return pageTemplateWith({ name, text }, [], placeholders)
+}
+
+export type TemplateFile = { name: string; text: string }
+
+/**
+ * Parses `page` after the `shared` files, into one set of its own, so its
+ * `{{define}}`s fill the `{{block}}`s the shared files leave open without
+ * reaching any other page template.
+ */
+export function pageTemplateWith(
+  page: TemplateFile,
+  shared: readonly TemplateFile[],
+  placeholders: readonly string[],
+): Template {
   try {
-    return new Template(name).option('missingkey=error').parse(text)
+    const set = new Template(page.name).option('missingkey=error')
+    for (const { name, text } of shared) set.new(name).parse(text)
+    return set.parse(page.text)
   } catch (error) {
     if (!(error instanceof TemplateError)) throw error
     const bare =

@@ -14,7 +14,7 @@ import { buildCommand } from './docs/cli.ts'
 import { DEFAULT_LABELS } from './docs/labels.ts'
 import { contentsHtml } from './docs/page.ts'
 import { frontmatterFields, textField } from './frontmatter.ts'
-import { linkHeadings, type Heading } from './heading-links.ts'
+import { headingText, linkHeadings, type Heading } from './heading-links.ts'
 import { assetFolder, mathStylesheetUrl, stylesheet } from './package-files.ts'
 import { renderStaticPage, type StaticPageOptions } from './static-page.ts'
 
@@ -82,11 +82,7 @@ const H1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/
 
 function h1Text(html: string): string | undefined {
   const heading = html.match(H1)?.[1]
-  const text = heading
-    ?.replace(/<a [^>]*>#<\/a>/g, '')
-    .replace(/<[^>]+>/g, '')
-    .trim()
-  return text || undefined
+  return (heading !== undefined && headingText(heading)) || undefined
 }
 
 function page(

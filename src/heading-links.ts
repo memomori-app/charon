@@ -7,6 +7,19 @@ export const HEADING_ANCHOR_CLASS = 'charon-anchor'
 
 export type Heading = { level: number; id: string; text: string }
 
+const ANCHOR_RE = new RegExp(
+  `<a\\b[^>]*class="${HEADING_ANCHOR_CLASS}"[^>]*>#</a>`,
+  'g',
+)
+
+/** A heading's text from its inner HTML, without tags or anchor, escaped. */
+export function headingText(inner: string): string {
+  return inner
+    .replace(ANCHOR_RE, '')
+    .replace(/<[^>]+>/g, '')
+    .trim()
+}
+
 export type HeadingOptions = {
   levels?: number[]
   /** The anchor's label, from the heading's plain text; Charon escapes it. */
@@ -28,7 +41,7 @@ export function linkHeadings(
       const level = Number(tag.slice(1))
       const { id } = attributes
       if (!id || !levels.includes(level)) return undefined
-      const text = inner.replace(/<[^>]+>/g, '').trim()
+      const text = headingText(inner)
       headings.push({ level, id, text })
       const label = escapeHtml(anchorLabel(decodeHTML(text)))
       return `${openingTag(tag, withClass(attributes, LINKED_HEADING_CLASS))}${inner} <a href="#${escapeHtml(id)}" aria-label="${label}" class="${HEADING_ANCHOR_CLASS}">#</a></${tag}>`

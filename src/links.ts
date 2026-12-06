@@ -1,5 +1,5 @@
 import { decodeHTML } from 'entities'
-import { HEADING_ANCHOR_CLASS } from './heading-links.ts'
+import { headingText } from './heading-links.ts'
 import {
   elements,
   hasClass,
@@ -21,20 +21,11 @@ export type LinkResolver = {
 
 const MARKDOWN_HREF_RE = /^([^#?]+\.md)(#.*)?$/
 
-const ANCHOR_RE = new RegExp(
-  `<a\\b[^>]*class="${HEADING_ANCHOR_CLASS}"[^>]*>[^<]*</a>`,
-  'g',
-)
-
 /** The ids of the headings in `html`, by their plain text in lower case. */
 function headingIds(html: string): Map<string, string> {
   const ids = new Map<string, string>()
   for (const { attributes, inner } of elements(html, 'h[1-6]')) {
-    const text = decodeHTML(
-      inner.replace(ANCHOR_RE, '').replace(/<[^>]+>/g, ''),
-    )
-      .trim()
-      .toLowerCase()
+    const text = decodeHTML(headingText(inner)).toLowerCase()
     if (attributes.id && !ids.has(text)) ids.set(text, attributes.id)
   }
   return ids

@@ -1,4 +1,5 @@
 import { fencedBlocks, type FencedBlock } from './source-scan.ts'
+import { CONTENT_CLASS } from './syntax.ts'
 
 export const EXAMPLE_CLASS = 'charon-example'
 
@@ -45,8 +46,8 @@ export function exampleSource(example: string): string {
 export function exampleFrame(source: string, output: string): string {
   return [
     `<div class="${EXAMPLE_CLASS}">`,
-    `<div class="charon ${EXAMPLE_CLASS}-source">${source}</div>`,
-    `<div class="charon ${EXAMPLE_CLASS}-output">${output}</div>`,
+    `<div class="${CONTENT_CLASS} ${EXAMPLE_CLASS}-source">${source}</div>`,
+    `<div class="${CONTENT_CLASS} ${EXAMPLE_CLASS}-output">${output}</div>`,
     '</div>',
   ].join('')
 }

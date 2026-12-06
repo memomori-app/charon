@@ -14,6 +14,7 @@ import { buildCommand } from './docs/cli.ts'
 import { DEFAULT_LABELS } from './docs/labels.ts'
 import { contentsHtml } from './docs/page.ts'
 import { frontmatterFields, textField } from './frontmatter.ts'
+import { CONTENT_CLASS } from './syntax.ts'
 import { headingText, linkHeadings, type Heading } from './heading-links.ts'
 import { assetFolder, mathStylesheetUrl, stylesheet } from './package-files.ts'
 import { renderStaticPage, type StaticPageOptions } from './static-page.ts'
@@ -110,7 +111,7 @@ function page(
     `<style>\n:root { color-scheme: light dark; }\nbody { margin: 0; padding: 2rem 1rem; font-family: system-ui, sans-serif; }\nbody > article { max-width: 48rem; margin: 0 auto; }\n${['styles.css', ...modules].map(stylesheet).join('\n')}</style>`,
     '</head>',
     '<body>',
-    `<article class="charon">${html}</article>`,
+    `<article class="${CONTENT_CLASS}">${html}</article>`,
     '</body>',
     '</html>',
     '',

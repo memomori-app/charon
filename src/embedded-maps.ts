@@ -1,3 +1,4 @@
+import { utf8FromBase64 } from './base64.ts'
 import { parseGeoJSON, type ParsedGeoJSON } from './geojson.ts'
 import type { GeojsonMap } from './geojson-map.ts'
 import type { MapStyle } from './map-style.ts'
@@ -158,9 +159,7 @@ export function embeddedMaps(
 
 function decode(encoded: string): string {
   try {
-    return new TextDecoder().decode(
-      Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0)),
-    )
+    return utf8FromBase64(encoded)
   } catch {
     return ''
   }

@@ -9,11 +9,12 @@ it to `createRenderer`, then render through the result instead of
 
 ```ts
 import { createRenderer } from '@memomori-app/charon'
+import { base64FromUtf8 } from '@memomori-app/charon/base64'
 
 const renderer = createRenderer({
   fences: {
     chart: (block, { highlight }) =>
-      `<div class="chart" data-spec="${btoa(block.value)}">${highlight(block)}</div>`,
+      `<div class="chart" data-spec="${base64FromUtf8(block.value)}">${highlight(block)}</div>`,
     mermaid: null,
   },
 })
@@ -31,6 +32,9 @@ A renderer takes the block and a set of tools, and returns HTML:
   fallback inside your placeholder.
 - Return `undefined` to hand the block back to the default rendering.
 - Return `''` to drop the block.
+
+Encode the code with `base64FromUtf8`, not `btoa`, which throws on text
+outside Latin-1. `utf8FromBase64` reads it back in the browser.
 
 ## Built-in fences
 

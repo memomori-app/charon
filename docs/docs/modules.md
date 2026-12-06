@@ -4,8 +4,8 @@ description: Every import path in the package and what it holds.
 ---
 
 `@memomori-app/charon` holds `renderToHtml`, `createRenderer`, `createMarkdown`,
-`defaultFences`, `preprocessSource`, `renderStaticPage`, `extractToc`, `slugify`
-and `CharonError`. Import everything else by its own path, such as
+`defaultFences`, `preprocessSource`, `renderStaticPage`, `extractToc`, `slugify`,
+`frontmatterFields` and `CharonError`. Import everything else by its own path, such as
 `@memomori-app/charon/assets`.
 
 ## Rendering
@@ -15,6 +15,7 @@ and `CharonError`. Import everything else by its own path, such as
 | `parser`      | `renderToHtml`, `preprocessSource`, `createMarkdown` |
 | `render-code` | code fences: highlighting, tables, placeholders      |
 | `syntax`      | class names, attributes and patterns of the output   |
+| `base64`      | encode and decode a placeholder's `data-content`     |
 | `frontmatter` | find, read and strip YAML frontmatter                |
 | `toc`         | heading outline and slugs                            |
 | `tags`        | tag rules, the tag plugin and `noteTags`             |
@@ -44,6 +45,7 @@ and `CharonError`. Import everything else by its own path, such as
 | `geojson-map`   | draw a MapLibre map of GeoJSON                        |
 | `embedded-maps` | turn each `.geojson-map` block in a page into a map   |
 | `map-style`     | the base style for maps, and whether the page is dark |
+| `copy-buttons`  | make the copy button on each code block work          |
 
 `geojson-map` imports MapLibre's CSS, so it needs a bundler that loads CSS
 imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import

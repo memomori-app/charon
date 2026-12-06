@@ -5,7 +5,14 @@ import { openingTag, replaceElements, withClass } from './html.ts'
 export const LINKED_HEADING_CLASS = 'charon-heading'
 export const HEADING_ANCHOR_CLASS = 'charon-anchor'
 
-export type Heading = { level: number; id: string; text: string }
+export type Heading = {
+  level: number
+  id: string
+  /** The heading's plain text, as `extractToc` gives it, such as `Fares & hours`. */
+  text: string
+  /** The same text, escaped for HTML, such as `Fares &amp; hours`. */
+  html: string
+}
 
 const ANCHOR_RE = new RegExp(
   `<a\\b[^>]*class="${HEADING_ANCHOR_CLASS}"[^>]*>#</a>`,
@@ -41,9 +48,10 @@ export function linkHeadings(
       const level = Number(tag.slice(1))
       const { id } = attributes
       if (!id || !levels.includes(level)) return undefined
-      const text = headingText(inner)
-      headings.push({ level, id, text })
-      const label = escapeHtml(anchorLabel(decodeHTML(text)))
+      const html = headingText(inner)
+      const text = decodeHTML(html)
+      headings.push({ level, id, text, html })
+      const label = escapeHtml(anchorLabel(text))
       return `${openingTag(tag, withClass(attributes, LINKED_HEADING_CLASS))}${inner} <a href="#${escapeHtml(id)}" aria-label="${label}" class="${HEADING_ANCHOR_CLASS}">#</a></${tag}>`
     },
   )

@@ -9,8 +9,13 @@ test('second and third level headings get an anchor link and are listed, others 
     ),
   )
   expect(headings).toEqual([
-    { level: 2, id: 'tips-tricks', text: 'Tips &amp; tricks' },
-    { level: 3, id: 'more', text: 'More' },
+    {
+      level: 2,
+      id: 'tips-tricks',
+      text: 'Tips & tricks',
+      html: 'Tips &amp; tricks',
+    },
+    { level: 3, id: 'more', text: 'More', html: 'More' },
   ])
   expect(html).toContain(
     '<a href="#more" aria-label="Link to More" class="charon-anchor">#</a>',
@@ -22,7 +27,9 @@ test('a heading with authored attributes still gets its anchor and keeps its cla
   const { html, headings } = linkHeadings(
     await renderToHtml('## Big one {.big data-x="1"}'),
   )
-  expect(headings).toEqual([{ level: 2, id: 'big-one', text: 'Big one' }])
+  expect(headings).toEqual([
+    { level: 2, id: 'big-one', text: 'Big one', html: 'Big one' },
+  ])
   const heading = new DOMParser()
     .parseFromString(html, 'text/html')
     .querySelector('h2')!

@@ -10,7 +10,11 @@ function isFence(line: string | undefined): boolean {
   return line?.replace(/\r$/, '') === '---'
 }
 
-export function parseFrontmatter(source: string): Frontmatter | null {
+/**
+ * The frontmatter block at the top of `source`: its YAML as written, and the
+ * line of its closing `---`. None without one. `frontmatterFields` parses it.
+ */
+export function findFrontmatter(source: string): Frontmatter | null {
   if (!source.startsWith('---')) return null
   const lines = source.split('\n')
   if (!isFence(lines[0])) return null
@@ -22,8 +26,11 @@ export function parseFrontmatter(source: string): Frontmatter | null {
   return null
 }
 
+/** @deprecated Use `findFrontmatter`: it finds the block and parses nothing. */
+export const parseFrontmatter = findFrontmatter
+
 export function stripFrontmatter(source: string): string {
-  const frontmatter = parseFrontmatter(source)
+  const frontmatter = findFrontmatter(source)
   if (!frontmatter) return source
   const lines = source.split('\n')
   for (let i = 0; i <= frontmatter.endLine; i++) lines[i] = ''
@@ -35,7 +42,7 @@ export function stripFrontmatter(source: string): string {
  * frontmatter. YAML that does not parse throws a CharonError.
  */
 export function frontmatterFields(source: string): Record<string, unknown> {
-  const frontmatter = parseFrontmatter(source)
+  const frontmatter = findFrontmatter(source)
   if (!frontmatter) return {}
   let parsed: unknown
   try {

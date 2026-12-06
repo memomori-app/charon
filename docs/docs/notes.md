@@ -108,5 +108,6 @@ tags: [travel, river]
 ```
 
 YAML between `---` lines at the top of a note is its frontmatter. The output
-leaves it out. `parseFrontmatter` from `@memomori-app/charon/frontmatter` reads
-it.
+leaves it out. `frontmatterFields(source)` returns its fields as an object;
+`findFrontmatter` from `@memomori-app/charon/frontmatter` returns the raw
+YAML and the line it ends on.

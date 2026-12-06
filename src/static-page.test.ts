@@ -28,7 +28,9 @@ test('each option turns on one module, and examples fill like the page around th
     assets: { url: '/a', has: () => true, read: () => undefined },
     diagrams: true,
   })
-  expect(headings).toEqual([{ level: 2, id: 'try-it', text: 'Try it' }])
+  expect(headings).toEqual([
+    { level: 2, id: 'try-it', text: 'Try it', html: 'Try it' },
+  ])
   expect(html).toContain('charon-example-source')
   expect(html).toContain('<img src="/a/fuji.webp"')
   expect(html).toContain('<svg')

@@ -11,6 +11,7 @@ export const BLOCK_ID_ATTR = 'data-block-id'
 export const TRAILING_BLOCK_ID_RE = /\s\^([A-Za-z0-9-]+)[ \t]*$/
 export const STANDALONE_BLOCK_ID_RE = /^[ \t]*\^([A-Za-z0-9-]+)[ \t]*$/
 export const CONTENT_CLASS = 'charon'
+export const COPY_BUTTON_CLASS = 'copy-button'
 export const WIKILINK_RE = /(?<!!)\[\[([^[\]\n]+?)\]\]/g
 
 const RESOLVABLE_SRC_RE = /^([a-z][a-z0-9+.-]*:|\/\/|#)/i

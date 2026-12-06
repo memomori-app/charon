@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/charon",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Renders Markdown as an HTML string in Node, a worker or the browser.",
   "license": "MIT",
   "homepage": "https://charon.memomori.app",
@@ -19,8 +19,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./assets": "./src/assets.ts",
+    "./base64": "./src/base64.ts",
     "./callouts": "./src/callouts.ts",
     "./contents": "./src/contents.ts",
+    "./copy-buttons": "./src/copy-buttons.ts",
     "./delimited": "./src/delimited.ts",
     "./diagrams": "./src/diagrams.ts",
     "./embedded-maps": "./src/embedded-maps.ts",
@@ -73,6 +75,10 @@
         "types": "./dist/assets.d.ts",
         "default": "./dist/assets.js"
       },
+      "./base64": {
+        "types": "./dist/base64.d.ts",
+        "default": "./dist/base64.js"
+      },
       "./callouts": {
         "types": "./dist/callouts.d.ts",
         "default": "./dist/callouts.js"
@@ -80,6 +86,10 @@
       "./contents": {
         "types": "./dist/contents.d.ts",
         "default": "./dist/contents.js"
+      },
+      "./copy-buttons": {
+        "types": "./dist/copy-buttons.d.ts",
+        "default": "./dist/copy-buttons.js"
       },
       "./delimited": {
         "types": "./dist/delimited.d.ts",

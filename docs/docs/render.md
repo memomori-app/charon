@@ -50,11 +50,30 @@ The parser knows nothing about your files, so it leaves these for you:
 | `.mermaid[data-content]`         | a `mermaid` fence, base64 UTF-8                     |
 | `.geojson-map[data-content]`     | a `geojson` fence, base64 UTF-8                     |
 
+Decode `data-content` with `utf8FromBase64` from
+`@memomori-app/charon/base64`.
+
 Add `wiki-link-broken` or `wiki-link-ambiguous` to a link your app fails to
 resolve. [Links, embeds and tags](notes.md) shows each syntax.
 
 To fill them all at build time instead, with no app, use
 [`renderStaticPage`](static-pages.md).
+
+## Copy buttons
+
+Each code block carries a copy button. Make it copy with one call on the
+element that holds the HTML:
+
+```ts
+import { copyButtons } from '@memomori-app/charon/copy-buttons'
+
+const stop = copyButtons(article)
+```
+
+It listens on `article`, so blocks you render into it later work too. While
+the check shows, the button has `data-copied`, which `charon.css` styles. Pass
+`{ copiedLabel, duration }` to change the label it reads out and how long the
+check stays, and `onError` to hear when the browser refuses to copy. Call `stop()` to remove the listener.
 
 ## Scroll sync
 

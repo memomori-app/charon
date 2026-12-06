@@ -1,4 +1,5 @@
 export { CharonError } from './errors.ts'
+export { frontmatterFields } from './frontmatter.ts'
 export {
   createMarkdown,
   createRenderer,

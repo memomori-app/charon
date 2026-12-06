@@ -38,7 +38,8 @@ With no options it returns what `renderToHtml` does.
 - `html` is the page.
 - `searchHtml` is `html` with each example showing only its output, for a
   search index.
-- `headings` lists the linked headings as `{ level, id, text }`.
+- `headings` lists the linked headings as `{ level, id, text, html }`: `text`
+  is plain, as `extractToc` gives it, and `html` the same text escaped.
 - `broken` lists every link, embed and image that did not resolve.
 
 A missing file never throws. `broken` holds entries such as `link guide.md`,

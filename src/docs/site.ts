@@ -125,6 +125,14 @@ function relativePath(root: string, file: string): string {
   return relative(root, file).split(sep).join('/')
 }
 
+/** The files under `dir` but dotfiles, as sorted slash paths. */
+export function filesUnder(dir: string): string[] {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+    .map((entry) => relativePath(dir, join(entry.parentPath, entry.name)))
+    .sort()
+}
+
 function folderFiles(dir: string, exclude: string[]): string[] {
   const found: string[] = []
   const walk = (at: string) => {

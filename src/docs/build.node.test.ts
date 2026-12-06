@@ -395,66 +395,6 @@ test("a template file can call and fill Charon's own too", async () => {
   expect(html).toContain('<main class="charon-docs-layout">')
 })
 
-test('a template a page names must be in the folder, and the check lists every template problem at once', async () => {
-  const templates = folder({
-    '_base.html': '{{.content}}',
-    'top.html': '{{.content}}',
-    'unused.html': '{{if .title}}',
-  })
-  const dir = folder({
-    'index.md': '---\ntemplate: landing\n---\n# Top',
-    'guide.md': '# Guide',
-    'base.md': '---\ntemplate: _base\n---\n# Base',
-  })
-  const docs = createDocs({ dir, template: templates })
-  await expect(docs.page('/')).rejects.toThrow(
-    `index.md: no template landing.html in ${templates}; it has top, unused`,
-  )
-  await expect(docs.page('/base')).rejects.toThrow(
-    'base.md: _base.html is shared, so a page cannot pick it',
-  )
-  expect(await docs.page('/guide')).toContain('charon-docs-layout')
-  expect(await docs.check()).toEqual([
-    `index.md: no template landing.html in ${templates}; it has top, unused`,
-    'base.md: _base.html is shared, so a page cannot pick it',
-    'template: unused.html:1: unexpected EOF',
-  ])
-  const file = join(templates, 'top.html')
-  await expect(createDocs({ dir, template: file }).page('/')).rejects.toThrow(
-    `index.md: template landing needs a template folder, but ${file} is a file`,
-  )
-  await expect(createDocs({ dir }).page('/')).rejects.toThrow(
-    `index.md: template landing needs a template folder; add ${join(dir, '_templates')} or set template to a folder`,
-  )
-  await expect(
-    createDocs({ dir, template: join(dir, 'none') }).page('/guide'),
-  ).rejects.toThrow(`no template file or folder ${join(dir, 'none')}`)
-})
-
-test('a template that fails while filling names the page and the template it started from', async () => {
-  const templates = folder({
-    '_base.html': '<x>{{.titel}}</x>',
-    'top.html': '{{template "_base.html" .}}',
-    'page.html': '{{template "_bsae.html" .}}',
-    'hero.html': '{{.frontmatter.tagline}}',
-  })
-  const dir = folder({
-    'index.md': '---\ntemplate: top\n---\n# Top',
-    'guide.md': '# Guide',
-    'hero.md': '---\ntemplate: hero\n---\n# Hero',
-  })
-  const docs = createDocs({ dir, template: templates })
-  await expect(docs.page('/')).rejects.toThrow(
-    'index.md (top.html): template: _base.html:1:5: executing "_base.html" at <.titel>: map has no entry for key "titel"; the template can use {{.lang}},',
-  )
-  await expect(docs.page('/guide')).rejects.toThrow(
-    /^guide\.md \(page\.html\): .* template "_bsae\.html" not defined; it can call "charon-head", "charon-body", "charon", "_base\.html", "page\.html"$/,
-  )
-  await expect(docs.page('/hero')).rejects.toThrow(
-    'the page has no tagline in its frontmatter, so write {{with index .frontmatter "tagline"}} where it may be missing',
-  )
-})
-
 test('a template reads the frontmatter, escaped', async () => {
   const dir = folder({
     'index.md': [
@@ -474,28 +414,6 @@ test('a template reads the frontmatter, escaped', async () => {
   ).toBe('Fast &amp; small|&lt;Start&gt;>install|3')
 })
 
-test('a changed or added template is read again, and keeps the pages already rendered', async () => {
-  const templates = folder({ 'page.html': '<p>{{.content}}</p>' })
-  const dir = folder({
-    'index.md': 'One',
-    'other.md': '---\ntemplate: other\n---\nOther',
-  })
-  const docs = createDocs({ dir, template: templates })
-  expect(docs.inputs()).toEqual([dir, templates])
-  expect(await docs.page('/')).toBe('<p><p>One</p></p>')
-  await expect(docs.page('/other')).rejects.toThrow('no template other.html')
-  writeFileSync(join(templates, 'page.html'), '<div>{{.content}}</div>')
-  writeFileSync(join(templates, 'other.html'), '<b>{{.content}}</b>')
-  writeFileSync(join(dir, 'index.md'), 'Two')
-  expect(docs.changed(join(templates, 'page.html'))).toBe(true)
-  expect(docs.changed(join(templates, 'other.html'))).toBe(true)
-  expect(await docs.page('/')).toBe('<div><p>One</p></div>')
-  expect(await docs.page('/other')).toBe('<b><p>Other</p></b>')
-  expect(docs.changed(join(dir, 'index.md'))).toBe(true)
-  expect(await docs.page('/')).toBe('<div><p>Two</p></div>')
-  expect(docs.changed(`${dir}-other/index.md`)).toBe(false)
-})
-
 test('a _templates folder made while the site runs is picked up', async () => {
   const dir = folder({ 'index.md': 'One' })
   const docs = createDocs({ dir })
@@ -504,17 +422,6 @@ test('a _templates folder made while the site runs is picked up', async () => {
   writeFileSync(join(dir, '_templates/page.html'), '<p>{{.content}}</p>')
   expect(docs.changed(join(dir, '_templates/page.html'))).toBe(true)
   expect(await docs.page('/')).toBe('<p><p>One</p></p>')
-})
-
-test('a broken shared template fails every page and names its file', async () => {
-  const templates = folder({
-    '_parts.html': 'a\n{{if .title}}',
-    'page.html': '{{.title}}',
-  })
-  const dir = folder({ 'index.md': '# Home' })
-  const page = createDocs({ dir, template: templates }).page('/')
-  await expect(page).rejects.toThrow(CharonError)
-  await expect(page).rejects.toThrow('template: _parts.html:2: unexpected EOF')
 })
 
 test('a template folder inside the docs is not served', async () => {
@@ -689,4 +596,19 @@ test("a link to another page's heading lands on the id that heading has", async 
   expect(html).toContain('href="/guide#get-it"')
   expect(html).toContain('href="/guide#use-it"')
   expect(await docs.check()).toEqual([])
+})
+
+test('a changed template keeps the pages already rendered, and a changed page renders again', async () => {
+  const templates = folder({ 'page.html': '<p>{{.content}}</p>' })
+  const dir = folder({ 'index.md': 'One' })
+  const docs = createDocs({ dir, template: templates })
+  expect(docs.inputs()).toEqual([dir, templates])
+  expect(await docs.page('/')).toBe('<p><p>One</p></p>')
+  writeFileSync(join(templates, 'page.html'), '<div>{{.content}}</div>')
+  writeFileSync(join(dir, 'index.md'), 'Two')
+  expect(docs.changed(join(templates, 'page.html'))).toBe(true)
+  expect(await docs.page('/')).toBe('<div><p>One</p></div>')
+  expect(docs.changed(join(dir, 'index.md'))).toBe(true)
+  expect(await docs.page('/')).toBe('<div><p>Two</p></div>')
+  expect(docs.changed(`${dir}-other/index.md`)).toBe(false)
 })

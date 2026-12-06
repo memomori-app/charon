@@ -50,17 +50,18 @@ imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import
 
 ## Docs sites
 
-| Path           | Holds                                                              |
-| -------------- | ------------------------------------------------------------------ |
-| `docs/site`    | find pages, read frontmatter, order sections, routes (Node)        |
-| `docs/page`    | the nav, previous and next, contents and template fill             |
-| `docs/outputs` | Markdown copies, search sections, `llms.txt`, sitemap, link checks |
-| `docs/build`   | `createDocs`: every page and file by route, plus `check` (Node)    |
-| `docs/write`   | `writeDocs`: write a built site to a folder (Node)                 |
-| `docs/vite`    | the [Vite plugin](sites/vite.md)                                   |
-| `docs/og`      | [social cards](sites/social-cards.md) with Satori                  |
-| `docs/client`  | `startDocs`, the browser script                                    |
-| `docs/labels`  | `DEFAULT_LABELS` and the `Labels` type                             |
+| Path             | Holds                                                              |
+| ---------------- | ------------------------------------------------------------------ |
+| `docs/site`      | find pages, read frontmatter, order sections, routes (Node)        |
+| `docs/page`      | the nav, search button, previous and next, and contents            |
+| `docs/templates` | `pageTemplates`: load, pick and fill page templates (Node)         |
+| `docs/outputs`   | Markdown copies, search sections, `llms.txt`, sitemap, link checks |
+| `docs/build`     | `createDocs`: every page and file by route, plus `check` (Node)    |
+| `docs/write`     | `writeDocs`: write a built site to a folder (Node)                 |
+| `docs/vite`      | the [Vite plugin](sites/vite.md)                                   |
+| `docs/og`        | [social cards](sites/social-cards.md) with Satori                  |
+| `docs/client`    | `startDocs`, the browser script                                    |
+| `docs/labels`    | `DEFAULT_LABELS` and the `Labels` type                             |
 
 Each piece has its own path, so you can build a different kind of site from
 them. `createDocs` takes the Vite plugin's options, with `dir`, `template`

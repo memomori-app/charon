@@ -28,6 +28,7 @@
     "./docs/outputs": "./src/docs/outputs.ts",
     "./docs/page": "./src/docs/page.ts",
     "./docs/site": "./src/docs/site.ts",
+    "./docs/templates": "./src/docs/templates.ts",
     "./docs/vite": "./src/docs/vite.ts",
     "./docs/write": "./src/docs/write.ts",
     "./embedded-maps": "./src/embedded-maps.ts",
@@ -122,6 +123,10 @@
       "./docs/site": {
         "types": "./dist/docs/site.d.ts",
         "default": "./dist/docs/site.js"
+      },
+      "./docs/templates": {
+        "types": "./dist/docs/templates.d.ts",
+        "default": "./dist/docs/templates.js"
       },
       "./docs/vite": {
         "types": "./dist/docs/vite.d.ts",

@@ -34,4 +34,20 @@ describe('parseDelimited', () => {
   test('a tab delimiter leaves commas alone', () => {
     expect(parseDelimited('a,b\tc\n', '\t')).toEqual([['a,b', 'c']])
   })
+
+  test('a blank line adds no row, but a quoted field keeps its blank lines', () => {
+    expect(parseDelimited('a,b\n\n1,2\r\n\r\n"x\n\ny",z\n\n', ',')).toEqual([
+      ['a', 'b'],
+      ['1', '2'],
+      ['x\n\ny', 'z'],
+    ])
+  })
+
+  test('a quoted empty field is a row, unlike a blank line', () => {
+    expect(parseDelimited('a\n""\nb', ',')).toEqual([['a'], [''], ['b']])
+  })
+
+  test('text after a closing quote joins the field', () => {
+    expect(parseDelimited('"a"b,c', ',')).toEqual([['ab', 'c']])
+  })
 })

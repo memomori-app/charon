@@ -34,6 +34,7 @@ import {
 } from './page.ts'
 import {
   fileRouteOf,
+  siteBase,
   imageRouteOf,
   loadSite,
   markdownRouteOf,
@@ -64,6 +65,8 @@ type Index = {
 export type DocsFont = { family?: string; stylesheet?: string }
 
 export type DocsOptions = {
+  /** The folder relative paths resolve from; default: the working folder. */
+  root?: string
   dir: string
   /**
    * A page template, or a folder of them that pages pick from; default:
@@ -174,20 +177,20 @@ function typeOf(name: string): string {
 }
 
 export function createDocs(options: DocsOptions) {
-  const base = options.base ?? ''
+  const at = (path: string) => resolve(options.root ?? '', path)
+  const dir = at(options.dir)
+  const base = siteBase(options.base)
   const name = options.name ?? 'Docs'
-  const siteUrl = options.siteUrl ?? ''
+  const siteUrl = (options.siteUrl ?? '').replace(/\/+$/, '')
   const links = options.links ?? {}
   const lang = options.lang ?? 'en'
   const labels: Labels = { ...DEFAULT_LABELS, ...options.labels }
   const renderer = createRenderer({ fences: options.fences })
-  const assetsDir = resolve(options.assets ?? join(options.dir, '_assets'))
-  const dates: PageDates = options.updated ?? gitDates(options.dir)
-  const templates = pageTemplates({
-    dir: options.dir,
-    template: options.template,
-  })
-  const sources = [options.assets, options.template].filter(
+  const assetsDir = options.assets ? at(options.assets) : join(dir, '_assets')
+  const template = options.template && at(options.template)
+  const dates: PageDates = options.updated ?? gitDates(dir)
+  const templates = pageTemplates({ dir, template })
+  const sources = [options.assets && assetsDir, template].filter(
     (path) => path !== undefined,
   )
   const assets = assetFolder(assetsDir, fileRouteOf(base, '_assets'))
@@ -195,7 +198,11 @@ export function createDocs(options: DocsOptions) {
   const ogOptions = options.og === true ? {} : options.og
   const og = ogOptions && {
     ...ogOptions,
-    fonts: loadFonts(ogOptions.fonts),
+    fonts: loadFonts(
+      ogOptions.fonts?.map((font) =>
+        font.path === undefined ? font : { ...font, path: at(font.path) },
+      ),
+    ),
   }
   let index: Index | undefined
   const rendered = new Map<string, Promise<Rendered>>()
@@ -255,7 +262,7 @@ export function createDocs(options: DocsOptions) {
   const current = () =>
     (index ??= indexOf(
       loadSite({
-        dir: options.dir,
+        dir,
         base,
         sections: options.sections,
         exclude: [...sources, ...(options.exclude ?? [])],
@@ -561,6 +568,8 @@ export function createDocs(options: DocsOptions) {
   }
 
   return {
+    /** The URL path the site lives under, such as `/docs`, or empty. */
+    base,
     site: () => current().site,
     pageRoutes: () => [...current().pageOfRoute.keys()],
     fileRoutes,
@@ -569,14 +578,14 @@ export function createDocs(options: DocsOptions) {
     check,
     invalidate,
     /** The files and folders the site is built from. */
-    inputs: () => [options.dir, ...sources],
+    inputs: () => [dir, ...sources],
     /**
      * Drops what `file` changed, keeping the rendered pages when only a
      * template did. False when the site does not read `file`.
      */
     changed: (file: string): boolean => {
       if (templates.changed(file)) return true
-      if (!within(file, options.dir) && !within(file, assetsDir)) return false
+      if (!within(file, dir) && !within(file, assetsDir)) return false
       invalidate()
       return true
     },

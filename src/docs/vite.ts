@@ -1,11 +1,10 @@
 import { extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin, ViteDevServer } from 'vite'
-import { CharonError } from '../errors.ts'
 import { replaceOpeningTags } from '../html.ts'
-import { packagePath } from '../package-files.ts'
 import { createDocs, type Docs, type DocsOptions } from './build.ts'
-import { outputPathOf, themeRouteOf } from './site.ts'
+import { outputPathOf, siteBase } from './site.ts'
+import { themeSources } from './theme.ts'
 
 export type DocsPluginOptions = Omit<
   DocsOptions,
@@ -48,13 +47,8 @@ function leftToCharon(html: string, files: Set<string>): string {
 
 export function docs(options: DocsPluginOptions = {}): Plugin {
   const dir = options.dir ?? 'docs'
-  const route = (options.route ?? `/${dir}`).replace(/\/+$/, '')
-  if (route && !route.startsWith('/'))
-    throw new CharonError(`route must start with /, got ${route}`)
-  const theme = {
-    [themeRouteOf(route, 'docs.js')]: clientEntry,
-    [themeRouteOf(route, 'docs.css')]: packagePath('docs-site.css'),
-  }
+  const route = siteBase(options.route ?? `/${dir}`)
+  const theme = themeSources(route, clientEntry)
   let root = process.cwd()
   let built: Docs | undefined
   let routes:
@@ -64,24 +58,7 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
   const start = (at: string) => {
     root = at
     const { route: _route, ...rest } = options
-    built = createDocs({
-      ...rest,
-      og:
-        rest.og === true || !rest.og?.fonts
-          ? rest.og
-          : {
-              ...rest.og,
-              fonts: rest.og.fonts.map((font) =>
-                font.path === undefined
-                  ? font
-                  : { ...font, path: resolve(root, font.path) },
-              ),
-            },
-      dir: resolve(root, dir),
-      template: options.template && resolve(root, options.template),
-      assets: options.assets && resolve(root, options.assets),
-      base: route,
-    })
+    built = createDocs({ ...rest, root, dir, base: route })
   }
   const docsOf = () => built!
   const entryOf = (page: string) => resolve(root, outputPathOf(page))

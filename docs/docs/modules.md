@@ -64,8 +64,9 @@ imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import
 | `docs/labels`    | `DEFAULT_LABELS` and the `Labels` type                             |
 
 Each piece has its own path, so you can build a different kind of site from
-them. `createDocs` takes the Vite plugin's options, with `dir`, `template`
-and `assets` as paths:
+them. `createDocs` takes the Vite plugin's options, with `base` in place of
+`route`; `dir`, `template` and `assets` resolve from `root`, the working
+folder unless you give one:
 
 ```ts
 import { createDocs } from '@memomori-app/charon/docs/build'

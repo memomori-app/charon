@@ -2,15 +2,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { CharonError } from '../errors.ts'
-import {
-  docsClient,
-  themeFont,
-  mathStylesheetUrl,
-  stylesheet,
-  themeFonts,
-} from '../package-files.ts'
+import { docsClient, mathStylesheetUrl } from '../package-files.ts'
 import { createDocs, type DocsOptions } from './build.ts'
-import { themeRouteOf } from './site.ts'
+import { themeFiles } from './theme.ts'
 import { writeDocs } from './write.ts'
 
 export const BUILD_USAGE = `Usage: charon build <dir> [options]
@@ -69,32 +63,17 @@ export async function buildSite({
   client,
   exclude = [],
 }: BuildRequest) {
-  const base = (config.base ?? '').replace(/\/+$/, '')
-  if (base && !base.startsWith('/'))
-    throw new CharonError(`--base must start with /, got ${base}`)
   const out = resolve(config.out ?? 'site')
   const { out: _out, ...rest } = config
   const docs = createDocs({
     ...rest,
     dir,
-    template: config.template && resolve(config.template),
-    base,
-    siteUrl: config.siteUrl?.replace(/\/+$/, ''),
-    assets: config.assets && resolve(config.assets),
     mathStylesheet: mathStylesheetUrl(),
     exclude,
   })
-  const at = (name: string) => themeRouteOf(base, name).slice(1)
   const pages = await writeDocs(docs, {
     out,
-    base,
-    extras: {
-      [at('docs.css')]: stylesheet('docs-site.css'),
-      [at('docs.js')]: client(),
-      ...Object.fromEntries(
-        themeFonts().map((name) => [at(`fonts/${name}`), themeFont(name)]),
-      ),
-    },
+    extras: themeFiles(docs.base, client()),
   })
   return { out, pages }
 }

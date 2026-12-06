@@ -612,3 +612,24 @@ test('a changed template keeps the pages already rendered, and a changed page re
   expect(await docs.page('/')).toBe('<div><p>Two</p></div>')
   expect(docs.changed(`${dir}-other/index.md`)).toBe(false)
 })
+
+test('relative paths resolve from root, and the base and site URL lose trailing slashes', async () => {
+  const root = folder({
+    'pages/index.md': '# Home\n\n![Boat](/docs/_assets/boat.svg)',
+    'pages/_assets/boat.svg': '<svg/>',
+    'shell.html': '<p>{{.url}}</p>',
+  })
+  const docs = createDocs({
+    root,
+    dir: 'pages',
+    template: 'shell.html',
+    base: '/docs/',
+    siteUrl: 'https://acme.dev/',
+  })
+  expect(docs.base).toBe('/docs')
+  expect(await docs.page('/docs')).toBe('<p>https://acme.dev/docs</p>')
+  expect(docs.fileRoutes()).toContain('/docs/_assets/boat.svg')
+  expect(() => createDocs({ dir: root, base: 'docs' })).toThrow(
+    'base must start with /, got docs',
+  )
+})

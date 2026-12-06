@@ -39,6 +39,14 @@ export type SiteOptions = {
   exclude?: string[]
 }
 
+/** `base` without trailing slashes; it must start with a slash. */
+export function siteBase(base = ''): string {
+  const trimmed = base.replace(/\/+$/, '')
+  if (trimmed && !trimmed.startsWith('/'))
+    throw new CharonError(`base must start with /, got ${base}`)
+  return trimmed
+}
+
 export function routeOf(base: string, slug: string): string {
   return slug ? `${base}/${slug}` : base || '/'
 }

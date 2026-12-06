@@ -162,7 +162,7 @@ test('build needs one folder, a base that starts with a slash, and an existing c
   const dir = mkdtempSync(join(tmpdir(), 'charon-'))
   writeFileSync(join(dir, 'index.md'), '# Home')
   expect((await run(['build', dir, '--base', 'docs'])).stderr).toContain(
-    '--base must start with /',
+    'base must start with /',
   )
   expect(
     (await run(['build', dir, '--config', join(dir, 'no.json')])).stderr,

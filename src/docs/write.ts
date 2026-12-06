@@ -14,7 +14,6 @@ import { outputPathOf, themeRouteOf } from './site.ts'
 
 export type WriteOptions = {
   out: string
-  base?: string
   extras?: Record<string, string | Uint8Array>
 }
 
@@ -31,11 +30,11 @@ function removeEmptyParents(out: string, file: string) {
 
 export async function writeDocs(
   docs: Docs,
-  { out, base = '', extras = {} }: WriteOptions,
+  { out, extras = {} }: WriteOptions,
 ): Promise<number> {
   const broken = await docs.check()
   if (broken.length) throw new CharonError(broken.join('\n'))
-  const manifest = join(out, themeRouteOf(base, 'files.json').slice(1))
+  const manifest = join(out, themeRouteOf(docs.base, 'files.json').slice(1))
   const before: string[] = existsSync(manifest)
     ? JSON.parse(readFileSync(manifest, 'utf8'))
     : []

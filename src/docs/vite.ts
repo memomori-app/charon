@@ -49,19 +49,12 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
     [themeRouteOf(route, 'docs.css')]: packagePath('docs-site.css'),
   }
   let root = process.cwd()
-  let docsDir = ''
-  let assetsDir = ''
-  let templatePath: string | undefined
-  let templatesDir: string | undefined
   let built: Docs | undefined
   let routes: { byEntry: Map<string, string>; pages: Set<string> } | undefined
 
   const start = (at: string, publicDir: string) => {
     root = at
-    docsDir = resolve(root, dir)
-    templatePath = options.template && resolve(root, options.template)
-    templatesDir = options.templates && resolve(root, options.templates)
-    assetsDir = resolve(root, options.assets ?? `public/${dir}/assets`)
+    const assetsDir = resolve(root, options.assets ?? `public/${dir}/assets`)
     const { route: _route, assets: _assets, ...rest } = options
     built = createDocs({
       ...rest,
@@ -76,9 +69,9 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
                   : { ...font, path: resolve(root, font.path) },
               ),
             },
-      dir: docsDir,
-      template: templatePath,
-      templates: templatesDir,
+      dir: resolve(root, dir),
+      template: options.template && resolve(root, options.template),
+      templates: options.templates && resolve(root, options.templates),
       base: route,
       assets: { dir: assetsDir, url: `/${relative(publicDir, assetsDir)}` },
     })
@@ -134,21 +127,9 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
       if (broken.length) this.error(broken.join('\n'))
     },
     configureServer(server: ViteDevServer) {
-      const watched = [
-        docsDir,
-        assetsDir,
-        ...(templatePath ? [templatePath] : []),
-        ...(templatesDir ? [templatesDir] : []),
-      ]
-      server.watcher.add(watched)
+      server.watcher.add(docsOf().inputs())
       const reload = (file: string) => {
-        if (
-          file.startsWith(docsDir) ||
-          file.startsWith(assetsDir) ||
-          file === templatePath ||
-          (templatesDir !== undefined && file.startsWith(templatesDir))
-        ) {
-          docsOf().invalidate()
+        if (docsOf().changed(file)) {
           routes = undefined
           server.ws.send({ type: 'full-reload' })
         }

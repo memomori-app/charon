@@ -382,6 +382,21 @@ test('a template a page names must be in the templates folder', async () => {
   ).rejects.toThrow(`no folder ${join(dir, 'none')}`)
 })
 
+test('a changed template is read again, and keeps the pages already rendered', async () => {
+  const templates = folder({ 'page.html': '<p>{{.content}}</p>' })
+  const dir = folder({ 'index.md': 'One' })
+  const docs = createDocs({ dir, templates })
+  expect(docs.inputs()).toEqual([dir, templates])
+  expect(await docs.page('/')).toBe('<p><p>One</p></p>')
+  writeFileSync(join(templates, 'page.html'), '<div>{{.content}}</div>')
+  writeFileSync(join(dir, 'index.md'), 'Two')
+  expect(docs.changed(join(templates, 'page.html'))).toBe(true)
+  expect(await docs.page('/')).toBe('<div><p>One</p></div>')
+  expect(docs.changed(join(dir, 'index.md'))).toBe(true)
+  expect(await docs.page('/')).toBe('<div><p>Two</p></div>')
+  expect(docs.changed(`${dir}-other/index.md`)).toBe(false)
+})
+
 test('the templates folder inside the docs is not served', async () => {
   const dir = folder({
     'index.md': '# Home',

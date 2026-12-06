@@ -8,16 +8,20 @@ export const GEOJSON_MAP_FRAME_CLASS = 'geojson-map-frame'
 
 type Drawable = Extract<ParsedGeoJSON, { ok: true }>
 
+type FrameState =
+  | { kind: 'waiting' }
+  | { kind: 'importing' }
+  | { kind: 'loading'; map: GeojsonMap }
+  | { kind: 'drawn'; map: GeojsonMap }
+  | { kind: 'failed' }
+  | { kind: 'removed' }
+
 type Frame = {
   el: HTMLElement
-  content: string
+  source: string
   shape: Drawable
-  near: boolean
-  failed: boolean
-  gone: boolean
-  drawing: number
-  map?: GeojsonMap
   observer: IntersectionObserver
+  state: FrameState
 }
 
 export type EmbeddedMaps = {
@@ -31,73 +35,75 @@ export function embeddedMaps(
   { workerUrl }: { workerUrl: string },
 ): EmbeddedMaps {
   let style = initialStyle
-  let frames: (Frame | undefined)[] = []
+  let frames: Frame[] = []
+
+  const move = (frame: Frame, next: FrameState) => {
+    const previous = frame.state
+    frame.state = next
+    if (previous.kind === 'waiting') frame.observer.disconnect()
+    if (
+      (previous.kind === 'loading' || previous.kind === 'drawn') &&
+      !('map' in next && next.map === previous.map)
+    )
+      previous.map.remove()
+    if (next.kind === 'drawn') frame.el.dataset.loaded = 'true'
+    else delete frame.el.dataset.loaded
+  }
 
   const draw = async (frame: Frame) => {
-    const drawing = ++frame.drawing
-    const stale = () => frame.gone || frame.drawing !== drawing
-    frame.map?.remove()
-    frame.map = undefined
-    delete frame.el.dataset.loaded
-    const drawn = frame.shape
+    const importing: FrameState = { kind: 'importing' }
+    move(frame, importing)
     try {
-      const { drawGeojsonMap, setGeojson } = await import('./geojson-map.ts')
-      if (stale()) return
-      frame.map = drawGeojsonMap(frame.el, {
-        workerUrl,
-        style,
-        collection: drawn.collection,
-        bounds: drawn.bounds,
-        cooperativeGestures: true,
-        onLoad: (map) => {
-          if (frame.shape !== drawn) setGeojson(map, frame.shape.collection)
-          frame.el.dataset.loaded = 'true'
-        },
-        onStyleError: () => fail(frame),
-      })
+      const { drawGeojsonMap } = await import('./geojson-map.ts')
+      if (frame.state !== importing) return
+      const loading: FrameState = {
+        kind: 'loading',
+        map: drawGeojsonMap(frame.el, {
+          workerUrl,
+          style,
+          collection: frame.shape.collection,
+          bounds: frame.shape.bounds,
+          cooperativeGestures: true,
+          onLoad: (map) => {
+            if (frame.state === loading) move(frame, { kind: 'drawn', map })
+          },
+          onStyleError: () => {
+            if (frame.state === loading) fail(frame)
+          },
+        }),
+      }
+      move(frame, loading)
     } catch {
-      if (!stale()) fail(frame)
+      if (frame.state === importing) fail(frame)
     }
   }
 
   const fail = (frame: Frame) => {
-    if (frame.failed) return
-    frame.failed = true
-    drop(frame)
-    const source = document.createElement('div')
-    source.className = GEOJSON_MAP_CLASS
-    const code = source
+    move(frame, { kind: 'failed' })
+    const block = document.createElement('div')
+    block.className = GEOJSON_MAP_CLASS
+    const code = block
       .appendChild(document.createElement('pre'))
       .appendChild(document.createElement('code'))
-    code.textContent = frame.content
-    frame.el.replaceWith(source)
+    code.textContent = frame.source
+    frame.el.replaceWith(block)
   }
 
-  const drop = (frame: Frame) => {
-    frame.gone = true
-    frame.observer.disconnect()
-    frame.map?.remove()
-    frame.map = undefined
-  }
-
-  const open = (content: string, shape: Drawable): Frame => {
+  const open = (source: string, shape: Drawable): Frame => {
     const el = document.createElement('div')
     el.className = `${GEOJSON_MAP_FRAME_CLASS} not-prose`
     const frame: Frame = {
       el,
-      content,
+      source,
       shape,
-      near: false,
-      failed: false,
-      gone: false,
-      drawing: 0,
+      state: { kind: 'waiting' },
       observer: new IntersectionObserver(
         (entries) => {
-          if (frame.near || !entries.some((entry) => entry.isIntersecting))
-            return
-          frame.near = true
-          frame.observer.disconnect()
-          void draw(frame)
+          if (
+            frame.state.kind === 'waiting' &&
+            entries.some((entry) => entry.isIntersecting)
+          )
+            void draw(frame)
         },
         { rootMargin: '200px' },
       ),
@@ -106,52 +112,41 @@ export function embeddedMaps(
     return frame
   }
 
-  const update = (frame: Frame, content: string) => {
-    if (content === frame.content) return
-    const shape = parseGeoJSON(content)
-    if (!shape.ok) return
-    frame.content = content
-    frame.shape = shape
-    if (frame.el.dataset.loaded && frame.map)
-      void import('./geojson-map.ts').then(({ setGeojson }) => {
-        if (frame.map && frame.shape === shape)
-          setGeojson(frame.map, shape.collection)
-      })
-  }
-
   return {
     take(root) {
-      const previous = frames
-      const placeholders = [
-        ...root.querySelectorAll<HTMLElement>(
-          `.${GEOJSON_MAP_CLASS}[data-content]`,
-        ),
-      ]
-      frames = placeholders.map((placeholder, index) => {
-        const content = decode(placeholder.dataset.content ?? '')
-        const kept = previous[index]
-        if (kept?.failed) return kept
-        if (kept) {
-          update(kept, content)
-          placeholder.replaceWith(kept.el)
-          return kept
+      const unclaimed = [...frames]
+      frames = []
+      for (const placeholder of root.querySelectorAll<HTMLElement>(
+        `.${GEOJSON_MAP_CLASS}[data-content]`,
+      )) {
+        const source = decode(placeholder.dataset.content ?? '')
+        const index = unclaimed.findIndex((frame) => frame.source === source)
+        if (index !== -1) {
+          const [kept] = unclaimed.splice(index, 1)
+          frames.push(kept)
+          if (kept.state.kind !== 'failed') placeholder.replaceWith(kept.el)
+          continue
         }
-        const shape = parseGeoJSON(content)
-        if (!shape.ok) return undefined
-        const frame = open(content, shape)
+        const shape = parseGeoJSON(source)
+        if (!shape.ok) continue
+        const frame = open(source, shape)
         placeholder.replaceWith(frame.el)
-        return frame
-      })
-      for (const frame of previous.slice(placeholders.length))
-        if (frame) drop(frame)
+        frames.push(frame)
+      }
+      for (const frame of unclaimed) move(frame, { kind: 'removed' })
     },
     restyle(next) {
       style = next
       for (const frame of frames)
-        if (frame?.near && !frame.failed) void draw(frame)
+        if (
+          frame.state.kind === 'importing' ||
+          frame.state.kind === 'loading' ||
+          frame.state.kind === 'drawn'
+        )
+          void draw(frame)
     },
     remove() {
-      for (const frame of frames) if (frame) drop(frame)
+      for (const frame of frames) move(frame, { kind: 'removed' })
       frames = []
     },
   }

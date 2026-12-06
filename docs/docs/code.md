@@ -79,6 +79,8 @@ watchColorScheme((scheme) => maps.restyle(tileStyle(scheme)))
 
 Each map draws once it nears the screen.
 
+- `take` again after a render keeps each map whose source is unchanged, and
+  draws afresh any whose source changed.
 - `restyle` swaps the style, and `remove` deletes every map.
 - `pageColorScheme` reads whether the page shows light or dark, from the
   `color-scheme` on its root or else the system.

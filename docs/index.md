@@ -18,7 +18,7 @@ const html = await renderToHtml('# Hello\n\nSome **bold** text.')
 ```
 
 Import `@memomori-app/charon/styles.css` and wrap the HTML in `<article class="charon">`
-to style it. See [Render in your app](render.md).
+to style it. See [Render in your app](docs/render.md).
 
 ## Build a docs site
 
@@ -27,7 +27,7 @@ charon build docs -o site
 ```
 
 Every `.md` file under `docs/` becomes a page with a sidebar, search, anchor
-links and a Markdown copy. See [Build a docs site](sites/index.md).
+links and a Markdown copy. See [Build a docs site](docs/sites/index.md).
 
 ## What it reads
 
@@ -40,7 +40,7 @@ CommonMark and GFM, plus:
 - `%%comments%%`
 - highlighted code, CSV and TSV tables, and Mermaid diagrams
 
-[Markdown syntax](syntax.md) shows each one with its output.
+[Markdown syntax](docs/syntax.md) shows each one with its output.
 
 ## Related projects
 

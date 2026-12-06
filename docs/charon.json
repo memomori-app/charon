@@ -5,24 +5,30 @@
   "templates": "templates",
   "icon": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💀</text></svg>",
   "sections": [
-    { "title": "Start", "pages": ["", "install"] },
-    { "title": "Write", "pages": ["syntax", "notes", "code"] },
+    { "title": "Start", "pages": ["", "docs/install"] },
+    { "title": "Write", "pages": ["docs/syntax", "docs/notes", "docs/code"] },
     {
       "title": "Render",
-      "pages": ["render", "fences", "static-pages", "cli", "styles"]
+      "pages": [
+        "docs/render",
+        "docs/fences",
+        "docs/static-pages",
+        "docs/cli",
+        "docs/styles"
+      ]
     },
     {
       "title": "Docs sites",
       "pages": [
-        "sites",
-        "sites/pages",
-        "sites/vite",
-        "sites/template",
-        "sites/search",
-        "sites/social-cards",
-        "sites/labels"
+        "docs/sites",
+        "docs/sites/pages",
+        "docs/sites/vite",
+        "docs/sites/template",
+        "docs/sites/search",
+        "docs/sites/social-cards",
+        "docs/sites/labels"
       ]
     },
-    { "title": "Reference", "pages": ["modules"] }
+    { "title": "Reference", "pages": ["docs/modules"] }
   ]
 }

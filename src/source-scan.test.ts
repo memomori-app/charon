@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { fenceMask, splitCodeSpans, stripComments } from './source-scan.ts'
+import {
+  fenceMask,
+  fencedBlocks,
+  splitCodeSpans,
+  stripComments,
+} from './source-scan.ts'
 
 function masked(source: string): string[] {
   const lines = source.split('\n')
@@ -165,4 +170,15 @@ describe('stripComments', () => {
   test('a fence inside a comment is hidden with it', () => {
     expect(strip('%%\n```js\ncode\n```\n%%\nafter')).toBe('\n\n\n\n\nafter')
   })
+})
+
+test('a fence with info opens a block but never closes one, as in CommonMark', () => {
+  const lines = ['```', '```js', 'code', '```', '# after']
+  expect(fenceMask(lines)).toEqual([true, true, true, true, false])
+  expect(fencedBlocks(['````', '```', '````'])).toEqual([
+    { start: 0, end: 2, closed: true, fence: '````', info: '' },
+  ])
+  expect(fencedBlocks(['> ```ts', '> x'])).toEqual([
+    { start: 0, end: 2, closed: false, fence: '```', info: 'ts' },
+  ])
 })

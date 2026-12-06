@@ -1,28 +1,15 @@
-export function fenceMask(lines: readonly string[]): boolean[] {
-  const mask: boolean[] = []
-  let fence: string | null = null
-
-  for (const line of lines) {
-    const opener = fenceDelimiter(line)
-    if (fence === null) {
-      mask.push(opener !== null)
-      if (opener !== null) fence = opener
-    } else {
-      mask.push(true)
-      if (
-        opener !== null &&
-        opener[0] === fence[0] &&
-        opener.length >= fence.length
-      ) {
-        fence = null
-      }
-    }
-  }
-
-  return mask
+/** A fenced code block: its opening and closing lines, fence and info. */
+export type FencedBlock = {
+  start: number
+  /** The closing line; one past the last line when the block never closes. */
+  end: number
+  closed: boolean
+  fence: string
+  info: string
 }
 
-function fenceDelimiter(line: string): string | null {
+/** A fence line, in a quote or not, with up to three spaces before it. */
+function fenceLine(line: string): { fence: string; info: string } | null {
   const first = line[0]
   if (first !== ' ' && first !== '>' && first !== '`' && first !== '~')
     return null
@@ -34,7 +21,46 @@ function fenceDelimiter(line: string): string | null {
     if (!rest.startsWith('>')) break
     rest = rest.slice(1).replace(/^ /, '')
   }
-  return rest.match(/^(`{3,}|~{3,})/)?.[1] ?? null
+  const match = rest.match(/^(`{3,}|~{3,})(.*)$/)
+  if (!match) return null
+  const info = match[2]!.trim()
+  return match[1]![0] === '`' && info.includes('`')
+    ? null
+    : { fence: match[1]!, info }
+}
+
+/**
+ * The fenced code blocks in `lines`, as CommonMark reads them: a block closes
+ * on a fence of its own character, as long or longer, with no info.
+ */
+export function fencedBlocks(lines: readonly string[]): FencedBlock[] {
+  const blocks: FencedBlock[] = []
+  for (let i = 0; i < lines.length; i++) {
+    const opener = fenceLine(lines[i]!)
+    if (!opener) continue
+    let end = i + 1
+    for (; end < lines.length; end++) {
+      const closer = fenceLine(lines[end]!)
+      if (
+        closer &&
+        !closer.info &&
+        closer.fence[0] === opener.fence[0] &&
+        closer.fence.length >= opener.fence.length
+      )
+        break
+    }
+    blocks.push({ start: i, end, closed: end < lines.length, ...opener })
+    i = end
+  }
+  return blocks
+}
+
+/** Whether each line belongs to a fenced code block, its fences included. */
+export function fenceMask(lines: readonly string[]): boolean[] {
+  const mask = lines.map(() => false)
+  for (const { start, end } of fencedBlocks(lines))
+    for (let i = start; i <= end && i < lines.length; i++) mask[i] = true
+  return mask
 }
 
 export function isEscaped(text: string, at: number): boolean {
@@ -108,7 +134,7 @@ export function stripComments(lines: readonly string[]): string[] {
     out[i] = out[i]!.slice(0, start) + (last === i ? rest : '')
     for (let between = i + 1; between < last; between++) out[between] = ''
     if (last > i) out[last] = rest
-    if (last > i || fenceDelimiter(out[i]!) !== null) fenced = fenceMask(out)
+    if (last > i || fenceLine(out[i]!) !== null) fenced = fenceMask(out)
     i = last
   }
   return out

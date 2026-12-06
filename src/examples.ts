@@ -1,36 +1,18 @@
+import { fencedBlocks, type FencedBlock } from './source-scan.ts'
+
 export const EXAMPLE_CLASS = 'charon-example'
 
-const EXAMPLE_OPENER_RE = /^(`{3,})example$/
-const FENCE_RE = /^ {0,3}(`{3,}|~{3,})(.*)$/
 const PLACEHOLDER_RE = /<!--charon-example-(\d+)-->/g
 
-type ExampleFence = { start: number; end: number; fence: string }
-
-function closes(line: string, fence: string): boolean {
-  const match = line.match(FENCE_RE)
-  return (
-    !!match &&
-    match[1]![0] === fence[0] &&
-    match[1]!.length >= fence.length &&
-    match[2]!.trim() === ''
+/** The closed `` ```example `` blocks at the start of their lines. */
+export function findExamples(lines: readonly string[]): FencedBlock[] {
+  return fencedBlocks(lines).filter(
+    ({ start, closed, fence, info }) =>
+      closed &&
+      info === 'example' &&
+      fence[0] === '`' &&
+      lines[start] === `${fence}example`,
   )
-}
-
-export function findExamples(lines: readonly string[]): ExampleFence[] {
-  const found: ExampleFence[] = []
-  for (let i = 0; i < lines.length; i++) {
-    const example = lines[i]!.match(EXAMPLE_OPENER_RE)
-    const end = example ? lines.indexOf(example[1]!, i + 1) : -1
-    if (example && end > i) {
-      found.push({ start: i, end, fence: example[1]! })
-      i = end
-      continue
-    }
-    const fence = lines[i]!.match(FENCE_RE)?.[1]
-    if (!fence) continue
-    while (++i < lines.length && !closes(lines[i]!, fence));
-  }
-  return found
 }
 
 export function extractExamples(markdown: string): {

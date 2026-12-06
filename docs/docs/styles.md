@@ -42,16 +42,17 @@ rule of yours wins:
 }
 ```
 
-| Token                                                                                                       | Colors                       |
-| ----------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `--charon-background`                                                                                       | page background              |
-| `--charon-body`, `--charon-lead`, `--charon-headings`, `--charon-bold`, `--charon-links`, `--charon-quotes` | text                         |
-| `--charon-counters`, `--charon-bullets`, `--charon-captions`, `--charon-kbd`                                | list markers, captions, keys |
-| `--charon-hr`, `--charon-quote-borders`, `--charon-th-borders`, `--charon-td-borders`                       | rules and borders            |
-| `--charon-code`, `--charon-code-inline-background`                                                          | inline code                  |
-| `--charon-code-background`, `--charon-code-foreground`, `--charon-code-<token>`                             | code blocks and highlighting |
-| `--charon-callout-note`, `-tip`, `-important`, `-warning`, `-danger`, `-quote`                              | callouts                     |
-| `--charon-tag`, `--charon-wiki-broken`, `--charon-wiki-ambiguous`                                           | tags and unresolved links    |
+| Token                                                                                                       | Colors                          |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `--charon-background`                                                                                       | page background                 |
+| `--charon-body`, `--charon-lead`, `--charon-headings`, `--charon-bold`, `--charon-links`, `--charon-quotes` | text                            |
+| `--charon-counters`, `--charon-bullets`, `--charon-captions`, `--charon-kbd`                                | list markers, captions, keys    |
+| `--charon-hr`, `--charon-quote-borders`, `--charon-th-borders`, `--charon-td-borders`                       | rules and borders               |
+| `--charon-code`, `--charon-code-inline-background`                                                          | inline code                     |
+| `--charon-code-background`, `--charon-code-foreground`, `--charon-code-<token>`                             | code blocks and highlighting    |
+| `--charon-callout-note`, `-tip`, `-important`, `-warning`, `-danger`, `-quote`                              | callouts                        |
+| `--charon-tag`, `--charon-wiki-broken`, `--charon-wiki-ambiguous`                                           | tags and unresolved links       |
+| `--charon-map-features`                                                                                     | points, lines and areas on maps |
 
 Diagrams read pele's `--pele-*` properties. Charon sets them on `.mermaid`
 from the same palette, with no specificity, so a `.mermaid` rule of yours wins.

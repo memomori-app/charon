@@ -43,15 +43,11 @@ export function drawGeojsonMap(
   })
 
   map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
-  let styled = false
-  map.once('style.load', () => {
-    styled = true
-  })
-  map.on('error', () => {
-    if (!styled) options.onStyleError?.()
-  })
+  const styleFailed = () => options.onStyleError?.()
+  map.on('error', styleFailed)
+  map.once('style.load', () => map.off('error', styleFailed))
   map.on('load', () => {
-    addFeatureLayers(map, collection, accentColor(container))
+    addFeatureLayers(map, collection, featureColor(container))
     options.onLoad?.(map)
   })
   map.on('click', (event) => {
@@ -83,12 +79,12 @@ export function setGeojson(map: GeojsonMap, collection: FeatureCollection) {
 function addFeatureLayers(
   map: MapLibreMap,
   collection: FeatureCollection,
-  accent: string,
+  color: string,
 ) {
-  const styled = (property: string): ExpressionSpecification => [
+  const colorOf = (property: string): ExpressionSpecification => [
     'to-color',
     ['get', property],
-    accent,
+    color,
   ]
   const geometryIn = (types: string[]): ExpressionSpecification => [
     'in',
@@ -102,7 +98,7 @@ function addFeatureLayers(
     type: 'fill',
     source: SOURCE,
     filter: geometryIn(['Polygon', 'MultiPolygon']),
-    paint: { 'fill-color': styled('fill'), 'fill-opacity': 0.2 },
+    paint: { 'fill-color': colorOf('fill'), 'fill-opacity': 0.2 },
   })
   map.addLayer({
     id: 'geojson-line',
@@ -114,7 +110,7 @@ function addFeatureLayers(
       'Polygon',
       'MultiPolygon',
     ]),
-    paint: { 'line-color': styled('stroke'), 'line-width': 2 },
+    paint: { 'line-color': colorOf('stroke'), 'line-width': 2 },
   })
   map.addLayer({
     id: 'geojson-point',
@@ -122,7 +118,7 @@ function addFeatureLayers(
     source: SOURCE,
     filter: geometryIn(['Point', 'MultiPoint']),
     paint: {
-      'circle-color': styled('marker-color'),
+      'circle-color': colorOf('marker-color'),
       'circle-radius': 6,
       'circle-stroke-color': '#ffffff',
       'circle-stroke-width': 2,
@@ -130,9 +126,12 @@ function addFeatureLayers(
   })
 }
 
-function accentColor(element: HTMLElement): string {
+const FEATURE_COLOR =
+  'var(--charon-map-features, light-dark(oklch(62.7% 0.265 303.9), oklch(71.4% 0.203 305.504)))'
+
+function featureColor(element: HTMLElement): string {
   const probe = document.createElement('span')
-  probe.style.color = 'var(--theme-accent)'
+  probe.style.color = FEATURE_COLOR
   element.append(probe)
   const computed = getComputedStyle(probe).color
   probe.remove()

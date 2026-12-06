@@ -24,6 +24,10 @@
     oklch(49.6% 0.265 301.924),
     oklch(71.4% 0.203 305.504)
   );
+  --charon-map-features: light-dark(
+    oklch(62.7% 0.265 303.9),
+    oklch(71.4% 0.203 305.504)
+  );
   --charon-callout-note: light-dark(#2a78d6, #3987e5);
   --charon-callout-tip: light-dark(
     oklch(62.7% 0.194 149.214),

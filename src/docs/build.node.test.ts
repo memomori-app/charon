@@ -397,6 +397,17 @@ test('a changed template is read again, and keeps the pages already rendered', a
   expect(docs.changed(`${dir}-other/index.md`)).toBe(false)
 })
 
+test('a broken shared template fails every page and names its file', async () => {
+  const templates = folder({
+    '_parts.html': 'a\n{{if .title}}',
+    'page.html': '{{.title}}',
+  })
+  const dir = folder({ 'index.md': '# Home' })
+  const page = createDocs({ dir, templates }).page('/')
+  await expect(page).rejects.toThrow(CharonError)
+  await expect(page).rejects.toThrow('template: _parts.html:2: unexpected EOF')
+})
+
 test('the templates folder inside the docs is not served', async () => {
   const dir = folder({
     'index.md': '# Home',

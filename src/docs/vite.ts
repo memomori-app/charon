@@ -9,18 +9,11 @@ import { outputPathOf, themeRouteOf } from './site.ts'
 
 export type DocsPluginOptions = Omit<
   DocsOptions,
-  | 'dir'
-  | 'template'
-  | 'templates'
-  | 'base'
-  | 'assets'
-  | 'mathStylesheet'
-  | 'exclude'
+  'dir' | 'template' | 'base' | 'assets' | 'mathStylesheet' | 'exclude'
 > & {
   dir?: string
   route?: string
   template?: string
-  templates?: string
   assets?: string
 }
 

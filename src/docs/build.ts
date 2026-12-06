@@ -29,7 +29,8 @@ import {
   fillTemplate,
   markdownLinkHtml,
   navHtml,
-  pageTemplateWith,
+  pageTemplate,
+  sharedTemplates,
   searchRouteOf,
   type TemplateFile,
   stepsHtml,
@@ -260,6 +261,7 @@ export function createDocs(options: DocsOptions) {
   }
   let index: Index | undefined
   let folder: TemplateFolder | undefined
+  let shared: Template | undefined
   const templateSets = new Map<string, Template>()
   const rendered = new Map<string, Promise<Rendered>>()
   let dates: { head: string; byFile: Map<string, string> } | undefined
@@ -507,7 +509,8 @@ export function createDocs(options: DocsOptions) {
             (has.length ? `; it has ${has.join(', ')}` : ''),
         )
       }
-      set = pageTemplateWith(page, folder.shared, placeholders)
+      shared ??= sharedTemplates(folder.shared, placeholders)
+      set = pageTemplate(page, placeholders, shared)
       templateSets.set(name, set)
     }
     return set
@@ -515,6 +518,7 @@ export function createDocs(options: DocsOptions) {
 
   const resetTemplates = () => {
     folder = undefined
+    shared = undefined
     templateSets.clear()
   }
 

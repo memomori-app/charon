@@ -1,4 +1,4 @@
-typography.css derives from @tailwindcss/typography 0.5.20, and reset.css from
+assets/css/typography.css derives from @tailwindcss/typography 0.5.20, and assets/css/reset.css from
 the preflight of tailwindcss 4.3.3. Both ship under this licence:
 
 MIT License
@@ -25,7 +25,7 @@ SOFTWARE.
 
 ---
 
-fonts/ holds JetBrains Mono: the WOFF2 files from
+assets/fonts/ holds JetBrains Mono: the WOFF2 files from
 @fontsource-variable/jetbrains-mono 5.3.0, and the WOFF files from
 @fontsource/jetbrains-mono 5.3.0. Both ship under the SIL Open Font License 1.1:
 

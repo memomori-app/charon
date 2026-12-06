@@ -11,8 +11,9 @@ export function packagePath(name: string): string {
   return join(packageDir, name)
 }
 
+/** A stylesheet from the package's assets/css, its own imports inlined. */
 export function stylesheet(name: string): string {
-  return readFileSync(packagePath(name), 'utf8').replace(
+  return readFileSync(packagePath(join('assets/css', name)), 'utf8').replace(
     /^@import '([^']+)';\n/gm,
     (_, path: string) =>
       path.startsWith('./') ? stylesheet(path.slice(2)) : '',
@@ -20,13 +21,13 @@ export function stylesheet(name: string): string {
 }
 
 export function themeFonts(): string[] {
-  return readdirSync(packagePath('fonts')).filter((name) =>
+  return readdirSync(packagePath('assets/fonts')).filter((name) =>
     name.endsWith('.woff2'),
   )
 }
 
 export function themeFont(name: string): Uint8Array {
-  return readFileSync(packagePath(join('fonts', name)))
+  return readFileSync(packagePath(join('assets/fonts', name)))
 }
 
 export function mathStylesheetUrl(): string {

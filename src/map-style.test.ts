@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest'
-import '../docs-layout.css'
+import '../assets/css/docs-layout.css'
 import { pageColorScheme, tileStyle, watchColorScheme } from './map-style.ts'
 
 const root = document.documentElement

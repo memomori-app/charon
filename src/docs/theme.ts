@@ -8,7 +8,8 @@ import { themeRouteOf } from './site.ts'
 
 /**
  * The default theme as built files, by path under the output folder: the
- * stylesheet with its imports inlined, the browser script and its fonts.
+ * stylesheet with its imports inlined, the browser script and its fonts. The
+ * fonts sit beside the stylesheet, so its font URLs are rebased to them.
  */
 export function themeFiles(
   base: string,
@@ -16,7 +17,10 @@ export function themeFiles(
 ): Record<string, string | Uint8Array> {
   const at = (name: string) => themeRouteOf(base, name).slice(1)
   return {
-    [at('docs.css')]: stylesheet('docs-site.css'),
+    [at('docs.css')]: stylesheet('docs-site.css').replaceAll(
+      "url('../fonts/",
+      "url('./fonts/",
+    ),
     [at('docs.js')]: client,
     ...Object.fromEntries(
       themeFonts().map((name) => [at(`fonts/${name}`), themeFont(name)]),
@@ -34,6 +38,6 @@ export function themeSources(
 ): Record<string, string> {
   return {
     [themeRouteOf(base, 'docs.js')]: clientEntry,
-    [themeRouteOf(base, 'docs.css')]: packagePath('docs-site.css'),
+    [themeRouteOf(base, 'docs.css')]: packagePath('assets/css/docs-site.css'),
   }
 }

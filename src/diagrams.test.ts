@@ -15,7 +15,7 @@ test('one drawer numbers its diagrams across calls, so a page never repeats an i
 })
 
 async function drawDark(source: string) {
-  await import('../charon.css')
+  await import('../assets/css/charon.css')
   const host = document.createElement('article')
   host.className = 'charon'
   host.style.colorScheme = 'dark'

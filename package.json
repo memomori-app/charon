@@ -11,7 +11,7 @@
   "bugs": "https://github.com/memomori-app/charon/issues",
   "type": "module",
   "sideEffects": [
-    "*.css"
+    "assets/css/*.css"
   ],
   "engines": {
     "node": ">=22.18"
@@ -47,31 +47,29 @@
     "./tags": "./src/tags.ts",
     "./toc": "./src/toc.ts",
     "./wiki-target": "./src/wiki-target.ts",
-    "./styles.css": "./styles.css",
-    "./reset.css": "./reset.css",
-    "./typography.css": "./typography.css",
-    "./charon.css": "./charon.css",
-    "./assets.css": "./assets.css",
-    "./examples.css": "./examples.css",
-    "./heading-links.css": "./heading-links.css",
-    "./contents.css": "./contents.css",
-    "./docs.css": "./docs.css",
-    "./docs-layout.css": "./docs-layout.css",
-    "./docs-template.html": "./docs-template.html",
+    "./styles.css": "./assets/css/styles.css",
+    "./reset.css": "./assets/css/reset.css",
+    "./typography.css": "./assets/css/typography.css",
+    "./charon.css": "./assets/css/charon.css",
+    "./assets.css": "./assets/css/assets.css",
+    "./examples.css": "./assets/css/examples.css",
+    "./heading-links.css": "./assets/css/heading-links.css",
+    "./contents.css": "./assets/css/contents.css",
+    "./docs.css": "./assets/css/docs.css",
+    "./docs-layout.css": "./assets/css/docs-layout.css",
+    "./docs-template.html": "./assets/templates/docs-template.html",
     "./errors": "./src/errors.ts",
     "./docs/labels": "./src/docs/labels.ts",
-    "./docs-site.css": "./docs-site.css",
-    "./fonts.css": "./fonts.css",
-    "./scrollbars.css": "./scrollbars.css"
+    "./docs-site.css": "./assets/css/docs-site.css",
+    "./fonts.css": "./assets/css/fonts.css",
+    "./scrollbars.css": "./assets/css/scrollbars.css"
   },
   "bin": {
     "charon": "./src/bin.ts"
   },
   "files": [
     "dist",
-    "fonts",
-    "*.css",
-    "docs-template.html",
+    "assets",
     "README.md",
     "LICENSE",
     "THIRD-PARTY-NOTICES",
@@ -200,17 +198,17 @@
         "types": "./dist/wiki-target.d.ts",
         "default": "./dist/wiki-target.js"
       },
-      "./styles.css": "./styles.css",
-      "./reset.css": "./reset.css",
-      "./typography.css": "./typography.css",
-      "./charon.css": "./charon.css",
-      "./assets.css": "./assets.css",
-      "./examples.css": "./examples.css",
-      "./heading-links.css": "./heading-links.css",
-      "./contents.css": "./contents.css",
-      "./docs.css": "./docs.css",
-      "./docs-layout.css": "./docs-layout.css",
-      "./docs-template.html": "./docs-template.html",
+      "./styles.css": "./assets/css/styles.css",
+      "./reset.css": "./assets/css/reset.css",
+      "./typography.css": "./assets/css/typography.css",
+      "./charon.css": "./assets/css/charon.css",
+      "./assets.css": "./assets/css/assets.css",
+      "./examples.css": "./assets/css/examples.css",
+      "./heading-links.css": "./assets/css/heading-links.css",
+      "./contents.css": "./assets/css/contents.css",
+      "./docs.css": "./assets/css/docs.css",
+      "./docs-layout.css": "./assets/css/docs-layout.css",
+      "./docs-template.html": "./assets/templates/docs-template.html",
       "./errors": {
         "types": "./dist/errors.d.ts",
         "default": "./dist/errors.js"
@@ -219,16 +217,16 @@
         "types": "./dist/docs/labels.d.ts",
         "default": "./dist/docs/labels.js"
       },
-      "./docs-site.css": "./docs-site.css",
-      "./fonts.css": "./fonts.css",
-      "./scrollbars.css": "./scrollbars.css"
+      "./docs-site.css": "./assets/css/docs-site.css",
+      "./fonts.css": "./assets/css/fonts.css",
+      "./scrollbars.css": "./assets/css/scrollbars.css"
     },
     "bin": {
       "charon": "./dist/bin.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/declarations.js && vite build --config vite.client.config.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/declarations.js && vite build --config vite.client.config.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepack": "pnpm build",

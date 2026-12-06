@@ -26,7 +26,7 @@ function folder(files: Record<string, string>) {
   return dir
 }
 
-const template = packagePath('docs-template.html')
+const template = packagePath('assets/templates/docs-template.html')
 
 test('pages link to each other by file path or wikilink, and examples keep theirs as shown', async () => {
   const dir = folder({

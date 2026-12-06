@@ -41,7 +41,7 @@ function box(style: Record<string, unknown>, children: Node[] | string): Node {
 export const DEFAULT_CARD_FONTS: OgFont[] = [400, 700].map((weight) => ({
   name: 'JetBrains Mono',
   weight: weight as 400 | 700,
-  path: packagePath(`fonts/jetbrains-mono-latin-${weight}-normal.woff`),
+  path: packagePath(`assets/fonts/jetbrains-mono-latin-${weight}-normal.woff`),
 }))
 
 export function loadFonts(fonts: OgFont[] = DEFAULT_CARD_FONTS): LoadedFont[] {

@@ -82,18 +82,18 @@ script, which the CLI adds.
 
 ## Stylesheets
 
-| Path                 | Holds                                          |
-| -------------------- | ---------------------------------------------- |
-| `styles.css`         | `reset.css`, `typography.css` and `charon.css` |
-| `reset.css`          | a reset scoped to `.charon`                    |
-| `typography.css`     | spacing, sizes and base colors                 |
-| `charon.css`         | tokens, code, callouts, tags, links and KaTeX  |
-| `heading-links.css`  | heading anchors                                |
-| `contents.css`       | the "On this page" list above a page           |
-| `examples.css`       | source beside output                           |
-| `assets.css`         | embedded notes and images                      |
-| `docs.css`           | the docs chrome                                |
-| `docs-layout.css`    | the default theme's layout                     |
-| `docs-site.css`      | the whole default theme                        |
-| `fonts.css`          | JetBrains Mono, from the shipped `fonts/`      |
-| `docs-template.html` | the default template                           |
+| Path                 | Holds                                            |
+| -------------------- | ------------------------------------------------ |
+| `styles.css`         | `reset.css`, `typography.css` and `charon.css`   |
+| `reset.css`          | a reset scoped to `.charon`                      |
+| `typography.css`     | spacing, sizes and base colors                   |
+| `charon.css`         | tokens, code, callouts, tags, links and KaTeX    |
+| `heading-links.css`  | heading anchors                                  |
+| `contents.css`       | the "On this page" list above a page             |
+| `examples.css`       | source beside output                             |
+| `assets.css`         | embedded notes and images                        |
+| `docs.css`           | the docs chrome                                  |
+| `docs-layout.css`    | the default theme's layout                       |
+| `docs-site.css`      | the whole default theme                          |
+| `fonts.css`          | JetBrains Mono, from the shipped `assets/fonts/` |
+| `docs-template.html` | the default template                             |

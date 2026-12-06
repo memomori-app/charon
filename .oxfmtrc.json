@@ -8,7 +8,7 @@
     "dist",
     "node_modules",
     "pnpm-lock.yaml",
-    "docs-template.html",
+    "assets/templates",
     "**/_templates/**"
   ]
 }

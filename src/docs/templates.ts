@@ -74,7 +74,10 @@ type Loaded = {
 function load(path: string, given: boolean): Loaded {
   const charon = {
     name: CHARON,
-    text: readFileSync(packagePath('docs-template.html'), 'utf8'),
+    text: readFileSync(
+      packagePath('assets/templates/docs-template.html'),
+      'utf8',
+    ),
   }
   const loaded: Loaded = { from: 'charon', pages: new Map(), shared: [charon] }
   if (!existsSync(path)) {

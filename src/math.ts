@@ -63,3 +63,15 @@ export function latexDelimiters(md: MarkdownIt) {
     alt: ['paragraph', 'reference', 'blockquote', 'list'],
   })
 }
+
+export function mathFences(md: MarkdownIt) {
+  md.core.ruler.after('block', 'math_fences', (state) => {
+    for (const token of state.tokens) {
+      if (token.type !== 'fence') continue
+      const info = md.utils.unescapeAll(token.info).trim()
+      if (info.split(/\s+/)[0] !== 'math') continue
+      token.type = 'math_block'
+      token.tag = 'math'
+    }
+  })
+}

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { renderToHtml } from './parser.ts'
+import { createRenderer, renderToHtml } from './parser.ts'
 
 const tex = (latex: string) =>
   `<annotation encoding="application/x-tex">${latex}</annotation>`
@@ -53,4 +53,25 @@ test('latex line breaks inside parentheses do not close the math early', async (
     '\\(\\begin{matrix} a \\\\ b \\end{matrix}\\)',
   )
   expect(html).toContain(tex('\\begin{matrix} a \\\\ b \\end{matrix}'))
+})
+
+test('a math fence renders display math with its source lines', async () => {
+  const html = await renderToHtml('```math\ne^{i\\pi} + 1 = 0\n```', {
+    sourceLines: true,
+  })
+  expect(html).toContain(
+    '<div data-source-line-start="0" data-source-line-end="2">\n<p class="katex-block">',
+  )
+  expect(html).toContain(tex('e^{i\\pi} + 1 = 0\n'))
+  expect(html).not.toContain('<pre')
+})
+
+test('a math fence the caller turns off or renders itself skips KaTeX', async () => {
+  const source = '```math\nx^2\n```'
+  const off = await createRenderer({ fences: { math: null } }).render(source)
+  expect(off).toContain('<pre class="tm-code" data-lang="math">')
+  const own = await createRenderer({
+    fences: { math: (block) => `<x-math>${block.value}</x-math>` },
+  }).render(source)
+  expect(own).toBe('<x-math>x^2\n</x-math>')
 })

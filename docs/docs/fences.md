@@ -46,8 +46,10 @@ outside Latin-1. `utf8FromBase64` reads it back in the browser.
 | `geojson` | a `.geojson-map` map placeholder |
 | `csv`     | a table                          |
 | `tsv`     | a table                          |
+| `math`    | display math, drawn by KaTeX     |
 
-`defaultFences` holds all four, to wrap or reuse one.
+`defaultFences` holds the first four, to wrap or reuse one. A `math` renderer
+of your own replaces KaTeX for that fence.
 
 ## Pass it on
 

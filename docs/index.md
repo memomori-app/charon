@@ -35,7 +35,7 @@ CommonMark and GFM, plus:
 
 - footnotes, definition lists and abbreviations
 - `^sup^`, `~sub~`, `==mark==`, `++ins++`, `:emoji:` and `{.attrs}`
-- math with `$inline$`, `$$block$$`, `\(inline\)` and `\[block\]`, drawn by KaTeX
+- math with `$inline$`, `$$block$$`, `\(inline\)`, `\[block\]` and ` ```math `, drawn by KaTeX
 - callouts such as `> [!NOTE]`
 - `[[wikilinks]]`, `![[embeds]]`, `^block-ids` and `#tags`
 - `%%comments%%`

@@ -158,7 +158,7 @@ $$
 
 LaTeX's own delimiters work too: `\(...\)` for inline math, and `\[` and
 `\]` around display math on lines of their own. A `\[` inside a sentence
-stays an escaped bracket.
+stays an escaped bracket. A ` ```math ` fence is display math as well.
 
 KaTeX draws the math. Pages with math need KaTeX's stylesheet; an
 [Elysium](https://elysium.memomori.app) docs site adds it for you.

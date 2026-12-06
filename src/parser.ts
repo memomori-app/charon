@@ -11,7 +11,7 @@ import taskLists from 'markdown-it-task-lists'
 import { calloutPlugin } from './callouts.ts'
 import { curlyAttributes } from './curly-attributes.ts'
 import { quickEmoji } from './emoji.ts'
-import { latexDelimiters } from './latex-delimiters.ts'
+import { latexDelimiters, mathFences } from './math.ts'
 import { tagPlugin } from './tags.ts'
 import { stripFrontmatter } from './frontmatter.ts'
 import {
@@ -149,6 +149,7 @@ export async function createMarkdown({
   md.renderer.rules.fence = codeRule
   md.renderer.rules.code_block = codeRule
 
+  if (!fences || !Object.hasOwn(fences, 'math')) md.use(mathFences)
   md.use(calloutPlugin)
   md.use(tagPlugin)
   md.use(headingIdPlugin)

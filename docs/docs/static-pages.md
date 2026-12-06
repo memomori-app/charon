@@ -28,7 +28,7 @@ its settings:
 | `diagrams` | `true` or `{ fontFamily, idPrefix }` | `mermaid` fences as inline SVG                    |
 | `assets`   | an `AssetFolder`                     | fill `![[embeds]]` and images under its URL       |
 | `images`   | `(path) => src \| undefined`         | resolve every image yourself, instead of `assets` |
-| `links`    | `{ file, wiki }`                     | turn `.md` links and wikilinks into routes        |
+| `links`    | `{ file, wiki, heading }`            | turn `.md` links and wikilinks into routes        |
 | `renderer` | a [custom renderer](fences.md)       | render with your own fences                       |
 
 With no options it returns what `renderToHtml` does.
@@ -81,7 +81,13 @@ its relative images resolve beside it in the folder.
 - `links.wiki` gets the name in every `[[wikilink]]` and returns its route.
 - Return `undefined` for a page that does not exist. The link goes to
   `broken`, and a wikilink gets `wiki-link-broken`.
-- A heading in the target, as in `[[Ferry#Fares]]`, becomes the fragment.
+- `links.heading` gets the name and heading in a `[[Ferry#Fares]]` wikilink
+  and returns that heading's id on the page. Give it when ids can differ from
+  the heading text, as with `## Fares {#prices}`.
+- Without `links.heading`, or when it returns `undefined`, the fragment is the
+  heading's slug: `#fares`.
+- `[[#Fares]]` on the same page finds the heading's id on its own.
+- A `.md` link keeps its `#fragment` as written.
 
 ## Chain the modules yourself
 
@@ -128,8 +134,8 @@ const page = insertExamples(await fill(html), (i) => parts[i])
   `fillImagesWith` for anything else.
 - `diagramDrawer` returns a function that turns each `.mermaid` block into SVG.
   One drawer numbers ids across all its calls, so use one per page.
-- `resolveLinks(html, { file, wiki })` from `@memomori-app/charon/links` does
-  what the `links` option does.
+- `resolveLinks(html, { file, wiki, heading })` from
+  `@memomori-app/charon/links` does what the `links` option does.
 
 ## Styles
 

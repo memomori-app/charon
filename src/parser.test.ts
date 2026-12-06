@@ -1,5 +1,13 @@
 import { describe, test, expect } from 'vitest'
-import { parseYouTubeId, preprocessSource, createMarkdown } from './parser.ts'
+import {
+  createMarkdown,
+  createRenderer,
+  createSyntax,
+  parseYouTubeId,
+  preprocessSource,
+} from './parser.ts'
+
+const syntax = createSyntax()
 
 describe('preprocessSource', () => {
   // The parser runs in a worker with no index, so nothing is resolved here: a
@@ -16,7 +24,7 @@ describe('preprocessSource', () => {
 
   function embeds(source: string): { tag: string; id: string }[] {
     const holder = document.createElement('div')
-    holder.innerHTML = preprocessSource(source)
+    holder.innerHTML = syntax.render(preprocessSource(source))
     return [...holder.querySelectorAll('.embed-container')].map((el) => ({
       tag: el.tagName.toLowerCase(),
       id: (el as HTMLElement).dataset.fileId!,
@@ -110,7 +118,7 @@ describe('preprocessSource', () => {
     })
 
     test('includes source line attrs for embeds when asked', () => {
-      const result = preprocessSource('![[abc]]', {
+      const result = syntax.render(preprocessSource('![[abc]]'), {
         sourceLines: true,
       })
       expect(result).toContain('data-source-line-start="0"')
@@ -317,4 +325,20 @@ test('a YouTube embed takes a size only as a CSS length', async () => {
     'style="max-width:300px;aspect-ratio:auto;height:50%;"',
   )
   expect(render(`width='1" onmouseover="x'`)).not.toContain('style=')
+})
+
+test('a renderer whose setup failed tries again on the next render', async () => {
+  let failures = 1
+  const fences = new Proxy(
+    {},
+    {
+      ownKeys: (target) => {
+        if (failures-- > 0) throw new Error('setup failed')
+        return Reflect.ownKeys(target)
+      },
+    },
+  )
+  const renderer = createRenderer({ fences })
+  await expect(renderer.render('# A')).rejects.toThrow('setup failed')
+  expect(await renderer.render('# A')).toBe('<h1 id="a">A</h1>')
 })

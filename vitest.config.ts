@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   optimizeDeps: {
-    include: ['pele/lazy', 'maplibre-gl', '@vscode/markdown-it-katex'],
+    include: ['pele/lazy', 'maplibre-gl', 'katex'],
   },
   test: {
     projects: [

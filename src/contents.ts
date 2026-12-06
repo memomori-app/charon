@@ -37,7 +37,8 @@ export function contentsHtml(
 ): string {
   const groups = contentsGroups(headings, minHeadings)
   if (!groups.length) return ''
-  const link = ({ id, html }: Heading) => `<a href="#${id}">${html}</a>`
+  const link = ({ id, html }: Heading) =>
+    `<a href="#${escapeHtml(id)}">${html}</a>`
   const nested = headings.some((heading) => heading.level === 3)
   const items = groups.map(({ top, subs }) =>
     nested

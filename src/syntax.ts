@@ -19,3 +19,14 @@ const RESOLVABLE_SRC_RE = /^([a-z][a-z0-9+.-]*:|\/\/|#)/i
 export function isFilePath(src: string): boolean {
   return src !== '' && !RESOLVABLE_SRC_RE.test(src)
 }
+
+/** A path from a URL, decoded; as written when it holds a stray `%`. */
+export function decodePath(raw: string): string {
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return raw
+  }
+}
+
+export const EMBED_FROM_ATTR = 'data-embed-from'

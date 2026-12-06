@@ -1,102 +1,83 @@
-import { stripFrontmatter } from './frontmatter.ts'
-import { EMBED_INLINE_RE, TRAILING_BLOCK_ID_RE, WIKILINK_RE } from './syntax.ts'
-import { fenceMask, stripComments } from './source-scan.ts'
-import { refLabel } from './wiki-target.ts'
+import { headingTokens } from './headings.ts'
+import { normalizeNewlines, parseNote } from './markdown.ts'
+
+export { deduplicateId, slugify } from './headings.ts'
 
 export type TocEntry = {
   level: number
+  /** The words the heading shows, such as `Use npm` for ``Use `npm` ``. */
   text: string
+  /** The heading's id on the rendered page; empty when it has none. */
   id: string
   line: number
 }
 
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}_\s-]/gu, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-}
-
-const IMAGE_RE = /!\[([^\]]*)\]\([^)\s]*\)/g
-const LINK_RE = /\[([^\]]*)\]\([^)\s]*\)/g
-const INDENTED_CODE_RE = /^(?: {4,}|\t)/
-const ATTRS_RE = /\s*\{[^}]*\}\s*$/
-const ATTRS_ID_RE = /\{[^}]*#([A-Za-z0-9_-]+)[^}]*\}\s*$/
-const EMBED = new RegExp(EMBED_INLINE_RE.source, 'g')
-const WIKI = new RegExp(WIKILINK_RE.source, 'g')
-
-export function headingLabel(raw: string): string {
-  return raw
-    .replace(TRAILING_BLOCK_ID_RE, '')
-    .replace(ATTRS_RE, '')
-    .replace(EMBED, '')
-    .replace(WIKI, (_match, ref: string) => refLabel(ref))
-    .replace(IMAGE_RE, '$1')
-    .replace(LINK_RE, '$1')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-function authoredId(raw: string): string | null {
-  return raw.match(ATTRS_ID_RE)?.[1] ?? null
-}
-
-export function deduplicateId(id: string, usedIds: Set<string>): string {
-  if (usedIds.has(id)) {
-    let i = 1
-    while (usedIds.has(`${id}-${i}`)) i++
-    id = `${id}-${i}`
-  }
-  usedIds.add(id)
-  return id
-}
-
-export function headingAnchors(source: string): Map<number, string> {
-  return new Map(extractToc(source).map((entry) => [entry.line, entry.id]))
-}
-
+/**
+ * The note's sections: its headings with text, as the rendered page shows
+ * them. A heading in a quote, list or callout has an id on the page but
+ * starts no section, so it is not here.
+ */
 export function extractToc(source: string): TocEntry[] {
-  const entries: TocEntry[] = []
-  const usedIds = new Set<string>()
-  const lines = stripComments(stripFrontmatter(source).split('\n'))
-  const fenced = fenceMask(lines)
+  return headingTokens(parseNote(source)).flatMap(
+    ({ open, level, text, line }) =>
+      text && open.level === 0
+        ? [{ level, text, id: open.attrGet('id') ?? '', line }]
+        : [],
+  )
+}
 
-  for (let i = 0; i < lines.length; i++) {
-    if (fenced[i]) continue
-    const line = lines[i]
-    if (INDENTED_CODE_RE.test(line)) continue
-    const trimmed = line.trimStart()
+export type LineRange = { start: number; end: number }
 
-    const atxMatch = trimmed.match(/^(#{1,6})\s+(.+)$/)
-    if (atxMatch) {
-      const level = atxMatch[1].length
-      const raw = atxMatch[2].replace(/\s*#+\s*$/, '').trim()
-      const text = headingLabel(raw)
-      if (text) {
-        const id = deduplicateId(authoredId(raw) ?? slugify(text), usedIds)
-        entries.push({ level, text, id, line: i })
-      }
-      continue
-    }
+const sameHeading = (a: string, b: string) =>
+  a.trim().toLowerCase() === b.trim().toLowerCase()
 
-    const nextLine = lines[i + 1]
-    if (nextLine && trimmed.length > 0 && !fenced[i + 1]) {
-      const nextTrimmed = nextLine.trimStart()
-      const setextLevel = /^={2,}\s*$/.test(nextTrimmed)
-        ? 1
-        : /^-{2,}\s*$/.test(nextTrimmed)
-          ? 2
-          : null
-      if (setextLevel !== null) {
-        const text = headingLabel(trimmed)
-        const id = deduplicateId(authoredId(trimmed) ?? slugify(text), usedIds)
-        entries.push({ level: setextLevel, text, id, line: i })
-        i++ // skip underline
-      }
-    }
+function sectionEnd(entries: readonly TocEntry[], index: number): number {
+  const level = entries[index]!.level
+  const next = entries.findIndex(
+    (entry, i) => i > index && entry.level <= level,
+  )
+  return next < 0 ? entries.length : next
+}
+
+/**
+ * The index of the heading that `headings` names, each one under the one
+ * before, as `[[note#Part#Step]]` names them; -1 when there is none.
+ */
+export function findHeading(
+  entries: readonly TocEntry[],
+  headings: readonly string[],
+): number {
+  let found = -1
+  let from = 0
+  let to = entries.length
+  for (const heading of headings) {
+    found = -1
+    for (let i = from; i < to && found < 0; i++)
+      if (sameHeading(entries[i]!.text, heading)) found = i
+    if (found < 0) return -1
+    from = found + 1
+    to = sectionEnd(entries, found)
   }
+  return found
+}
 
-  return entries
+/**
+ * The lines of the section `headings` names, from its heading to the line
+ * before the next heading of its level or above; none when it has no heading.
+ */
+export function findSection(
+  source: string,
+  headings: readonly string[],
+): LineRange | null {
+  const entries = extractToc(source)
+  const found = findHeading(entries, headings)
+  if (found < 0) return null
+  const next = sectionEnd(entries, found)
+  return {
+    start: entries[found]!.line,
+    end:
+      next < entries.length
+        ? entries[next]!.line - 1
+        : normalizeNewlines(source).split('\n').length - 1,
+  }
 }

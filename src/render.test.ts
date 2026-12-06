@@ -101,3 +101,23 @@ test('struck text is a deletion, a hard break is a bare br, and the output has n
   expect(await renderToHtml('~~gone~~')).toBe('<p><del>gone</del></p>')
   expect(await renderToHtml('one  \ntwo')).toBe('<p>one<br>two</p>')
 })
+
+test('a wikilink with an alias stays in its table cell', async () => {
+  const holder = document.createElement('div')
+  holder.innerHTML = await renderToHtml(
+    '| a | b |\n| - | - |\n| [[Note|alias]] | ![[x.png|20]] |',
+  )
+  const cells = [...holder.querySelectorAll('td')]
+  expect(cells).toHaveLength(2)
+  expect(cells[0]!.querySelector('a')!.dataset.linkId).toBe('Note|alias')
+  expect(cells[0]!.textContent).toBe('alias')
+  expect((cells[1]!.firstElementChild as HTMLElement).dataset.fileId).toBe(
+    'x.png|20',
+  )
+})
+
+test('the line after an embed is Markdown, not part of the embed', async () => {
+  expect(await renderToHtml('![[note]]\n**bold**')).toBe(
+    '<div class="embed-container" data-file-id="note"></div>\n<p><strong>bold</strong></p>',
+  )
+})

@@ -40,7 +40,8 @@ With no options it returns what `renderToHtml` does.
   search index.
 - `headings` lists the linked headings as `{ level, id, text, html }`: `text`
   is plain, as `extractToc` gives it, and `html` the same text escaped.
-- `broken` lists every link, embed and image that did not resolve.
+- `broken` lists every link, embed and image that did not resolve, and every
+  section embed whose heading the note lacks.
 
 A missing file never throws. `broken` holds entries such as `link guide.md`,
 `![[Trip plan]]` or `image shot.png`, so you can report them all at once.
@@ -78,7 +79,8 @@ its relative images resolve beside it in the folder.
 ## Links
 
 - `links.file` gets the path of every `[text](page.md)` link and returns its
-  route.
+  route. A link inside an embedded note also gets that note's path in the
+  asset folder, such as `trips/Kyoto.md`, since it is written relative to it.
 - `links.wiki` gets the name in every `[[wikilink]]` and returns its route.
 - Return `undefined` for a page that does not exist. The link goes to
   `broken`, and a wikilink gets `wiki-link-broken`.
@@ -87,6 +89,8 @@ its relative images resolve beside it in the folder.
   the heading text, as with `## Fares {#prices}`.
 - Without `links.heading`, or when it returns `undefined`, the fragment is the
   heading's slug: `#fares`.
+- Match `heading` against the `text` of `extractToc`, in any case: it is the
+  text `[[#Fares]]` finds on the page.
 - `[[#Fares]]` on the same page finds the heading's id on its own.
 - A `.md` link keeps its `#fragment` as written.
 

@@ -159,3 +159,12 @@ test('a page with frontmatter that does not parse fails and says so', async () =
   expect(code).toBe(1)
   expect(stderr).toContain('bad frontmatter:')
 })
+
+test('charon build, which moved to Elysium, says where it went', async () => {
+  expect(await run(['build', 'docs', '-o', 'site'])).toEqual({
+    code: 2,
+    stdout: '',
+    stderr:
+      'charon: docs sites moved to Elysium; run npx @memomori-app/elysium build\n',
+  })
+})

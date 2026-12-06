@@ -9,13 +9,13 @@ type State =
 
 type Token = 'quote' | 'delimiter' | 'newline' | 'text'
 
-type Action = 'keep' | 'skip' | 'endField' | 'endRow'
+type Action = 'keep' | 'skip' | 'endField' | 'endRow' | 'blankRow'
 
 const TRANSITIONS: Record<State, Record<Token, [State, Action]>> = {
   lineStart: {
     quote: ['quoted', 'skip'],
     delimiter: ['fieldStart', 'endField'],
-    newline: ['lineStart', 'skip'],
+    newline: ['lineStart', 'blankRow'],
     text: ['unquoted', 'keep'],
   },
   fieldStart: {
@@ -56,8 +56,13 @@ function tokenOf(lexeme: string, delimiter: Delimiter): Token {
   return 'text'
 }
 
+/**
+ * The rows of a CSV or TSV text. A blank line is an empty field in a table of
+ * one column, and nothing in a wider one.
+ */
 export function parseDelimited(text: string, delimiter: Delimiter): string[][] {
   const rows: string[][] = []
+  const blank = new Set<string[]>()
   let row: string[] = []
   let field = ''
   let state: State = 'lineStart'
@@ -75,9 +80,16 @@ export function parseDelimited(text: string, delimiter: Delimiter): string[][] {
       rows.push(row)
       row = []
     }
+    if (action === 'blankRow') {
+      const empty = ['']
+      blank.add(empty)
+      rows.push(empty)
+    }
     state = TRANSITIONS[state][token][0]
   }
 
   if (state !== 'lineStart') rows.push([...row, field])
-  return rows
+  while (rows.length && blank.has(rows.at(-1)!)) rows.pop()
+  const wide = rows.some((written) => !blank.has(written) && written.length > 1)
+  return wide ? rows.filter((written) => !blank.has(written)) : rows
 }

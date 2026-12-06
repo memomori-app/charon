@@ -12,7 +12,7 @@ import { CharonError } from './errors.ts'
 import { escapeHtml } from './escape-html.ts'
 import { contentsHtml } from './contents.ts'
 import { frontmatterFields, textField } from './frontmatter.ts'
-import { CONTENT_CLASS } from './syntax.ts'
+import { CONTENT_CLASS, decodePath } from './syntax.ts'
 import { headingText, linkHeadings, type Heading } from './heading-links.ts'
 import { assetFolder, mathStylesheetUrl, stylesheet } from './package-files.ts'
 import { renderStaticPage, type StaticPageOptions } from './static-page.ts'
@@ -80,7 +80,9 @@ const H1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/
 
 function h1Text(html: string): string | undefined {
   const heading = html.match(H1)?.[1]
-  return (heading !== undefined && headingText(heading)) || undefined
+  return (
+    (heading !== undefined && escapeHtml(headingText(heading))) || undefined
+  )
 }
 
 function page(
@@ -141,6 +143,12 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
     io.stdout(USAGE)
     return 0
   }
+  if (positionals[0] === 'build' && !existsSync('build')) {
+    io.stderr(
+      'charon: docs sites moved to Elysium; run npx @memomori-app/elysium build\n',
+    )
+    return 2
+  }
   if (positionals.length > 1) {
     io.stderr(`charon: give at most one file\n\n${USAGE}`)
     return 2
@@ -193,7 +201,7 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
     render.images = (raw) => {
       const found = inAssets?.(raw)
       if (found !== undefined || raw.startsWith('/')) return found ?? raw
-      return existsSync(join(from, decodeURIComponent(raw))) ? raw : undefined
+      return existsSync(join(from, decodePath(raw))) ? raw : undefined
     }
     const rendered = await renderStaticPage(markdown, render)
     const { broken } = rendered

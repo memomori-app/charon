@@ -16,3 +16,11 @@ test('a tag in a comment or in link text is no tag, as on the page', async () =>
   expect(html).not.toContain('data-tag="secret"')
   expect(html).not.toContain('data-tag="notatag"')
 })
+
+test('a tag in an HTML block or a fence is no tag, as on the page', async () => {
+  const source = '<div>\n#inhtml\n</div>\n\n```\n#fenced\n```\n\n#real'
+  expect(noteTags(source)).toEqual(['real'])
+  const html = await renderToHtml(source)
+  expect(html).not.toContain('data-tag="inhtml"')
+  expect(html).toContain('data-tag="real"')
+})

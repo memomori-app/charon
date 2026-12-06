@@ -18,6 +18,9 @@ const LAYERS = ['geojson-fill', 'geojson-line', 'geojson-point']
 
 export type GeojsonMap = MapLibreMap
 
+const FIT = { padding: 40, maxZoom: 15 }
+const WORLD = { center: [0, 20] as [number, number], zoom: 1 }
+
 export function drawGeojsonMap(
   container: HTMLElement,
   options: {
@@ -35,9 +38,7 @@ export function drawGeojsonMap(
   const map = new MapLibreMap({
     container,
     style,
-    ...(bounds
-      ? { bounds, fitBoundsOptions: { padding: 40, maxZoom: 15 } }
-      : { center: [0, 20], zoom: 1 }),
+    ...(bounds ? { bounds, fitBoundsOptions: FIT } : WORLD),
     attributionControl: { compact: true },
     cooperativeGestures: options.cooperativeGestures ?? false,
   })
@@ -74,6 +75,11 @@ export function drawGeojsonMap(
 
 export function setGeojson(map: GeojsonMap, collection: FeatureCollection) {
   map.getSource<GeoJSONSource>(SOURCE)?.setData(collection)
+}
+
+export function fitGeojson(map: GeojsonMap, bounds: Bounds | null) {
+  if (bounds) map.fitBounds(bounds, { ...FIT, animate: false })
+  else map.jumpTo(WORLD)
 }
 
 function addFeatureLayers(

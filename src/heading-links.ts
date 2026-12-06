@@ -1,6 +1,13 @@
 import { decodeHTML } from 'entities'
 import { escapeHtml } from './escape-html.ts'
-import { openingTag, replaceElements, withClass } from './html.ts'
+import {
+  hasClass,
+  openingTag,
+  replaceElements,
+  replaceNested,
+  replaceOpeningTags,
+  withClass,
+} from './html.ts'
 
 export const LINKED_HEADING_CLASS = 'charon-heading'
 export const HEADING_ANCHOR_CLASS = 'charon-anchor'
@@ -18,12 +25,35 @@ const ANCHOR_RE = new RegExp(
   `<a\\b[^>]*class="${HEADING_ANCHOR_CLASS}"[^>]*>#</a>`,
   'g',
 )
+const ANNOTATION_RE =
+  /<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/
 
-/** A heading's text from its inner HTML, without tags or anchor, escaped. */
+/**
+ * A heading's words from its inner HTML, as `extractToc` reads them from the
+ * Markdown: math as its LaTeX, an image as its alt text, no footnote marks.
+ */
 export function headingText(inner: string): string {
-  return inner
-    .replace(ANCHOR_RE, '')
-    .replace(/<[^>]+>/g, '')
+  const latex = (text: string) => `<i>${escapeHtml(decodeHTML(text))}</i>`
+  const words = replaceNested(
+    replaceNested(
+      inner.replace(ANCHOR_RE, ''),
+      'span',
+      (attributes) =>
+        hasClass(attributes, 'katex') || hasClass(attributes, 'katex-error'),
+      ({ attributes, inner }) =>
+        hasClass(attributes, 'katex-error')
+          ? latex(escapeHtml(attributes.title ?? ''))
+          : latex(inner.match(ANNOTATION_RE)?.[1] ?? ''),
+    ),
+    'sup',
+    (attributes) => hasClass(attributes, 'footnote-ref'),
+    () => '',
+  )
+  const withAlt = replaceOpeningTags(words, 'img', (_, attributes) =>
+    escapeHtml(attributes.alt ?? ''),
+  )
+  return decodeHTML(withAlt.replace(/<[^>]+>/g, ''))
+    .replace(/\s+/g, ' ')
     .trim()
 }
 
@@ -48,9 +78,8 @@ export function linkHeadings(
       const level = Number(tag.slice(1))
       const { id } = attributes
       if (!id || !levels.includes(level)) return undefined
-      const html = headingText(inner)
-      const text = decodeHTML(html)
-      headings.push({ level, id, text, html })
+      const text = headingText(inner)
+      headings.push({ level, id, text, html: escapeHtml(text) })
       const label = escapeHtml(anchorLabel(text))
       return `${openingTag(tag, withClass(attributes, LINKED_HEADING_CLASS))}${inner} <a href="#${escapeHtml(id)}" aria-label="${label}" class="${HEADING_ANCHOR_CLASS}">#</a></${tag}>`
     },

@@ -1,4 +1,3 @@
-import { decodeHTML } from 'entities'
 import { headingText } from './heading-links.ts'
 import {
   elements,
@@ -8,12 +7,22 @@ import {
   withClass,
   type Rewritten,
 } from './html.ts'
-import { WIKILINK_BROKEN_CLASS, WIKILINK_CLASS, isFilePath } from './syntax.ts'
+import {
+  decodePath,
+  EMBED_FROM_ATTR,
+  WIKILINK_BROKEN_CLASS,
+  WIKILINK_CLASS,
+  isFilePath,
+} from './syntax.ts'
 import { slugify } from './toc.ts'
 import { parseWikiTarget, type WikiTarget } from './wiki-target.ts'
 
 export type LinkResolver = {
-  file?: (path: string) => string | undefined
+  /**
+   * The URL of a Markdown file a link names, relative to the page; or, with
+   * `embed`, relative to that note in the asset folder, which the page embeds.
+   */
+  file?: (path: string, embed?: string) => string | undefined
   wiki?: (name: string) => string | undefined
   /** The id of `heading` on the page `[[name]]` names, such as `{#id}`'s. */
   heading?: (name: string, heading: string) => string | undefined
@@ -25,7 +34,7 @@ const MARKDOWN_HREF_RE = /^([^#?]+\.md)(#.*)?$/
 function headingIds(html: string): Map<string, string> {
   const ids = new Map<string, string>()
   for (const { attributes, inner } of elements(html, 'h[1-6]')) {
-    const text = decodeHTML(headingText(inner)).toLowerCase()
+    const text = headingText(inner).toLowerCase()
     if (attributes.id && !ids.has(text)) ids.set(text, attributes.id)
   }
   return ids
@@ -42,7 +51,8 @@ export function resolveLinks(html: string, resolver: LinkResolver): Rewritten {
       : (here ??= headingIds(html)).get(heading.toLowerCase())
     return `#${id ?? slugify(heading)}`
   }
-  const resolved = replaceOpeningTags(html, 'a', (_, attributes) => {
+  const resolved = replaceOpeningTags(html, 'a', (_, written) => {
+    const { [EMBED_FROM_ATTR]: embed, ...attributes } = written
     const id = attributes['data-link-id']
     if (
       resolver.wiki &&
@@ -63,11 +73,12 @@ export function resolveLinks(html: string, resolver: LinkResolver): Rewritten {
     const match = resolver.file
       ? attributes.href?.match(MARKDOWN_HREF_RE)
       : null
-    if (!match || !isFilePath(match[1]!)) return undefined
-    const href = resolver.file!(decodeURIComponent(match[1]!))
+    if (!match || !isFilePath(match[1]!))
+      return embed === undefined ? undefined : openingTag('a', attributes)
+    const href = resolver.file!(decodePath(match[1]!), embed)
     if (href === undefined) {
       broken.push(`link ${match[1]}`)
-      return undefined
+      return openingTag('a', attributes)
     }
     return openingTag('a', { ...attributes, href: `${href}${match[2] ?? ''}` })
   })

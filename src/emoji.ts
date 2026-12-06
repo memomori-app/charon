@@ -2,6 +2,7 @@ import type MarkdownIt from 'markdown-it'
 import type Token from 'markdown-it/lib/token.mjs'
 import emojis from 'markdown-it-emoji/lib/data/full.mjs'
 import emojiShortcuts from 'markdown-it-emoji/lib/data/shortcuts.mjs'
+import { enclosingLinks } from './link-context.ts'
 
 // markdown-it-emoji's full plugin, without its pattern of all 1,900 names: V8
 // took some 40 ms to compile that pattern and its global twin in every
@@ -100,26 +101,20 @@ export function quickEmoji(md: MarkdownIt) {
   md.renderer.rules.emoji = (tokens, idx) => tokens[idx]!.content
 
   md.core.ruler.after('linkify', 'emoji', (state) => {
-    let autolinkLevel = 0
     for (const block of state.tokens) {
       if (block.type !== 'inline') continue
-      let tokens = block.children!
-      for (let i = tokens.length - 1; i >= 0; i--) {
-        const token = tokens[i]!
-        if (
-          (token.type === 'link_open' || token.type === 'link_close') &&
-          token.info === 'auto'
-        )
-          autolinkLevel -= token.nesting
-        if (token.type !== 'text' || autolinkLevel !== 0) continue
-        const found = matches(token.content)
-        if (!found.length) continue
-        block.children = tokens = [
-          ...tokens.slice(0, i),
-          ...split(token.content, found, state),
-          ...tokens.slice(i + 1),
-        ]
-      }
+      const tokens = block.children!
+      const links = enclosingLinks(tokens)
+      const children: Token[] = []
+      tokens.forEach((token, i) => {
+        const found =
+          token.type === 'text' && links[i]?.info !== 'auto'
+            ? matches(token.content)
+            : []
+        if (found.length) children.push(...split(token.content, found, state))
+        else children.push(token)
+      })
+      block.children = children
     }
   })
 }

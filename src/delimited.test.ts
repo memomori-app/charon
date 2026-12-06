@@ -43,8 +43,21 @@ describe('parseDelimited', () => {
     ])
   })
 
-  test('a quoted empty field is a row, unlike a blank line', () => {
-    expect(parseDelimited('a\n""\nb', ',')).toEqual([['a'], [''], ['b']])
+  test('a quoted empty field is a row, unlike a blank line in a wide table', () => {
+    expect(parseDelimited('a,b\n"",\n\nc,d', ',')).toEqual([
+      ['a', 'b'],
+      ['', ''],
+      ['c', 'd'],
+    ])
+  })
+
+  test('in a table of one column a blank line is an empty field, save at the end', () => {
+    expect(parseDelimited('size\n10\n\n9\n\n', ',')).toEqual([
+      ['size'],
+      ['10'],
+      [''],
+      ['9'],
+    ])
   })
 
   test('text after a closing quote joins the field', () => {

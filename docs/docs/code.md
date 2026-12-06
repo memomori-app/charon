@@ -79,9 +79,10 @@ watchColorScheme((scheme) => maps.restyle(tileStyle(scheme)))
 
 Each map draws once it nears the screen.
 
-- `take` again after a render keeps each map whose source is unchanged, and
-  draws afresh any whose source changed.
-- `restyle` swaps the style, and `remove` deletes every map.
+- `take` again after a render keeps each map whose source is unchanged. An
+  edited map shows and fits its new shape, and keeps its last valid shape
+  while the source does not parse.
+- `restyle` swaps the style and draws again any map that failed to load. `remove` deletes every map.
 - `pageColorScheme` reads whether the page shows light or dark, from the
   `color-scheme` on its root or else the system.
 - `watchColorScheme` calls back when that changes, so maps follow a theme

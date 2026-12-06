@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/charon",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Renders Markdown as an HTML string in Node, a worker or the browser.",
   "license": "MIT",
   "homepage": "https://charon.memomori.app",
@@ -201,7 +201,6 @@
   "dependencies": {
     "@memomori-app/obol": "^1.1.0",
     "@tanstack/highlight": "^0.0.11",
-    "@vscode/markdown-it-katex": "^1.1.2",
     "entities": "^4.5.0",
     "katex": "^0.16.47",
     "markdown-it": "^14.3.1",

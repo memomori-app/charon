@@ -11,9 +11,9 @@ type Drawable = Extract<ParsedGeoJSON, { ok: true }>
 type FrameState =
   | { kind: 'waiting' }
   | { kind: 'importing' }
-  | { kind: 'loading'; map: GeojsonMap }
+  | { kind: 'loading'; map: GeojsonMap; shape: Drawable }
   | { kind: 'drawn'; map: GeojsonMap }
-  | { kind: 'failed' }
+  | { kind: 'failed'; fallback: HTMLElement }
   | { kind: 'removed' }
 
 type Frame = {
@@ -56,16 +56,20 @@ export function embeddedMaps(
     try {
       const { drawGeojsonMap } = await import('./geojson-map.ts')
       if (frame.state !== importing) return
+      const shape = frame.shape
       const loading: FrameState = {
         kind: 'loading',
+        shape,
         map: drawGeojsonMap(frame.el, {
           workerUrl,
           style,
-          collection: frame.shape.collection,
-          bounds: frame.shape.bounds,
+          collection: shape.collection,
+          bounds: shape.bounds,
           cooperativeGestures: true,
           onLoad: (map) => {
-            if (frame.state === loading) move(frame, { kind: 'drawn', map })
+            if (frame.state !== loading) return
+            move(frame, { kind: 'drawn', map })
+            if (frame.shape !== shape) void show(frame, map, frame.shape)
           },
           onStyleError: () => {
             if (frame.state === loading) fail(frame)
@@ -79,14 +83,50 @@ export function embeddedMaps(
   }
 
   const fail = (frame: Frame) => {
-    move(frame, { kind: 'failed' })
-    const block = document.createElement('div')
-    block.className = GEOJSON_MAP_CLASS
-    const code = block
+    const fallback = document.createElement('div')
+    fallback.className = GEOJSON_MAP_CLASS
+    const code = fallback
       .appendChild(document.createElement('pre'))
       .appendChild(document.createElement('code'))
     code.textContent = frame.source
-    frame.el.replaceWith(block)
+    move(frame, { kind: 'failed', fallback })
+    frame.el.replaceWith(fallback)
+  }
+
+  const retry = (frame: Frame, fallback: HTMLElement) => {
+    if (!fallback.isConnected) return
+    fallback.replaceWith(frame.el)
+    void draw(frame)
+  }
+
+  const show = async (frame: Frame, map: GeojsonMap, shape: Drawable) => {
+    const { fitGeojson, setGeojson } = await import('./geojson-map.ts')
+    if (
+      frame.state.kind !== 'drawn' ||
+      frame.state.map !== map ||
+      frame.shape !== shape
+    )
+      return
+    setGeojson(map, shape.collection)
+    fitGeojson(map, shape.bounds)
+  }
+
+  const edit = (frame: Frame, source: string) => {
+    frame.source = source
+    const shape = parseGeoJSON(source)
+    if (!shape.ok) return
+    frame.shape = shape
+    if (frame.state.kind === 'drawn') void show(frame, frame.state.map, shape)
+  }
+
+  const reuse = (old: Frame | undefined, source: string) => {
+    if (old && old.state.kind !== 'failed') {
+      edit(old, source)
+      return old
+    }
+    if (old) move(old, { kind: 'removed' })
+    const shape = parseGeoJSON(source)
+    return shape.ok ? open(source, shape) : undefined
   }
 
   const open = (source: string, shape: Drawable): Frame => {
@@ -114,31 +154,32 @@ export function embeddedMaps(
 
   return {
     take(root) {
+      const placeholders = [
+        ...root.querySelectorAll<HTMLElement>(
+          `.${GEOJSON_MAP_CLASS}[data-content]`,
+        ),
+      ].map((el) => ({ el, source: decode(el.dataset.content ?? '') }))
       const unclaimed = [...frames]
-      frames = []
-      for (const placeholder of root.querySelectorAll<HTMLElement>(
-        `.${GEOJSON_MAP_CLASS}[data-content]`,
-      )) {
-        const source = decode(placeholder.dataset.content ?? '')
+      const same = placeholders.map(({ source }) => {
         const index = unclaimed.findIndex((frame) => frame.source === source)
-        if (index !== -1) {
-          const [kept] = unclaimed.splice(index, 1)
-          frames.push(kept)
-          if (kept.state.kind !== 'failed') placeholder.replaceWith(kept.el)
-          continue
-        }
-        const shape = parseGeoJSON(source)
-        if (!shape.ok) continue
-        const frame = open(source, shape)
-        placeholder.replaceWith(frame.el)
+        return index === -1 ? undefined : unclaimed.splice(index, 1)[0]
+      })
+      frames = []
+      placeholders.forEach(({ el, source }, index) => {
+        const frame = same[index] ?? reuse(unclaimed.shift(), source)
+        if (!frame) return
         frames.push(frame)
-      }
+        if (frame.state.kind === 'failed')
+          move(frame, { kind: 'failed', fallback: el })
+        else el.replaceWith(frame.el)
+      })
       for (const frame of unclaimed) move(frame, { kind: 'removed' })
     },
     restyle(next) {
       style = next
       for (const frame of frames)
-        if (
+        if (frame.state.kind === 'failed') retry(frame, frame.state.fallback)
+        else if (
           frame.state.kind === 'importing' ||
           frame.state.kind === 'loading' ||
           frame.state.kind === 'drawn'

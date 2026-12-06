@@ -10,7 +10,8 @@ export type CopyButtonOptions = {
 }
 
 /**
- * Makes the copy button on each code block under `root` copy the block's code.
+ * Makes the copy button on each code block under `root` copy the block's code,
+ * and each `button[data-copy]` copy its `data-copy` text.
  * One listener on `root` serves blocks rendered into it later too, so call it
  * once per container, not after each render. Returns a function that stops it.
  */
@@ -21,12 +22,19 @@ export function copyButtons(
   const onClick = async (event: Event) => {
     const button =
       event.target instanceof Element
-        ? event.target.closest<HTMLElement>(`.${COPY_BUTTON_CLASS}`)
+        ? event.target.closest<HTMLElement>(
+            `.${COPY_BUTTON_CLASS}, button[data-copy]`,
+          )
         : null
     if (!button || !root.contains(button)) return
-    const code = button.parentElement?.querySelector('code')?.textContent ?? ''
+    const text =
+      button.dataset.copy ??
+      (button.parentElement?.querySelector('code')?.textContent ?? '').replace(
+        /\n$/,
+        '',
+      )
     try {
-      await navigator.clipboard.writeText(code.replace(/\n$/, ''))
+      await navigator.clipboard.writeText(text)
     } catch (error) {
       onError?.(error)
       return

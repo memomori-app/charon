@@ -95,3 +95,15 @@ test('a second call on the same container leaves the label right', async () => {
   expect(button.getAttribute('aria-label')).toBe('Copy code')
   for (const stop of stops) stop()
 })
+
+test('a button with data-copy copies that text', async () => {
+  const article = await page('Install it')
+  article.insertAdjacentHTML(
+    'beforeend',
+    '<button data-copy="npm install x" aria-label="Copy">Copy</button>',
+  )
+  const stop = copyButtons(article)
+  click(article.querySelector('button')!)
+  await vi.waitFor(() => expect(copied).toEqual(['npm install x']))
+  stop()
+})

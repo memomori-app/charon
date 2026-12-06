@@ -99,3 +99,46 @@ test('a section embed skips headings inside code blocks', async () => {
   expect(html).toContain('Real section.')
   expect(html).not.toContain('npm i')
 })
+
+test('a section embed finds its heading by the words it shows, and a missing section is broken', async () => {
+  const sections: AssetFolder = {
+    url: '/a',
+    has: () => true,
+    read: () =>
+      '# Guide\n\n## The `npm` setup {#setup}\n\nInstall\n\n## Use\n\nRun',
+  }
+  const found = await fillEmbeds(
+    await renderToHtml('![[guide#The npm setup]]'),
+    sections,
+  )
+  expect(found.html).toContain('Install')
+  expect(found.html).not.toContain('Run')
+  expect(found.broken).toEqual([])
+
+  const missing = await fillEmbeds(
+    await renderToHtml('![[guide#Nowhere]]'),
+    sections,
+  )
+  expect(missing.html).not.toContain('Install')
+  expect(missing.broken).toEqual(['![[guide#Nowhere]]'])
+})
+
+test('a link in an embedded note names the note it was written in', async () => {
+  const nested: AssetFolder = {
+    url: '/a',
+    has: () => true,
+    read: (name) =>
+      name === 'trips/Kyoto.md'
+        ? '[plan](plan.md) [web](https://x.dev)'
+        : undefined,
+  }
+  const { html } = await fillEmbeds(
+    await renderToHtml('[home](home.md)\n\n![[trips/Kyoto]]'),
+    nested,
+  )
+  expect(html).toContain('<a href="home.md">home</a>')
+  expect(html).toContain(
+    '<a href="plan.md" data-embed-from="trips/Kyoto.md">plan</a>',
+  )
+  expect(html).toContain('<a href="https://x.dev">web</a>')
+})

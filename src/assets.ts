@@ -1,4 +1,3 @@
-import { fenceMask } from './source-scan.ts'
 import { CharonError } from './errors.ts'
 import {
   hasClass,
@@ -8,7 +7,14 @@ import {
   type Rewritten,
 } from './html.ts'
 import { defaultRenderer, type Renderer } from './parser.ts'
-import { BLOB_PATH_ATTR, EMBED_CONTAINER, isFilePath } from './syntax.ts'
+import {
+  BLOB_PATH_ATTR,
+  decodePath,
+  EMBED_CONTAINER,
+  EMBED_FROM_ATTR,
+  isFilePath,
+} from './syntax.ts'
+import { findSection } from './toc.ts'
 import { parseWikiTarget } from './wiki-target.ts'
 
 export const EMBED_IMAGE_CLASS = 'charon-embed-image'
@@ -42,33 +48,37 @@ function joinPath(folder: string, path: string): string {
   return parts.join('/')
 }
 
-function section(note: string, heading: string): string {
-  const lines = note.split('\n')
-  const fenced = fenceMask(lines)
-  const levelAt = (i: number) =>
-    fenced[i] ? 0 : (lines[i]!.match(/^(#+)\s/)?.[1]!.length ?? 0)
-  const start = lines.findIndex(
-    (line, i) => levelAt(i) > 0 && line.replace(/^#+\s*/, '') === heading,
-  )
-  if (start < 0) return note
-  const level = levelAt(start)
-  const end = lines.findIndex(
-    (_, i) => i > start && levelAt(i) > 0 && levelAt(i) <= level,
-  )
-  return lines.slice(start, end < 0 ? undefined : end).join('\n')
+function section(note: string, headings: string[]): string | undefined {
+  const found = findSection(note, headings)
+  if (!found) return undefined
+  return note
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .slice(found.start, found.end + 1)
+    .join('\n')
 }
 
 function assetUrl(folder: AssetFolder, path: string): string {
   return `${folder.url}/${path.split('/').map(encodeURIComponent).join('/')}`
 }
 
-function imagesBeside(html: string, name: string, folder: AssetFolder): string {
+function besideNote(html: string, name: string, folder: AssetFolder): string {
   const dir = name.includes('/') ? name.slice(0, name.lastIndexOf('/')) : ''
-  return replaceOpeningTags(html, 'img', (_, attributes) => {
+  return replaceOpeningTags(html, 'img|a', (tag, attributes) => {
+    if (tag === 'a') {
+      const { href } = attributes
+      if (
+        href === undefined ||
+        !isFilePath(href) ||
+        attributes[EMBED_FROM_ATTR] !== undefined
+      )
+        return undefined
+      return openingTag('a', { ...attributes, [EMBED_FROM_ATTR]: name })
+    }
     const raw = attributes[BLOB_PATH_ATTR]
     if (raw === undefined || raw.startsWith('/') || !isFilePath(raw))
       return undefined
-    const url = assetUrl(folder, joinPath(dir, decodeURIComponent(raw)))
+    const url = assetUrl(folder, joinPath(dir, decodePath(raw)))
     return openingTag('img', { ...attributes, [BLOB_PATH_ATTR]: url })
   })
 }
@@ -125,15 +135,16 @@ async function fillWithin(
         broken.push(`![[${id}]]`)
         return undefined
       }
-      const rendered = await renderer.render(
-        subpath?.kind === 'heading'
-          ? section(note, subpath.headings.at(-1)!)
-          : note,
-        { takenIds: taken },
-      )
+      const part =
+        subpath?.kind === 'heading' ? section(note, subpath.headings) : note
+      if (part === undefined) {
+        broken.push(`![[${id}]]`)
+        return undefined
+      }
+      const rendered = await renderer.render(part, { takenIds: taken })
       for (const [, id] of rendered.matchAll(/\sid="([^"]*)"/g)) taken.add(id!)
       const inner = await fillWithin(
-        imagesBeside(rendered, file, folder),
+        besideNote(rendered, file, folder),
         folder,
         renderer,
         [...within, file],
@@ -172,7 +183,7 @@ export function folderImages(folder: AssetFolder): ImageResolver {
   const prefix = `${folder.url}/`
   return (raw) => {
     if (!raw.startsWith(prefix)) return undefined
-    const name = checkedName(decodeURIComponent(raw.slice(prefix.length)), raw)
+    const name = checkedName(decodePath(raw.slice(prefix.length)), raw)
     return folder.has(name) ? raw : undefined
   }
 }

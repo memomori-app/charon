@@ -98,6 +98,9 @@ export type DocsOptions = {
 
 export type DocsFile = { type: string; body: string | Uint8Array }
 
+/** What a URL names: a page by its route, or a file by its route. */
+export type Served = { page: string } | { file: string }
+
 type Rendered = {
   content: string
   contentsInline: string
@@ -177,8 +180,8 @@ function typeOf(name: string): string {
 }
 
 export function createDocs(options: DocsOptions) {
-  const at = (path: string) => resolve(options.root ?? '', path)
-  const dir = at(options.dir)
+  const fromRoot = (path: string) => resolve(options.root ?? '', path)
+  const dir = fromRoot(options.dir)
   const base = siteBase(options.base)
   const name = options.name ?? 'Docs'
   const siteUrl = (options.siteUrl ?? '').replace(/\/+$/, '')
@@ -186,8 +189,10 @@ export function createDocs(options: DocsOptions) {
   const lang = options.lang ?? 'en'
   const labels: Labels = { ...DEFAULT_LABELS, ...options.labels }
   const renderer = createRenderer({ fences: options.fences })
-  const assetsDir = options.assets ? at(options.assets) : join(dir, '_assets')
-  const template = options.template && at(options.template)
+  const assetsDir = options.assets
+    ? fromRoot(options.assets)
+    : join(dir, '_assets')
+  const template = options.template && fromRoot(options.template)
   const dates: PageDates = options.updated ?? gitDates(dir)
   const templates = pageTemplates({ dir, template })
   const sources = [options.assets && assetsDir, template].filter(
@@ -200,7 +205,7 @@ export function createDocs(options: DocsOptions) {
     ...ogOptions,
     fonts: loadFonts(
       ogOptions.fonts?.map((font) =>
-        font.path === undefined ? font : { ...font, path: at(font.path) },
+        font.path === undefined ? font : { ...font, path: fromRoot(font.path) },
       ),
     ),
   }
@@ -542,13 +547,33 @@ export function createDocs(options: DocsOptions) {
 
   const fileRoutes = () => [...current().fileOfRoute.keys()]
 
+  /**
+   * The page or file the site serves at `url`, a path as a browser asks for
+   * it: percent-encoded or not, with a query, a hash, a trailing slash or
+   * `/index.html`.
+   */
+  const at = (url: string): Served | undefined => {
+    const { pageOfRoute, fileOfRoute } = current()
+    const path = url.split(/[?#]/)[0]!
+    let decoded = path
+    try {
+      decoded = decodeURIComponent(path)
+    } catch {}
+    for (const candidate of new Set([path, decoded])) {
+      const page = candidate.replace(/(\/index\.html|\/)$/, '') || '/'
+      if (pageOfRoute.has(page)) return { page }
+      if (fileOfRoute.has(candidate)) return { file: candidate }
+    }
+    return undefined
+  }
+
   const file = async (route: string): Promise<DocsFile | undefined> => {
     const target = current().fileOfRoute.get(route)
     return target && fileBody(target)
   }
 
   const check = async (): Promise<string[]> => {
-    const { site, fileOfRoute } = current()
+    const { site } = current()
     const contents = new Map<string, string>()
     const problems = templates.problems(site.slugs.map(pageOf))
     for (const slug of site.slugs) {
@@ -559,11 +584,7 @@ export function createDocs(options: DocsOptions) {
     }
     return [
       ...problems,
-      ...brokenLinks(
-        contents,
-        base,
-        (path) => fileOfRoute.has(path) || fileOfRoute.has(decodeURI(path)),
-      ),
+      ...brokenLinks(contents, base, (path) => at(path) !== undefined),
     ]
   }
 
@@ -573,6 +594,7 @@ export function createDocs(options: DocsOptions) {
     site: () => current().site,
     pageRoutes: () => [...current().pageOfRoute.keys()],
     fileRoutes,
+    at,
     page,
     file,
     check,

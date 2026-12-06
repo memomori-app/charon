@@ -633,3 +633,27 @@ test('relative paths resolve from root, and the base and site URL lose trailing 
     'base must start with /, got docs',
   )
 })
+
+test('at names the page or file a URL asks for, however the browser writes it', () => {
+  const dir = folder({
+    'index.md': '# Home',
+    'guide.md': '# Guide',
+    'my shot.png': 'png',
+    '_assets/a b.svg': '<svg/>',
+  })
+  const docs = createDocs({ dir, base: '/docs' })
+  expect(docs.at('/docs')).toEqual({ page: '/docs' })
+  expect(docs.at('/docs/guide/')).toEqual({ page: '/docs/guide' })
+  expect(docs.at('/docs/guide/index.html?x=1#top')).toEqual({
+    page: '/docs/guide',
+  })
+  expect(docs.at('/docs/my%20shot.png')).toEqual({
+    file: '/docs/my shot.png',
+  })
+  expect(docs.at('/docs/_assets/a%20b.svg')).toEqual({
+    file: '/docs/_assets/a b.svg',
+  })
+  expect(docs.at('/docs/guide.md')).toEqual({ file: '/docs/guide.md' })
+  expect(docs.at('/docs/nope')).toBeUndefined()
+  expect(docs.at('/docs/%E0%A4%A')).toBeUndefined()
+})

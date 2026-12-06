@@ -26,10 +26,10 @@ const ADDRESS_RELS = new Set(['canonical', 'alternate'])
  * Marks the addresses Vite must leave alone: the page's own URLs, and the
  * files Charon serves and emits itself, such as `_assets`.
  */
-function leftToCharon(html: string, files: Set<string>): string {
+function leftToCharon(html: string, docs: Docs): string {
   const served = (url: string) => {
-    const path = url.split(/[?#]/)[0]!
-    return files.has(path) || files.has(decodeURI(path))
+    const found = docs.at(url)
+    return found !== undefined && 'file' in found
   }
   return replaceOpeningTags(
     html,
@@ -51,9 +51,7 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
   const theme = themeSources(route, clientEntry)
   let root = process.cwd()
   let built: Docs | undefined
-  let routes:
-    | { byEntry: Map<string, string>; pages: Set<string>; files: Set<string> }
-    | undefined
+  let routes: Map<string, string> | undefined
 
   const start = (at: string) => {
     root = at
@@ -62,20 +60,16 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
   }
   const docsOf = () => built!
   const entryOf = (page: string) => resolve(root, outputPathOf(page))
-  const routesOf = () => {
-    if (!routes) {
-      const pages = docsOf().pageRoutes()
-      routes = {
-        byEntry: new Map(pages.map((page) => [entryOf(page), page])),
-        pages: new Set(pages),
-        files: new Set(docsOf().fileRoutes()),
-      }
-    }
-    return routes
-  }
-  const routeOfEntry = (id: string) => built && routesOf().byEntry.get(id)
+  /** The route of each page, by the entry file Vite builds it as. */
+  const routesOf = () =>
+    (routes ??= new Map(
+      docsOf()
+        .pageRoutes()
+        .map((page) => [entryOf(page), page]),
+    ))
+  const routeOfEntry = (id: string) => built && routesOf().get(id)
   const pageHtml = async (page: string) =>
-    leftToCharon((await docsOf().page(page))!, routesOf().files)
+    leftToCharon((await docsOf().page(page))!, docsOf())
 
   return {
     name: 'charon-docs',
@@ -124,17 +118,17 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
       server.middlewares.use(async (req, res, next) => {
         try {
           const { pathname } = new URL(req.url ?? '/', 'http://site')
-          const page = pathname.replace(/(\/index\.html|\/)$/, '') || '/'
-          if (routesOf().pages.has(page)) {
-            const html = await pageHtml(page)
+          const served = docsOf().at(pathname)
+          if (!served) return next()
+          if ('page' in served) {
+            const html = await pageHtml(served.page)
             res.setHeader('Content-Type', 'text/html; charset=utf-8')
             res.end(
               await server.transformIndexHtml(pathname, html, req.originalUrl),
             )
             return
           }
-          const found = await docsOf().file(decodeURIComponent(pathname))
-          if (!found) return next()
+          const found = (await docsOf().file(served.file))!
           res.setHeader('Content-Type', found.type)
           res.end(found.body)
         } catch (error) {

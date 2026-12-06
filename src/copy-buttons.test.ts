@@ -75,3 +75,23 @@ test('a refused copy shows no check and calls onError', async () => {
   expect(button.dataset.copied).toBeUndefined()
   stop()
 })
+
+test('a second call on the same container leaves the label right', async () => {
+  const article = await page('```\ntwice\n```')
+  const stops = [
+    copyButtons(article, { duration: 20 }),
+    copyButtons(article, { duration: 40 }),
+  ]
+  const button = article.querySelector<HTMLElement>('.copy-button')!
+
+  click(button)
+  await vi.waitFor(() => expect(button.dataset.copied).toBe(''), {
+    interval: 1,
+  })
+  await vi.waitFor(() => expect(button.dataset.copied).toBeUndefined(), {
+    interval: 1,
+  })
+  await new Promise((done) => setTimeout(done, 30))
+  expect(button.getAttribute('aria-label')).toBe('Copy code')
+  for (const stop of stops) stop()
+})

@@ -18,8 +18,6 @@ export function copyButtons(
   root: ParentNode & EventTarget = document,
   { copiedLabel = 'Copied', duration = 2000, onError }: CopyButtonOptions = {},
 ): () => void {
-  const labels = new WeakMap<HTMLElement, string>()
-  const timers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>()
   const onClick = async (event: Event) => {
     const button =
       event.target instanceof Element
@@ -33,19 +31,29 @@ export function copyButtons(
       onError?.(error)
       return
     }
-    if (!labels.has(button))
-      labels.set(button, button.getAttribute('aria-label') ?? '')
-    button.dataset.copied = ''
-    button.setAttribute('aria-label', copiedLabel)
-    clearTimeout(timers.get(button))
-    timers.set(
-      button,
-      setTimeout(() => {
-        delete button.dataset.copied
-        button.setAttribute('aria-label', labels.get(button)!)
-      }, duration),
-    )
+    showCheck(button, copiedLabel, duration)
   }
   root.addEventListener('click', onClick)
   return () => root.removeEventListener('click', onClick)
+}
+
+type Check = { label: string | null; timer: ReturnType<typeof setTimeout> }
+
+const checks = new WeakMap<HTMLElement, Check>()
+
+function showCheck(button: HTMLElement, copiedLabel: string, duration: number) {
+  const shown = checks.get(button)
+  clearTimeout(shown?.timer)
+  const label = shown ? shown.label : button.getAttribute('aria-label')
+  checks.set(button, {
+    label,
+    timer: setTimeout(() => {
+      checks.delete(button)
+      delete button.dataset.copied
+      if (label === null) button.removeAttribute('aria-label')
+      else button.setAttribute('aria-label', label)
+    }, duration),
+  })
+  button.dataset.copied = ''
+  button.setAttribute('aria-label', copiedLabel)
 }

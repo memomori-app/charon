@@ -3,12 +3,11 @@ title: Charon
 nav: Overview
 template: top
 start: docs/install
-description: Render Markdown as HTML, and turn a folder of Markdown into a docs site.
+description: Render Markdown as HTML in Node, a worker or the browser.
 ---
 
 Charon renders Markdown as an HTML string in Node, a worker or the browser. It
-needs no DOM. It also builds docs sites from a folder of Markdown: this site is
-one.
+needs no DOM.
 
 ## Render a string
 
@@ -23,12 +22,15 @@ to style it. See [Render in your app](docs/render.md).
 
 ## Build a docs site
 
+[Elysium](https://elysium.memomori.app) turns a folder of Markdown into a docs
+site, with every page rendered by Charon. It built this site:
+
 ```sh
-charon build docs -o site
+npx @memomori-app/elysium build docs -o site
 ```
 
-Every `.md` file under `docs/` becomes a page with a sidebar, search, anchor
-links and a Markdown copy. See [Build a docs site](docs/sites/index.md).
+Charon 1 built docs sites itself; see [Elysium's install page](https://elysium.memomori.app/docs/install#from-charon-1)
+to move to it.
 
 ## What it reads
 
@@ -46,7 +48,7 @@ CommonMark and GFM, plus:
 ## Related projects
 
 Charon renders every note in [MemoMori](https://memomori.app), a Markdown
-notes app, and builds MemoMori's docs.
+notes app, and every page of MemoMori's docs, through Elysium.
 
 It fills page templates and highlights `go-template` code with
 [Obol](https://obol.memomori.app), Go's `text/template` for Node.js, which

@@ -58,5 +58,6 @@ await renderStaticPage(source, { renderer, examples: true })
 await fillEmbeds(html, folder, { renderer })
 ```
 
-A docs site built with [Vite](sites/vite.md) takes `fences` directly. The
-`charon build` CLI has no way to load code, so it uses the built-in fences.
+An [Elysium](https://elysium.memomori.app) docs site built with [Vite](https://elysium.memomori.app/docs/vite) takes `fences`
+directly. The `elysium build` CLI has no way to load code, so it uses the
+built-in fences.

@@ -67,7 +67,8 @@ See [pele's theming](https://pele.run/theming) for the full list.
 | `charon.css`     | tokens, code, callouts, tags, links and KaTeX                                 |
 
 Each optional module has its own file: `heading-links.css`, `examples.css`,
-`assets.css` and `contents.css`. A docs site adds `docs.css`; see [Labels and styles](sites/labels.md).
+`assets.css` and `contents.css`. A docs site built with Elysium adds its own
+`docs.css`; see [Labels and styles](https://elysium.memomori.app/docs/labels).
 
 ## With Tailwind
 

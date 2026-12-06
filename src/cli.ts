@@ -10,9 +10,7 @@ import { parseArgs } from 'node:util'
 import { folderImages } from './assets.ts'
 import { CharonError } from './errors.ts'
 import { escapeHtml } from './escape-html.ts'
-import { buildCommand } from './docs/cli.ts'
-import { DEFAULT_LABELS } from './docs/labels.ts'
-import { contentsHtml } from './docs/page.ts'
+import { contentsHtml } from './contents.ts'
 import { frontmatterFields, textField } from './frontmatter.ts'
 import { CONTENT_CLASS } from './syntax.ts'
 import { headingText, linkHeadings, type Heading } from './heading-links.ts'
@@ -28,7 +26,6 @@ export type CliIo = {
 }
 
 export const USAGE = `Usage: charon [file] [options]
-       charon build <dir> [options]   build a docs site; see charon build --help
 
 Render Markdown as HTML. Reads stdin when no file is given.
 
@@ -121,12 +118,9 @@ function page(
 function withContents(
   html: string,
   headings: Heading[],
-  label: string,
+  label: string | undefined,
 ): string {
-  const { inline } = contentsHtml(headings, {
-    ...DEFAULT_LABELS,
-    onThisPage: label,
-  })
+  const inline = contentsHtml(headings, { label })
   if (!inline) return html
   const end = html.indexOf('</h1>')
   if (end < 0) return `${inline}\n${html}`
@@ -135,7 +129,12 @@ function withContents(
 }
 
 export async function main(argv: string[], io: CliIo): Promise<number> {
-  if (argv[0] === 'build') return buildCommand(argv.slice(1), io)
+  if (argv[0] === 'build') {
+    io.stderr(
+      'charon: docs sites moved to Elysium: npx @memomori-app/elysium build <dir>\n',
+    )
+    return 2
+  }
   let parsed
   try {
     parsed = parseArgs({ args: argv, options, allowPositionals: true })
@@ -172,7 +171,7 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
       if (!existsSync(file)) throw new CharonError(`no file ${file}`)
       if (statSync(file).isDirectory())
         throw new CharonError(
-          `${file} is a folder; give one file, or build a site with charon build ${file}`,
+          `${file} is a folder; give one file, or build a site with Elysium: npx @memomori-app/elysium build ${file}`,
         )
     }
     const markdown = file ? readFileSync(file, 'utf8') : await io.stdin()
@@ -220,7 +219,7 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
       html = withContents(
         html,
         render.headings ? rendered.headings : linkHeadings(html).headings,
-        values['contents-label'] ?? DEFAULT_LABELS.onThisPage,
+        values['contents-label'],
       )
       modules.push('contents.css')
     }

@@ -6,7 +6,7 @@ description: Wikilinks, embeds, block ids, tags and frontmatter, and the placeho
 
 Charon knows nothing about your files. When a note links to or embeds another
 file, the parser writes a placeholder, and your app fills it in. A docs site
-fills them at build time; see [Write pages](sites/pages.md).
+built with [Elysium](https://elysium.memomori.app/docs/pages) fills them at build time.
 
 ## Wikilinks
 

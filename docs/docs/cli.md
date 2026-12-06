@@ -12,7 +12,7 @@ cat notes.md | charon --page > notes.html
 `charon` reads a file, or stdin when you give none, and writes HTML to stdout
 or to `-o`, making its folder if needed. Run with neither in a terminal, it
 shows its usage instead of waiting. To build a whole site from a folder, use
-[`charon build`](sites/index.md).
+[Elysium](https://elysium.memomori.app).
 
 ## Flags
 

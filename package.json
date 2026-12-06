@@ -1,7 +1,7 @@
 {
   "name": "@memomori-app/charon",
-  "version": "1.3.0",
-  "description": "Renders Markdown as an HTML string in Node, a worker or the browser, and builds docs sites from a folder of Markdown.",
+  "version": "2.0.0",
+  "description": "Renders Markdown as an HTML string in Node, a worker or the browser.",
   "license": "MIT",
   "homepage": "https://charon.memomori.app",
   "repository": {
@@ -20,25 +20,19 @@
     ".": "./src/index.ts",
     "./assets": "./src/assets.ts",
     "./callouts": "./src/callouts.ts",
+    "./contents": "./src/contents.ts",
     "./delimited": "./src/delimited.ts",
     "./diagrams": "./src/diagrams.ts",
-    "./docs/build": "./src/docs/build.ts",
-    "./docs/client": "./src/docs/client.ts",
-    "./docs/og": "./src/docs/og.ts",
-    "./docs/outputs": "./src/docs/outputs.ts",
-    "./docs/page": "./src/docs/page.ts",
-    "./docs/site": "./src/docs/site.ts",
-    "./docs/templates": "./src/docs/templates.ts",
-    "./docs/vite": "./src/docs/vite.ts",
-    "./docs/write": "./src/docs/write.ts",
     "./embedded-maps": "./src/embedded-maps.ts",
     "./examples": "./src/examples.ts",
     "./frontmatter": "./src/frontmatter.ts",
     "./geojson": "./src/geojson.ts",
     "./geojson-map": "./src/geojson-map.ts",
     "./heading-links": "./src/heading-links.ts",
+    "./html": "./src/html.ts",
     "./links": "./src/links.ts",
     "./map-style": "./src/map-style.ts",
+    "./node": "./src/node.ts",
     "./parser": "./src/parser.ts",
     "./render-code": "./src/render-code.ts",
     "./source-scan": "./src/source-scan.ts",
@@ -55,15 +49,7 @@
     "./examples.css": "./assets/css/examples.css",
     "./heading-links.css": "./assets/css/heading-links.css",
     "./contents.css": "./assets/css/contents.css",
-    "./docs.css": "./assets/css/docs.css",
-    "./docs-layout.css": "./assets/css/docs-layout.css",
-    "./templates/charon.html": "./assets/templates/charon.html",
-    "./templates/top.html": "./assets/templates/top.html",
-    "./errors": "./src/errors.ts",
-    "./docs/labels": "./src/docs/labels.ts",
-    "./docs-site.css": "./assets/css/docs-site.css",
-    "./fonts.css": "./assets/css/fonts.css",
-    "./scrollbars.css": "./assets/css/scrollbars.css"
+    "./errors": "./src/errors.ts"
   },
   "bin": {
     "charon": "./src/bin.ts"
@@ -91,6 +77,10 @@
         "types": "./dist/callouts.d.ts",
         "default": "./dist/callouts.js"
       },
+      "./contents": {
+        "types": "./dist/contents.d.ts",
+        "default": "./dist/contents.js"
+      },
       "./delimited": {
         "types": "./dist/delimited.d.ts",
         "default": "./dist/delimited.js"
@@ -98,42 +88,6 @@
       "./diagrams": {
         "types": "./dist/diagrams.d.ts",
         "default": "./dist/diagrams.js"
-      },
-      "./docs/build": {
-        "types": "./dist/docs/build.d.ts",
-        "default": "./dist/docs/build.js"
-      },
-      "./docs/client": {
-        "types": "./dist/docs/client.d.ts",
-        "default": "./dist/docs/client.js"
-      },
-      "./docs/og": {
-        "types": "./dist/docs/og.d.ts",
-        "default": "./dist/docs/og.js"
-      },
-      "./docs/outputs": {
-        "types": "./dist/docs/outputs.d.ts",
-        "default": "./dist/docs/outputs.js"
-      },
-      "./docs/page": {
-        "types": "./dist/docs/page.d.ts",
-        "default": "./dist/docs/page.js"
-      },
-      "./docs/site": {
-        "types": "./dist/docs/site.d.ts",
-        "default": "./dist/docs/site.js"
-      },
-      "./docs/templates": {
-        "types": "./dist/docs/templates.d.ts",
-        "default": "./dist/docs/templates.js"
-      },
-      "./docs/vite": {
-        "types": "./dist/docs/vite.d.ts",
-        "default": "./dist/docs/vite.js"
-      },
-      "./docs/write": {
-        "types": "./dist/docs/write.d.ts",
-        "default": "./dist/docs/write.js"
       },
       "./embedded-maps": {
         "types": "./dist/embedded-maps.d.ts",
@@ -159,6 +113,10 @@
         "types": "./dist/heading-links.d.ts",
         "default": "./dist/heading-links.js"
       },
+      "./html": {
+        "types": "./dist/html.d.ts",
+        "default": "./dist/html.js"
+      },
       "./links": {
         "types": "./dist/links.d.ts",
         "default": "./dist/links.js"
@@ -166,6 +124,10 @@
       "./map-style": {
         "types": "./dist/map-style.d.ts",
         "default": "./dist/map-style.js"
+      },
+      "./node": {
+        "types": "./dist/node.d.ts",
+        "default": "./dist/node.js"
       },
       "./parser": {
         "types": "./dist/parser.d.ts",
@@ -207,28 +169,17 @@
       "./examples.css": "./assets/css/examples.css",
       "./heading-links.css": "./assets/css/heading-links.css",
       "./contents.css": "./assets/css/contents.css",
-      "./docs.css": "./assets/css/docs.css",
-      "./docs-layout.css": "./assets/css/docs-layout.css",
-      "./templates/charon.html": "./assets/templates/charon.html",
-      "./templates/top.html": "./assets/templates/top.html",
       "./errors": {
         "types": "./dist/errors.d.ts",
         "default": "./dist/errors.js"
-      },
-      "./docs/labels": {
-        "types": "./dist/docs/labels.d.ts",
-        "default": "./dist/docs/labels.js"
-      },
-      "./docs-site.css": "./assets/css/docs-site.css",
-      "./fonts.css": "./assets/css/fonts.css",
-      "./scrollbars.css": "./assets/css/scrollbars.css"
+      }
     },
     "bin": {
       "charon": "./dist/bin.js"
     }
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/declarations.js && vite build --config vite.client.config.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/declarations.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepack": "pnpm build",
@@ -254,22 +205,13 @@
     "markdown-it-sub": "^2.0.0",
     "markdown-it-sup": "^2.0.0",
     "markdown-it-task-lists": "^2.1.1",
-    "minisearch": "^7.2.0",
     "yaml": "^2.9.0"
   },
   "peerDependencies": {
-    "@resvg/resvg-js": "^2.6.2",
-    "satori": "^0.63.2",
     "maplibre-gl": "^6.19.0",
     "pele": "^1.6.0"
   },
   "peerDependenciesMeta": {
-    "@resvg/resvg-js": {
-      "optional": true
-    },
-    "satori": {
-      "optional": true
-    },
     "maplibre-gl": {
       "optional": true
     },
@@ -278,7 +220,6 @@
     }
   },
   "devDependencies": {
-    "@resvg/resvg-js": "^2.6.2",
     "@types/geojson": "^7946.0.16",
     "@types/markdown-it": "^14.2.0",
     "@types/markdown-it-emoji": "^3.0.1",
@@ -287,7 +228,6 @@
     "maplibre-gl": "^6.19.0",
     "pele": "^1.6.0",
     "playwright": "^1.63.0",
-    "satori": "^0.63.2",
     "typescript": "^5.9.3",
     "vite": "^7.3.6",
     "vitest": "^5.1.2",

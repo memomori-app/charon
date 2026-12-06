@@ -35,6 +35,7 @@ and `CharonError`. Import everything else by its own path, such as
 | `assets`        | fill embeds and images from a folder of files      |
 | `diagrams`      | draw `.mermaid` blocks as inline SVG with pele     |
 | `links`         | resolve `.md` links and wikilinks to routes        |
+| `contents`      | the "On this page" list that goes after the h1     |
 
 ## Browser
 
@@ -48,53 +49,25 @@ and `CharonError`. Import everything else by its own path, such as
 imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import
 `maplibre-gl/dist/maplibre-gl-worker.mjs?url`.
 
-## Docs sites
+## Tools
 
-| Path             | Holds                                                              |
-| ---------------- | ------------------------------------------------------------------ |
-| `docs/site`      | find pages, read frontmatter, order sections, routes (Node)        |
-| `docs/page`      | the nav, search button, previous and next, and contents            |
-| `docs/templates` | `pageTemplates`: load, pick and fill page templates (Node)         |
-| `docs/outputs`   | Markdown copies, search sections, `llms.txt`, sitemap, link checks |
-| `docs/build`     | `createDocs`: every page and file by route, plus `check` (Node)    |
-| `docs/write`     | `writeDocs`: write a built site to a folder (Node)                 |
-| `docs/vite`      | the [Vite plugin](sites/vite.md)                                   |
-| `docs/og`        | [social cards](sites/social-cards.md) with Satori                  |
-| `docs/client`    | `startDocs`, the browser script                                    |
-| `docs/labels`    | `DEFAULT_LABELS` and the `Labels` type                             |
+| Path   | Holds                                                                  |
+| ------ | ---------------------------------------------------------------------- |
+| `html` | find, change and replace elements in rendered HTML                     |
+| `node` | `stylesheet`, `assetFolder` and `mathStylesheetUrl`, for tools in Node |
 
-Each piece has its own path, so you can build a different kind of site from
-them. `createDocs` takes the Vite plugin's options, with `base` in place of
-`route`; `dir`, `template` and `assets` resolve from `root`, the working
-folder unless you give one:
+Docs sites moved to [Elysium](https://elysium.memomori.app) in Charon 2, which
+builds them from these modules.
 
-```ts
-import { createDocs } from '@memomori-app/charon/docs/build'
-import { writeDocs } from '@memomori-app/charon/docs/write'
+## Stylesheets
 
-const docs = createDocs({ dir: 'docs', name: 'Acme Docs' })
-await writeDocs(docs, { out: 'site' })
-```
-
-`writeDocs` checks the site, throws a `CharonError` listing anything broken,
-then writes every page and file, `_assets` included. It leaves out the default theme's CSS and
-script, which the CLI adds.
-
-## Stylesheets and templates
-
-| Path                    | Holds                                                   |
-| ----------------------- | ------------------------------------------------------- |
-| `styles.css`            | `reset.css`, `typography.css` and `charon.css`          |
-| `reset.css`             | a reset scoped to `.charon`                             |
-| `typography.css`        | spacing, sizes and base colors                          |
-| `charon.css`            | tokens, code, callouts, tags, links and KaTeX           |
-| `heading-links.css`     | heading anchors                                         |
-| `contents.css`          | the "On this page" list above a page                    |
-| `examples.css`          | source beside output                                    |
-| `assets.css`            | embedded notes and images                               |
-| `docs.css`              | the docs chrome                                         |
-| `docs-layout.css`       | the default theme's layout                              |
-| `docs-site.css`         | the whole default theme                                 |
-| `fonts.css`             | JetBrains Mono, from the shipped `assets/fonts/`        |
-| `templates/charon.html` | Charon's own page template                              |
-| `templates/top.html`    | the [top page](sites/template.md#the-top-page) template |
+| Path                | Holds                                          |
+| ------------------- | ---------------------------------------------- |
+| `styles.css`        | `reset.css`, `typography.css` and `charon.css` |
+| `reset.css`         | a reset scoped to `.charon`                    |
+| `typography.css`    | spacing, sizes and base colors                 |
+| `charon.css`        | tokens, code, callouts, tags, links and KaTeX  |
+| `heading-links.css` | heading anchors                                |
+| `contents.css`      | the "On this page" list above a page           |
+| `examples.css`      | source beside output                           |
+| `assets.css`        | embedded notes and images                      |

@@ -154,46 +154,13 @@ test('a bad flag or a missing file fails with a message', async () => {
   )
 })
 
-test('build needs one folder, a base that starts with a slash, and an existing config', async () => {
-  expect(await run(['build'])).toMatchObject({ code: 2 })
-  expect((await run(['build', '--help'])).stdout).toContain(
-    'Usage: charon build',
-  )
-  const dir = mkdtempSync(join(tmpdir(), 'charon-'))
-  writeFileSync(join(dir, 'index.md'), '# Home')
-  expect((await run(['build', dir, '--base', 'docs'])).stderr).toContain(
-    'base must start with /',
-  )
-  expect(
-    (await run(['build', dir, '--config', join(dir, 'no.json')])).stderr,
-  ).toContain('no config')
-})
-
-test('build reads the template folder from charon.json beside it, and a --template file overrides it', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'charon-'))
-  mkdirSync(join(dir, 'docs'))
-  mkdirSync(join(dir, 'templates'))
-  writeFileSync(join(dir, 'docs/index.md'), '---\ntemplate: top\n---\n# Top')
-  writeFileSync(join(dir, 'docs/charon.json'), '{ "template": "../templates" }')
-  writeFileSync(join(dir, 'templates/top.html'), '<h1>{{.title}}</h1>')
-  const out = join(dir, 'site')
-  expect(await run(['build', join(dir, 'docs'), '-o', out])).toMatchObject({
-    code: 0,
+test('build points to Elysium, which builds docs sites now', async () => {
+  expect(await run(['build', 'docs'])).toEqual({
+    code: 2,
+    stdout: '',
+    stderr:
+      'charon: docs sites moved to Elysium: npx @memomori-app/elysium build <dir>\n',
   })
-  expect(readFileSync(join(out, 'index.html'), 'utf8')).toBe('<h1>Top</h1>')
-  writeFileSync(join(dir, 'docs/index.md'), '# Top')
-  writeFileSync(join(dir, 'one.html'), '<p>{{.title}}</p>')
-  expect(
-    await run([
-      'build',
-      join(dir, 'docs'),
-      '-o',
-      out,
-      '--template',
-      join(dir, 'one.html'),
-    ]),
-  ).toMatchObject({ code: 0 })
-  expect(readFileSync(join(out, 'index.html'), 'utf8')).toBe('<p>Top</p>')
 })
 
 test('a page with frontmatter that does not parse fails and says so', async () => {

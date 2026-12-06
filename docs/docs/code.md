@@ -12,8 +12,8 @@ const fare = (heads: number) => heads * 1
 ````
 
 Name the language after the backticks to color the code. Every block gets a
-copy button. A docs site makes it work; on your own page, call
-[`startDocs`](sites/search.md#client) or add a click handler.
+copy button. An [Elysium](https://elysium.memomori.app) docs site makes it work; on your own page,
+call its [`startDocs`](https://elysium.memomori.app/docs/search#client) or add a click handler.
 
 ## Tables from CSV
 

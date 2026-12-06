@@ -1,7 +1,7 @@
 # Charon
 
-Render Markdown as HTML in Node, a worker or the browser, and build docs sites
-from a folder of Markdown.
+Render Markdown as HTML in Node, a worker or the browser. To build a docs site
+from a folder of Markdown, use [Elysium](https://github.com/memomori-app/elysium).
 
 [![npm](https://img.shields.io/npm/v/@memomori-app/charon)](https://www.npmjs.com/package/@memomori-app/charon)
 [![license](https://img.shields.io/npm/l/@memomori-app/charon)](LICENSE)
@@ -17,7 +17,7 @@ const html = await renderToHtml('# Hello\n\nSome **bold** text.')
 ```
 
 ```sh
-charon build docs -o site
+charon notes.md --page -o notes.html
 ```
 
 **Read the docs at [charon.memomori.app](https://charon.memomori.app).**
@@ -26,7 +26,7 @@ charon build docs -o site
 
 ```sh
 pnpm install
-pnpm build    # once, before you build a site from this repo
+pnpm build    # before building Elysium against this checkout
 pnpm verify
 ```
 
@@ -35,4 +35,4 @@ The docs live in [`docs/`](docs).
 ## License
 
 [MIT](LICENSE). See [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES) for the bundled
-Tailwind CSS and JetBrains Mono files.
+Tailwind CSS files.

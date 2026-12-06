@@ -1,8 +1,13 @@
 import { afterEach, expect, test } from 'vitest'
-import '../assets/css/docs-layout.css'
 import { pageColorScheme, tileStyle, watchColorScheme } from './map-style.ts'
 
 const root = document.documentElement
+// A page that follows the system unless a theme button sets one scheme.
+document.head.append(
+  Object.assign(document.createElement('style'), {
+    textContent: ':root { color-scheme: light dark; }',
+  }),
+)
 const system = () =>
   matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 

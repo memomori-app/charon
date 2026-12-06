@@ -13,11 +13,10 @@ Charon needs Node 22.18 or later. It ships as ES modules.
 
 Some modules need a package you install only if you use them:
 
-| Package                        | Needed by                         |
-| ------------------------------ | --------------------------------- |
-| `pele`                         | `diagrams` and `mermaid` fences   |
-| `satori` and `@resvg/resvg-js` | social cards on a docs site       |
-| `maplibre-gl`                  | `geojson-map` and `embedded-maps` |
+| Package       | Needed by                         |
+| ------------- | --------------------------------- |
+| `pele`        | `diagrams` and `mermaid` fences   |
+| `maplibre-gl` | `geojson-map` and `embedded-maps` |
 
 Without one, the module that needs it throws a `CharonError` that names the
 package.

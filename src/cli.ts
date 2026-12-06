@@ -129,12 +129,6 @@ function withContents(
 }
 
 export async function main(argv: string[], io: CliIo): Promise<number> {
-  if (argv[0] === 'build') {
-    io.stderr(
-      'charon: docs sites moved to Elysium: npx @memomori-app/elysium build <dir>\n',
-    )
-    return 2
-  }
   let parsed
   try {
     parsed = parseArgs({ args: argv, options, allowPositionals: true })
@@ -170,9 +164,7 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
     if (file !== undefined) {
       if (!existsSync(file)) throw new CharonError(`no file ${file}`)
       if (statSync(file).isDirectory())
-        throw new CharonError(
-          `${file} is a folder; give one file, or build a site with Elysium: npx @memomori-app/elysium build ${file}`,
-        )
+        throw new CharonError(`${file} is a folder; give one file`)
     }
     const markdown = file ? readFileSync(file, 'utf8') : await io.stdin()
     const render: StaticPageOptions = {}

@@ -56,8 +56,7 @@ imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import
 | `html` | find, change and replace elements in rendered HTML, and `escapeHtml`         |
 | `node` | `inlineStylesheet`, `assetFolder` and `mathStylesheetUrl`, for tools in Node |
 
-Docs sites moved to [Elysium](https://elysium.memomori.app) in Charon 2, which
-builds them from these modules.
+[Elysium](https://elysium.memomori.app) builds docs sites from these modules.
 
 ## Stylesheets
 

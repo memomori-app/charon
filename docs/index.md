@@ -29,9 +29,6 @@ site, with every page rendered by Charon. It built this site:
 npx @memomori-app/elysium build docs -o site
 ```
 
-Charon 1 built docs sites itself; see [Elysium's install page](https://elysium.memomori.app/docs/install#from-charon-1)
-to move to it.
-
 ## What it reads
 
 CommonMark and GFM, plus:

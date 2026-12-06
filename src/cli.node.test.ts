@@ -154,15 +154,6 @@ test('a bad flag or a missing file fails with a message', async () => {
   )
 })
 
-test('build points to Elysium, which builds docs sites now', async () => {
-  expect(await run(['build', 'docs'])).toEqual({
-    code: 2,
-    stdout: '',
-    stderr:
-      'charon: docs sites moved to Elysium: npx @memomori-app/elysium build <dir>\n',
-  })
-})
-
 test('a page with frontmatter that does not parse fails and says so', async () => {
   const { code, stderr } = await run(['--page'], '---\ntitle: [\n---\n# Hi')
   expect(code).toBe(1)

@@ -7,14 +7,13 @@ import {
 } from 'node:fs'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { parse } from 'yaml'
 import { folderImages } from './assets.ts'
 import { CharonError } from './errors.ts'
 import { escapeHtml } from './escape-html.ts'
 import { buildCommand } from './docs/cli.ts'
 import { DEFAULT_LABELS } from './docs/labels.ts'
 import { contentsHtml } from './docs/page.ts'
-import { parseFrontmatter } from './frontmatter.ts'
+import { frontmatterFields, textField } from './frontmatter.ts'
 import { linkHeadings, type Heading } from './heading-links.ts'
 import { assetFolder, mathStylesheetUrl, stylesheet } from './package-files.ts'
 import { renderStaticPage, type StaticPageOptions } from './static-page.ts'
@@ -70,23 +69,12 @@ const options = {
 
 type PageFields = { title?: string; lang?: string; description?: string }
 
-function frontmatterFields(markdown: string): PageFields {
-  const raw = parseFrontmatter(markdown)?.raw
-  if (raw === undefined) return {}
-  let data: Record<string, unknown> | null
-  try {
-    data = parse(raw) as Record<string, unknown> | null
-  } catch {
-    return {}
-  }
-  const text = (key: keyof PageFields) => {
-    const value = data?.[key]
-    return typeof value === 'string' && value.trim() ? value.trim() : undefined
-  }
+function pageFields(markdown: string): PageFields {
+  const fields = frontmatterFields(markdown)
   return {
-    title: text('title'),
-    lang: text('lang'),
-    description: text('description'),
+    title: textField(fields.title),
+    lang: textField(fields.lang),
+    description: textField(fields.description),
   }
 }
 
@@ -226,7 +214,7 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
         broken.map((problem) => `broken ${problem}`).join('\n'),
       )
     let { html } = rendered
-    const fields = frontmatterFields(markdown)
+    const fields = pageFields(markdown)
     const named =
       values.title === undefined ? fields.title : values.title.trim()
     if (values.page && named && !H1.test(html))

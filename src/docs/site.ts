@@ -1,8 +1,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
-import { parse } from 'yaml'
 import { CharonError } from '../errors.ts'
-import { parseFrontmatter } from '../frontmatter.ts'
+import {
+  frontmatterFields,
+  parseFrontmatter,
+  textField as text,
+} from '../frontmatter.ts'
 
 export type Section = { title: string; pages: string[] }
 
@@ -77,24 +80,14 @@ function humanize(name: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-function text(value: unknown): string | undefined {
-  if (typeof value === 'number') return String(value)
-  return typeof value === 'string' && value.trim() ? value.trim() : undefined
-}
-
 export function parsePage(source: string, file: string, slug: string): DocPage {
   const frontmatter = parseFrontmatter(source)
-  let fields: Record<string, unknown> = {}
-  if (frontmatter) {
-    try {
-      const parsed: unknown = parse(frontmatter.raw)
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
-        fields = parsed as Record<string, unknown>
-    } catch (error) {
-      throw new CharonError(
-        `${file}: bad frontmatter: ${(error as Error).message}`,
-      )
-    }
+  let fields: Record<string, unknown>
+  try {
+    fields = frontmatterFields(source)
+  } catch (error) {
+    if (!(error instanceof CharonError)) throw error
+    throw new CharonError(`${file}: ${error.message}`, { cause: error })
   }
   let body = frontmatter
     ? source

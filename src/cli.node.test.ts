@@ -195,3 +195,9 @@ test('build reads the template folder from charon.json beside it, and a --templa
   ).toMatchObject({ code: 0 })
   expect(readFileSync(join(out, 'index.html'), 'utf8')).toBe('<p>Top</p>')
 })
+
+test('a page with frontmatter that does not parse fails and says so', async () => {
+  const { code, stderr } = await run(['--page'], '---\ntitle: [\n---\n# Hi')
+  expect(code).toBe(1)
+  expect(stderr).toContain('bad frontmatter:')
+})

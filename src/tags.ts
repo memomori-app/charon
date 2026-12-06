@@ -1,7 +1,6 @@
 import type MarkdownIt from 'markdown-it'
 import type Token from 'markdown-it/lib/token.mjs'
-import { parse } from 'yaml'
-import { parseFrontmatter, stripFrontmatter } from './frontmatter.ts'
+import { frontmatterFields, stripFrontmatter } from './frontmatter.ts'
 import { EMBED_INLINE_RE, WIKILINK_RE } from './syntax.ts'
 import { fenceMask, splitCodeSpans, stripComments } from './source-scan.ts'
 import { escapeHtml } from './escape-html.ts'
@@ -43,18 +42,15 @@ export function completeTag(query: string, tag: string): string {
 }
 
 export function frontmatterTags(source: string): string[] {
-  const raw = parseFrontmatter(source)?.raw
-  if (!raw) return []
-  let fields: unknown
+  let fields: Record<string, unknown>
   try {
-    fields = parse(raw)
+    fields = frontmatterFields(source)
   } catch {
     return []
   }
-  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return []
   const written: string[] = []
   for (const key of FRONTMATTER_TAG_KEYS) {
-    const value = (fields as Record<string, unknown>)[key]
+    const value = fields[key]
     if (typeof value === 'string') written.push(...value.split(/[\s,]+/))
     else if (typeof value === 'number') written.push(String(value))
     else if (Array.isArray(value))

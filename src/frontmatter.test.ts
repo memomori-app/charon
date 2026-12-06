@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { parseFrontmatter, stripFrontmatter } from './frontmatter.ts'
+import {
+  frontmatterFields,
+  parseFrontmatter,
+  stripFrontmatter,
+  textField,
+} from './frontmatter.ts'
 
 describe('parseFrontmatter', () => {
   test('returns the raw block and the 0-based line of the closing fence', () => {
@@ -72,4 +77,23 @@ describe('stripFrontmatter', () => {
   test('a document that is only a block renders to nothing', () => {
     expect(stripFrontmatter('---\na: 1\n---')).toBe('\n\n')
   })
+})
+
+test('fields come from a YAML mapping, and YAML that does not parse throws', () => {
+  expect(frontmatterFields('---\ntitle: Hi\ntags: [a]\n---\nBody')).toEqual({
+    title: 'Hi',
+    tags: ['a'],
+  })
+  expect(frontmatterFields('No frontmatter')).toEqual({})
+  expect(frontmatterFields('---\n- a list\n---\n')).toEqual({})
+  expect(() => frontmatterFields('---\ntitle: [\n---\n')).toThrow(
+    'bad frontmatter:',
+  )
+})
+
+test('a text field is a trimmed string or a number, and nothing when empty', () => {
+  expect(textField('  Hi ')).toBe('Hi')
+  expect(textField(2026)).toBe('2026')
+  expect(textField('  ')).toBeUndefined()
+  expect(textField(['a'])).toBeUndefined()
 })

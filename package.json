@@ -57,7 +57,8 @@
     "./contents.css": "./assets/css/contents.css",
     "./docs.css": "./assets/css/docs.css",
     "./docs-layout.css": "./assets/css/docs-layout.css",
-    "./docs-template.html": "./assets/templates/docs-template.html",
+    "./templates/charon.html": "./assets/templates/charon.html",
+    "./templates/top.html": "./assets/templates/top.html",
     "./errors": "./src/errors.ts",
     "./docs/labels": "./src/docs/labels.ts",
     "./docs-site.css": "./assets/css/docs-site.css",
@@ -208,7 +209,8 @@
       "./contents.css": "./assets/css/contents.css",
       "./docs.css": "./assets/css/docs.css",
       "./docs-layout.css": "./assets/css/docs-layout.css",
-      "./docs-template.html": "./assets/templates/docs-template.html",
+      "./templates/charon.html": "./assets/templates/charon.html",
+      "./templates/top.html": "./assets/templates/top.html",
       "./errors": {
         "types": "./dist/errors.d.ts",
         "default": "./dist/errors.js"

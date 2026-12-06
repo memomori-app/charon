@@ -33,6 +33,7 @@ export const PLACEHOLDERS = [
   'head',
   'meta',
   'frontmatter',
+  'labels',
 ] as const
 
 export type Placeholder = (typeof PLACEHOLDERS)[number]
@@ -60,36 +61,47 @@ export type PageTemplatesOptions = {
 /** The name of Charon's own page template, which every template can call. */
 const CHARON = 'charon'
 
+/** The page templates Charon ships, which a page picks by name. */
+const BUILT_IN = ['top']
+
 type TemplateFile = { name: string; text: string }
+
+function builtIn(name: string): TemplateFile {
+  return {
+    name: `${name}.html`,
+    text: readFileSync(packagePath(`assets/templates/${name}.html`), 'utf8'),
+  }
+}
 
 type Loaded = {
   /** Where the templates came from: a file, a folder or neither. */
   from: 'file' | 'folder' | 'charon'
-  /** Page templates by the name a page gives in frontmatter. */
+  /** Page templates by the name a page gives in frontmatter, Charon's too. */
   pages: Map<string, TemplateFile>
+  /** The names of the page templates the file or folder holds. */
+  own: string[]
   /** The files every page template can call, Charon's own first. */
   shared: TemplateFile[]
 }
 
 function load(path: string, given: boolean): Loaded {
-  const charon = {
-    name: CHARON,
-    text: readFileSync(
-      packagePath('assets/templates/docs-template.html'),
-      'utf8',
-    ),
+  const loaded: Loaded = {
+    from: 'charon',
+    pages: new Map(BUILT_IN.map((name) => [name, builtIn(name)])),
+    own: [],
+    shared: [{ ...builtIn(CHARON), name: CHARON }],
   }
-  const loaded: Loaded = { from: 'charon', pages: new Map(), shared: [charon] }
+  const add = (name: string, file: TemplateFile) => {
+    loaded.pages.set(name, file)
+    loaded.own.push(name)
+  }
   if (!existsSync(path)) {
     if (given) throw new CharonError(`no template file or folder ${path}`)
     return loaded
   }
   if (!statSync(path).isDirectory()) {
     loaded.from = 'file'
-    loaded.pages.set('page', {
-      name: basename(path),
-      text: readFileSync(path, 'utf8'),
-    })
+    add('page', { name: basename(path), text: readFileSync(path, 'utf8') })
     return loaded
   }
   loaded.from = 'folder'
@@ -97,7 +109,7 @@ function load(path: string, given: boolean): Loaded {
     if (!name.endsWith('.html')) continue
     const file = { name, text: readFileSync(join(path, name), 'utf8') }
     if (posix.basename(name).startsWith('_')) loaded.shared.push(file)
-    else loaded.pages.set(name.slice(0, -'.html'.length), file)
+    else add(name.slice(0, -'.html'.length), file)
   }
   return loaded
 }
@@ -132,7 +144,8 @@ function fillHint(error: TemplateError, set: Template): string {
 
 /**
  * The page templates of a docs site: Charon's own, one file, or a folder that
- * pages pick from with `template:` in frontmatter. Each page template parses
+ * pages pick from with `template:` in frontmatter. A page can also pick one
+ * Charon ships, such as `top`, unless the folder has its own by that name. Each page template parses
  * into its own copy of the shared `_` files and Charon's own `charon`, so its
  * `{{define}}`s fill their `{{block}}`s without reaching another template.
  */
@@ -185,25 +198,22 @@ export function pageTemplates({
   }
 
   const pick = (page: DocPage) => {
-    const { from, pages } = current()
+    const { from, pages, own } = current()
     const name = page.template?.replace(/\.html$/, '')
     if (name === undefined) return setOf('page')
-    if (from !== 'folder')
-      throw new CharonError(
-        `${page.path}: template ${name} needs a template folder` +
-          (from === 'file'
-            ? `, but ${path} is a file`
-            : `; add ${join(dir, '_templates')} or set template to a folder`),
-      )
     if (posix.basename(name).startsWith('_'))
       throw new CharonError(
         `${page.path}: ${name}.html is shared, so a page cannot pick it`,
       )
     if (!pages.has(name)) {
-      const has = [...pages.keys()].join(', ')
+      const where =
+        from === 'folder'
+          ? ` in ${path}` + (own.length ? `, which has ${own.join(', ')}` : '')
+          : from === 'file'
+            ? `; ${path} is a file, so make it a folder to hold more`
+            : `; add it to ${join(dir, '_templates')}`
       throw new CharonError(
-        `${page.path}: no template ${name}.html in ${path}` +
-          (has ? `; it has ${has}` : ''),
+        `${page.path}: no template ${name}.html${where}; Charon has ${BUILT_IN.join(', ')}`,
       )
     }
     return setOf(name)

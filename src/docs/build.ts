@@ -451,6 +451,7 @@ export function createDocs(options: DocsOptions) {
       head: fontHead(options.font) + math,
       meta: metaTags(doc.title, doc.description, route, slug),
       frontmatter: escapedData(doc.frontmatter),
+      labels: escapedData(labels),
     }
     return templates.fill(doc, values)
   }

@@ -39,6 +39,7 @@ fails the build, so a typo never reaches readers.
 | `{{.meta}}`           | the icon, description, Open Graph and Twitter tags, with the card if `og` is set |
 | `{{.head}}`           | extra head tags: the KaTeX stylesheet, and the `font` stylesheet and family      |
 | `{{.frontmatter}}`    | the page's [frontmatter](#frontmatter), every string escaped                     |
+| `{{.labels}}`         | the [labels](labels.md), escaped, such as `{{.labels.search}}`                   |
 
 Search and <kbd>Ctrl</kbd> <kbd>K</kbd> work on a page that has the search
 button, from `{{.nav}}` or `{{.search}}`.
@@ -85,7 +86,7 @@ Charon's own template:
 </html>
 ```
 
-The package ships it as `docs-template.html`, with its layout in
+The package ships it as `templates/charon.html`, with its layout in
 `docs-layout.css`. It follows the reader's light or dark system theme and has
 no theme button; [Light and dark](labels.md#light-and-dark) shows how to add
 one.
@@ -103,9 +104,30 @@ docs layout. This template adds a stylesheet and keeps the rest:
 
 To change more, copy the default and edit it.
 
+## The top page
+
+Charon ships a second template, `top`, for a site's front page: the title and
+description set large, a link to start reading, the search button, then the
+page. A page picks it in frontmatter, with no template folder:
+
+```md
+---
+template: top
+start: docs/install
+---
+```
+
+`start` is the page the link opens, from the base; a page without it gets no
+link. The link reads `Get started →`, the [`start` label](labels.md). The
+package ships the template as `templates/top.html`, and `docs-layout.css`
+styles it: `.charon-top` centers the page, `.charon-top-hero` sets the title
+and description large, and `.charon-top-actions` lines up the link and the
+search button. A `top.html` in a [template folder](#a-template-per-page)
+replaces it.
+
 ## Logic
 
-Every placeholder but `{{.frontmatter}}` is a string, and an empty one is
+Every placeholder but `{{.frontmatter}}` and `{{.labels}}` is a string, and an empty one is
 false, so the template can branch on it:
 
 ```go-template
@@ -142,7 +164,9 @@ template: top
 
 `template: blog/post` picks `blog/post.html`; the `.html` is optional. The
 other pages use `page.html`, and Charon's own template when the folder has no
-`page.html`, so a folder with only `top.html` changes the top page alone.
+`page.html`, so a folder with only `top.html` changes the top page alone. A
+page can still pick Charon's [`top`](#the-top-page) when the folder has no
+`top.html`.
 
 Files that start with `_` are shared: every template can call them by their
 path, and a page cannot pick one. Leave a `{{block}}` open in a shared file and
@@ -179,19 +203,15 @@ fill it from each template:
 {{end}}
 ```
 
-`docs-layout.css` styles a top page: `.charon-top` centers it,
-`.charon-top-hero` sets the title and description large, and
-`.charon-top-actions` lines up its links and search button.
-
 Each template gets its own copy of the shared files, so the `body` that
 `top.html` defines never reaches a page on `page.html`. A template prints what
 it holds outside its `{{define}}`s, here the call to `_base.html` and the
 line breaks around it, so a template that calls no shared file is a whole
 page of its own.
 
-The build checks every template and lists each problem at once: a page that names a template the folder lacks, a shared one, or any
-template when `template` is a file; and a template that does not parse, even
-one no page uses yet. The folder holds templates only: Charon reads its
+The build checks every template and lists each problem at once: a page that
+names a template neither the folder nor Charon has, or a shared one; and a
+template that does not parse, even one no page uses yet. The folder holds templates only: Charon reads its
 `.html` files, and serves nothing from it when it sits inside the docs. Put
 stylesheets and images in the [assets](index.md) folder.
 

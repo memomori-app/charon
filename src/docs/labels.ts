@@ -18,6 +18,7 @@ export type Labels = {
   results: string
   noMatches: string
   searchFailed: string
+  start: string
 }
 
 export const DEFAULT_LABELS: Labels = {
@@ -40,6 +41,7 @@ export const DEFAULT_LABELS: Labels = {
   results: '{count} results',
   noMatches: 'No matches found.',
   searchFailed: 'Search failed. Try again in a moment.',
+  start: 'Get started →',
 }
 
 const SEARCH_KEYS = [

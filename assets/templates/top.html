@@ -6,7 +6,7 @@
     <h1>{{.title}}</h1>
     {{with .description}}<p>{{.}}</p>{{end}}
     <div class="charon-top-actions">
-      <a href="{{.base}}/{{.frontmatter.start}}">Get started →</a>
+      {{with index .frontmatter "start"}}<a href="{{$.base}}/{{.}}">{{$.labels.start}}</a>{{end}}
       {{.search}}
     </div>
   </header>

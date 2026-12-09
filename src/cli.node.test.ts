@@ -36,7 +36,7 @@ test('a page inlines the styles it needs and is titled by its frontmatter or fir
   expect(plain.stdout).toContain('<title>Notes &amp; more</title>')
   expect(plain.stdout).toContain('--charon-body')
   expect(plain.stdout).not.toContain('@import')
-  expect(plain.stdout).not.toContain('katex.min.css')
+  expect(plain.stdout).not.toContain('KaTeX_')
   expect(plain.stdout).not.toContain('charon-anchor')
 
   expect(
@@ -49,7 +49,8 @@ test('a page inlines the styles it needs and is titled by its frontmatter or fir
   )
   expect(full.stdout).toContain('<title>Mine</title>')
   expect(full.stdout).toContain('.charon-heading .charon-anchor')
-  expect(full.stdout).toContain('katex.min.css')
+  expect(full.stdout).toContain('src:url(data:font/woff2;base64,d09GMg')
+  expect(full.stdout).not.toContain('<link')
 })
 
 test('contents list the sections after the h1, once a page has three', async () => {

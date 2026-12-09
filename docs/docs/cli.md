@@ -51,7 +51,8 @@ description: Ferries, ropeways and where to stay.
 - `lang` sets the page language.
 - `description` becomes its `<meta name="description">`.
 
-A page with math links KaTeX's stylesheet from jsDelivr.
+A page with math carries KaTeX's stylesheet and fonts inline, about 400 KB, so
+it loads nothing from elsewhere.
 
 ## Contents
 

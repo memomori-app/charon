@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/charon",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "The Markdown renderer behind MemoMori.",
   "license": "MIT",
   "homepage": "https://charon.memomori.app",

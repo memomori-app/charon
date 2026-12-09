@@ -53,10 +53,10 @@ imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import
 
 ## Tools
 
-| Path   | Holds                                                                        |
-| ------ | ---------------------------------------------------------------------------- |
-| `html` | find, change and replace elements in rendered HTML, and `escapeHtml`         |
-| `node` | `inlineStylesheet`, `assetFolder` and `mathStylesheetUrl`, for tools in Node |
+| Path   | Holds                                                                                  |
+| ------ | -------------------------------------------------------------------------------------- |
+| `html` | find, change and replace elements in rendered HTML, and `escapeHtml`                   |
+| `node` | `inlineStylesheet`, `assetFolder`, `mathStylesheet` and `mathFonts`, for tools in Node |
 
 [Elysium](https://elysium.memomori.app) builds docs sites from these modules.
 

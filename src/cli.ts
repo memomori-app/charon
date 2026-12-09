@@ -14,7 +14,12 @@ import { contentsHtml } from './contents.ts'
 import { frontmatterFields, textField } from './frontmatter.ts'
 import { CONTENT_CLASS, decodePath } from './syntax.ts'
 import { headingText, linkHeadings, type Heading } from './heading-links.ts'
-import { assetFolder, mathStylesheetUrl, stylesheet } from './package-files.ts'
+import {
+  assetFolder,
+  mathFonts,
+  mathStylesheet,
+  stylesheet,
+} from './package-files.ts'
 import { renderStaticPage, type StaticPageOptions } from './static-page.ts'
 
 export type CliIo = {
@@ -105,7 +110,7 @@ function page(
       ? [`<meta name="description" content="${escapeHtml(description)}">`]
       : []),
     ...(html.includes('class="katex')
-      ? [`<link rel="stylesheet" href="${mathStylesheetUrl()}">`]
+      ? [`<style>\n${inlineMath()}</style>`]
       : []),
     `<style>\n:root { color-scheme: light dark; }\nbody { margin: 0; padding: 2rem 1rem; font-family: system-ui, sans-serif; }\nbody > article { max-width: 48rem; margin: 0 auto; }\n${['styles.css', ...modules].map(stylesheet).join('\n')}</style>`,
     '</head>',
@@ -115,6 +120,14 @@ function page(
     '</html>',
     '',
   ].join('\n')
+}
+
+function inlineMath(): string {
+  const fonts = mathFonts()
+  return mathStylesheet(
+    (name) =>
+      `data:font/woff2;base64,${Buffer.from(fonts[name]!).toString('base64')}`,
+  )
 }
 
 function withContents(

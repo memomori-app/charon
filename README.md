@@ -1,7 +1,7 @@
 # Charon
 
-Render Markdown as HTML in Node, a worker or the browser. To build a docs site
-from a folder of Markdown, use [Elysium](https://github.com/memomori-app/elysium).
+The Markdown renderer behind [MemoMori](https://memomori.app). To build a docs
+site from a folder of Markdown, use [Elysium](https://github.com/memomori-app/elysium).
 
 [![npm](https://img.shields.io/npm/v/@memomori-app/charon)](https://www.npmjs.com/package/@memomori-app/charon)
 [![license](https://img.shields.io/npm/l/@memomori-app/charon)](LICENSE)

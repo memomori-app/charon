@@ -3,7 +3,7 @@ title: Charon
 nav: Overview
 template: top
 start: docs/install
-description: Render Markdown as HTML in Node, a worker or the browser.
+description: The Markdown renderer behind MemoMori.
 ---
 
 Charon renders Markdown as an HTML string in Node, a worker or the browser. It

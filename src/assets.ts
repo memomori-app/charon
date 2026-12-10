@@ -26,6 +26,12 @@ export type AssetFolder = {
   has: (name: string) => boolean
 }
 
+export type AsyncAssetFolder = {
+  url: string
+  read: (name: string) => string | undefined | Promise<string | undefined>
+  has: (name: string) => boolean | Promise<boolean>
+}
+
 const IMAGE_RE = /\.(apng|avif|gif|jpe?g|png|svg|webp)$/i
 
 function checkedName(name: string, shown: string): string {
@@ -58,11 +64,18 @@ function section(note: string, headings: string[]): string | undefined {
     .join('\n')
 }
 
-function assetUrl(folder: AssetFolder, path: string): string {
+function assetUrl(
+  folder: AssetFolder | AsyncAssetFolder,
+  path: string,
+): string {
   return `${folder.url}/${path.split('/').map(encodeURIComponent).join('/')}`
 }
 
-function besideNote(html: string, name: string, folder: AssetFolder): string {
+function besideNote(
+  html: string,
+  name: string,
+  folder: AssetFolder | AsyncAssetFolder,
+): string {
   const dir = name.includes('/') ? name.slice(0, name.lastIndexOf('/')) : ''
   return replaceOpeningTags(html, 'img|a', (tag, attributes) => {
     if (tag === 'a') {
@@ -87,7 +100,7 @@ export type EmbedOptions = { renderer?: Renderer }
 
 export function fillEmbeds(
   html: string,
-  folder: AssetFolder,
+  folder: AssetFolder | AsyncAssetFolder,
   { renderer = defaultRenderer }: EmbedOptions = {},
 ): Promise<Rewritten> {
   const taken = new Set(
@@ -98,7 +111,7 @@ export function fillEmbeds(
 
 async function fillWithin(
   html: string,
-  folder: AssetFolder,
+  folder: AssetFolder | AsyncAssetFolder,
   renderer: Renderer,
   within: string[],
   taken: Set<string>,
@@ -114,7 +127,7 @@ async function fillWithin(
       const { path, subpath, size } = parseWikiTarget(id)
       const name = checkedName(path, path)
       if (IMAGE_RE.test(name)) {
-        if (!folder.has(name)) {
+        if (!(await folder.has(name))) {
           broken.push(`![[${id}]]`)
           return undefined
         }
@@ -130,7 +143,7 @@ async function fillWithin(
         throw new CharonError(
           `![[${id}]] embeds itself: ${[...within, file].join(' → ')}`,
         )
-      const note = folder.read(file)
+      const note = await folder.read(file)
       if (note === undefined) {
         broken.push(`![[${id}]]`)
         return undefined
@@ -194,5 +207,35 @@ export function fillImages(html: string, folder: AssetFolder): Rewritten {
     path.startsWith(prefix)
       ? `image ${path}`
       : `image ${path} is not under ${prefix}`,
+  )
+}
+
+export async function fillImagesAsync(
+  html: string,
+  folder: AssetFolder | AsyncAssetFolder,
+): Promise<Rewritten> {
+  const prefix = `${folder.url}/`
+  const resolved = new Map<string, string | undefined>()
+  const paths: string[] = []
+  replaceOpeningTags(html, 'img', (_, attributes) => {
+    const raw = attributes[BLOB_PATH_ATTR]
+    if (raw !== undefined && !resolved.has(raw)) {
+      resolved.set(raw, undefined)
+      paths.push(raw)
+    }
+    return undefined
+  })
+  for (const raw of paths) {
+    if (!raw.startsWith(prefix)) continue
+    const name = checkedName(decodePath(raw.slice(prefix.length)), raw)
+    if (await folder.has(name)) resolved.set(raw, raw)
+  }
+  return fillImagesWith(
+    html,
+    (raw) => resolved.get(raw),
+    (path) =>
+      path.startsWith(prefix)
+        ? `image ${path}`
+        : `image ${path} is not under ${prefix}`,
   )
 }

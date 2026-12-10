@@ -20,12 +20,18 @@ export function diagramDrawer({
   idPrefix = 'charon-diagram-',
 }: DiagramOptions = {}): (html: string) => Promise<string> {
   let drawn = 0
+  let pele: ReturnType<typeof loadPele> | undefined
+  const getPele = () =>
+    (pele ??= loadPele().catch((error: unknown) => {
+      pele = undefined
+      throw error
+    }))
   return (html) =>
     replaceEmptyElements(html, 'div', async ({ attributes }) => {
       const encoded = attributes['data-content']
       if (!hasClass(attributes, 'mermaid') || encoded === undefined)
         return undefined
-      const { renderAsync } = await loadPele()
+      const { renderAsync } = await getPele()
       const { svg } = await renderAsync(utf8FromBase64(encoded), {
         idPrefix: `${idPrefix}${drawn++}`,
         ...(fontFamily ? { fontFamily, fontFamilyMono: fontFamily } : {}),

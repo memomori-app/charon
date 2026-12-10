@@ -84,3 +84,19 @@ test('an anchor label gets the plain heading text and is escaped once', async ()
     'aria-label="Link to &quot;Tom &amp; &quot;Jerry&quot;&quot;"',
   )
 })
+
+test('static pages resolve embeds and images from an async asset folder', async () => {
+  const { html, broken } = await renderStaticPage(
+    '![Alt](/a/pic.png)\n\n![[note]]',
+    {
+      assets: {
+        url: '/a',
+        has: async (name) => name === 'pic.png' || name === 'note.md',
+        read: async (name) => (name === 'note.md' ? 'Async note.' : undefined),
+      },
+    },
+  )
+  expect(broken).toEqual([])
+  expect(html).toContain('<img alt="Alt" src="/a/pic.png">')
+  expect(html).toContain('Async note.')
+})

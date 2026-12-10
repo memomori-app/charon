@@ -1,8 +1,9 @@
 import {
   fillEmbeds,
-  fillImages,
+  fillImagesAsync,
   fillImagesWith,
   type AssetFolder,
+  type AsyncAssetFolder,
   type ImageResolver,
 } from './assets.ts'
 import { diagramDrawer, type DiagramOptions } from './diagrams.ts'
@@ -24,7 +25,7 @@ export type StaticPageOptions = {
   headings?: true | HeadingOptions
   examples?: true
   diagrams?: true | DiagramOptions
-  assets?: AssetFolder
+  assets?: AssetFolder | AsyncAssetFolder
   images?: ImageResolver
   links?: LinkResolver
   renderer?: Renderer
@@ -58,7 +59,7 @@ export async function renderStaticPage(
     if (images || assets) {
       const filled = images
         ? fillImagesWith(html, images)
-        : fillImages(html, assets!)
+        : await fillImagesAsync(html, assets!)
       broken.push(...filled.broken)
       html = filled.html
     }

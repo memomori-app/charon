@@ -1,4 +1,4 @@
-import { fencedBlocks, type FencedBlock } from './source-scan.ts'
+import { fencedBlocks, stripComments, type FencedBlock } from './source-scan.ts'
 import { CONTENT_CLASS } from './syntax.ts'
 
 export const EXAMPLE_CLASS = 'charon-example'
@@ -7,12 +7,13 @@ const PLACEHOLDER_RE = /<!--charon-example-(\d+)-->/g
 
 /** The closed `` ```example `` blocks at the start of their lines. */
 export function findExamples(lines: readonly string[]): FencedBlock[] {
-  return fencedBlocks(lines).filter(
+  const visible = stripComments(lines)
+  return fencedBlocks(visible).filter(
     ({ start, closed, fence, info }) =>
       closed &&
       info === 'example' &&
       fence[0] === '`' &&
-      lines[start] === `${fence}example`,
+      visible[start] === `${fence}example`,
   )
 }
 

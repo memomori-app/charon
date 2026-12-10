@@ -6,6 +6,27 @@ export { escapeHtml }
 const ATTRIBUTES = `(?:"[^"]*"|'[^']*'|[^'">])*`
 const ATTRIBUTE_RE =
   /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g
+const IGNORED_RE =
+  /<!--[\s\S]*?-->|<(script|style|textarea)\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/\1\s*>/gi
+
+type Span = readonly [number, number]
+
+function ignoredSpans(html: string): Span[] {
+  if (!html.includes('<!--') && !/<(?:script|style|textarea)\b/i.test(html))
+    return []
+  return [...html.matchAll(IGNORED_RE)].map((match) => [
+    match.index,
+    match.index + match[0].length,
+  ])
+}
+
+function isIgnored(spans: readonly Span[], at: number): boolean {
+  for (const [start, end] of spans) {
+    if (at < start) return false
+    if (at < end) return true
+  }
+  return false
+}
 
 export type Attributes = Record<string, string>
 
@@ -40,14 +61,17 @@ export type Element = {
 }
 
 function find(html: string, tags: string, inner: string): Element[] {
+  const ignored = ignoredSpans(html)
   const re = new RegExp(`<(${tags})\\b(${ATTRIBUTES})>(${inner})<\\/\\1>`, 'gi')
-  return [...html.matchAll(re)].map((match) => ({
-    tag: match[1]!.toLowerCase(),
-    attributes: attributesOf(match[2]!),
-    inner: match[3]!,
-    whole: match[0],
-    index: match.index,
-  }))
+  return [...html.matchAll(re)]
+    .filter((match) => !isIgnored(ignored, match.index))
+    .map((match) => ({
+      tag: match[1]!.toLowerCase(),
+      attributes: attributesOf(match[2]!),
+      inner: match[3]!,
+      whole: match[0],
+      index: match.index,
+    }))
 }
 
 function splice(
@@ -98,10 +122,13 @@ export function replaceOpeningTags(
     whole: string,
   ) => string | undefined,
 ): string {
+  const ignored = ignoredSpans(html)
   return html.replace(
     new RegExp(`<(${tags})\\b(${ATTRIBUTES})>`, 'gi'),
-    (whole, tag: string, text: string) =>
-      replace(tag.toLowerCase(), attributesOf(text), whole) ?? whole,
+    (whole, tag: string, text: string, offset: number) =>
+      isIgnored(ignored, offset)
+        ? whole
+        : (replace(tag.toLowerCase(), attributesOf(text), whole) ?? whole),
   )
 }
 
@@ -122,14 +149,23 @@ export function replaceNested(
   select: (attributes: Attributes) => boolean,
   replace: (element: Element) => string,
 ): string {
+  const ignored = ignoredSpans(html)
   const tags = new RegExp(`<(/?)${tag}\\b(${ATTRIBUTES})>`, 'gi')
   let result = ''
   let at = 0
   for (let open = tags.exec(html); open; open = tags.exec(html)) {
-    if (open[1] || !select(attributesOf(open[2]!))) continue
+    if (
+      open[1] ||
+      isIgnored(ignored, open.index) ||
+      !select(attributesOf(open[2]!))
+    )
+      continue
     let depth = 1
     let close: RegExpExecArray | null = null
-    while (depth > 0 && (close = tags.exec(html))) depth += close[1] ? -1 : 1
+    while (depth > 0 && (close = tags.exec(html))) {
+      if (isIgnored(ignored, close.index)) continue
+      depth += close[1] ? -1 : 1
+    }
     if (!close) break
     const end = close.index + close[0].length
     result +=

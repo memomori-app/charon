@@ -171,6 +171,14 @@ describe('preprocessSource', () => {
       const source = ['```', '![[abc]]', '[[Note]]', '^id', '```'].join('\n')
       expect(preprocessSource(source)).toBe(source)
     })
+
+    test('does not match inside indented code blocks, while still expanding list continuations', () => {
+      const indented = ['    ![[abc]]', '    [[Note]]', '    ^id'].join('\n')
+      expect(preprocessSource(indented)).toBe(indented)
+
+      const inList = '- item\n\n    [[Note]]'
+      expect(preprocessSource(inList)).toContain('data-link-id="Note"')
+    })
   })
 
   test('preserves non-ref lines exactly', () => {

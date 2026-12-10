@@ -75,3 +75,13 @@ test('a math fence the caller turns off or renders itself skips KaTeX', async ()
   }).render(source)
   expect(own).toBe('<x-math>x^2\n</x-math>')
 })
+
+test('math: false disables inline, block and fence math syntax', async () => {
+  const renderer = createRenderer({ math: false })
+  expect(await renderer.render('$x^2$ and \\(y\\)')).toBe(
+    '<p>$x^2$ and (y)</p>',
+  )
+  expect(await renderer.render('```math\nx^2\n```')).toContain(
+    '<pre class="tm-code" data-lang="math">',
+  )
+})

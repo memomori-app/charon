@@ -32,13 +32,14 @@ test('an example holding a code fence shows it inside a longer fence', () => {
   )
 })
 
-test('an example fence quoted inside a longer fence stays code', () => {
+test('an example fence quoted inside a longer fence or comment stays as written', () => {
   const quoted = ['`````md', '````example', '**Bold**', '````', '`````'].join(
     '\n',
   )
+  const commented = ['%%', '```example', '**Hidden**', '```', '%%'].join('\n')
   const { markdown, examples } = extractExamples(
-    [quoted, '', '```example', '_real_', '```'].join('\n'),
+    [quoted, '', commented, '', '```example', '_real_', '```'].join('\n'),
   )
   expect(examples).toEqual(['_real_'])
-  expect(markdown).toBe(`${quoted}\n\n<!--charon-example-0-->`)
+  expect(markdown).toBe(`${quoted}\n\n${commented}\n\n<!--charon-example-0-->`)
 })

@@ -70,9 +70,11 @@ export async function createMarkdown(
   options: MarkdownOptions = {},
 ): Promise<MarkdownIt> {
   const renderCode = fenceRenderer(options.fences)
-  const katex: Katex = unwrapDefault(await import('katex'))
   const md = createSyntax(options)
-  mathRendering(md, katex)
+  if (options.math !== false) {
+    const katex: Katex = unwrapDefault(await import('katex'))
+    mathRendering(md, katex)
+  }
 
   const defaultImageRender =
     md.renderer.rules.image ||

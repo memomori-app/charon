@@ -38,7 +38,7 @@ import { refLabel } from './wiki-target.ts'
 
 type BlockRule = Parameters<MarkdownIt['block']['ruler']['after']>[2]
 
-export type MarkdownOptions = { fences?: Fences }
+export type MarkdownOptions = { fences?: Fences; math?: boolean }
 
 export type RenderOptions = {
   sourceLines?: boolean
@@ -109,7 +109,10 @@ function embedPlugin(md: MarkdownIt) {
  * decides what the text is, so a heading, tag or embed found here is the one
  * the page shows. `createMarkdown` adds the KaTeX drawing.
  */
-export function createSyntax({ fences }: MarkdownOptions = {}): MarkdownIt {
+export function createSyntax({
+  fences,
+  math = true,
+}: MarkdownOptions = {}): MarkdownIt {
   const md = new MarkdownIt({ html: true, linkify: true, typographer: false })
     .use(sub)
     .use(sup)
@@ -121,9 +124,9 @@ export function createSyntax({ fences }: MarkdownOptions = {}): MarkdownIt {
     .use(mark)
     .use(taskLists)
     .use(curlyAttributes)
-    .use(mathSyntax)
-    .use(embedPlugin)
-  if (!fences || !Object.hasOwn(fences, 'math')) md.use(mathFences)
+  if (math) md.use(mathSyntax)
+  md.use(embedPlugin)
+  if (math && (!fences || !Object.hasOwn(fences, 'math'))) md.use(mathFences)
   return md
     .use(calloutPlugin)
     .use(tagPlugin)
@@ -170,17 +173,34 @@ export function normalizeNewlines(source: string): string {
   return source.replace(/\r\n?/g, '\n')
 }
 
+function codeBlockMask(lines: readonly string[], fenced: boolean[]): boolean[] {
+  if (
+    !lines.some((line, i) => !fenced[i] && /^(?:[ >]* {4}|[ >]*\t)/.test(line))
+  )
+    return fenced
+  shared ??= createSyntax()
+  const tokens: Token[] = []
+  shared.block.parse(lines.join('\n'), shared, {}, tokens)
+  const masked = [...fenced]
+  for (const token of tokens) {
+    if (token.type !== 'code_block' || !token.map) continue
+    for (let i = token.map[0]; i < token.map[1] && i < masked.length; i++)
+      masked[i] = true
+  }
+  return masked
+}
+
 /**
  * The note as markdown-it reads it: comments gone, block ids, wikilinks and
  * inline embeds as HTML. Each line stays on its line.
  */
 export function preprocessSource(source: string): string {
   const lines = stripComments(normalizeNewlines(source).split('\n'))
-  const fenced = fenceMask(lines)
+  const masked = codeBlockMask(lines, fenceMask(lines))
 
   return lines
     .map((line, i) => {
-      if (fenced[i]) return line
+      if (masked[i]) return line
       const withAnchors = replaceBlockId(line)
       if (EMBED_LINE_RE.test(withAnchors)) return withAnchors
       return splitCodeSpans(withAnchors)

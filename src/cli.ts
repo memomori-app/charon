@@ -200,17 +200,19 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
     }
     if (values.diagrams || values['diagram-font'])
       render.diagrams = { fontFamily: values['diagram-font'] }
+    let assets
     if (values.assets !== undefined) {
       const dir = values.assets
       if (!existsSync(dir)) throw new CharonError(`no folder ${dir}`)
-      render.assets = assetFolder(
+      assets = assetFolder(
         dir,
         (values['assets-url'] ?? dir).replace(/\/+$/, ''),
       )
+      render.assets = assets
       modules.push('assets.css')
     }
     const from = file ? dirname(resolve(file)) : process.cwd()
-    const inAssets = render.assets ? folderImages(render.assets) : undefined
+    const inAssets = assets ? folderImages(assets) : undefined
     render.images = (raw) => {
       const found = inAssets?.(raw)
       if (found !== undefined || raw.startsWith('/')) return found ?? raw

@@ -16,7 +16,7 @@ const folder: AssetFolder = {
 }
 
 test('an image the parser left without a src gets one, so the browser loads it', async () => {
-  const { html, broken } = fillImages(
+  const { html, broken } = await fillImages(
     await renderToHtml('![Mount Fuji](/docs/assets/fuji.webp){width=240}'),
     folder,
   )
@@ -27,7 +27,7 @@ test('an image the parser left without a src gets one, so the browser loads it',
 })
 
 test('every image outside the folder or missing from it is reported, and one that climbs out throws', async () => {
-  const { broken } = fillImages(
+  const { broken } = await fillImages(
     await renderToHtml('![](fuji.webp) ![](/docs/assets/gone.webp)'),
     folder,
   )
@@ -35,9 +35,9 @@ test('every image outside the folder or missing from it is reported, and one tha
     'image fuji.webp is not under /docs/assets/',
     'image /docs/assets/gone.webp',
   ])
-  expect(() =>
+  await expect(
     fillImages('<img data-blob-path="/docs/assets/../secret.webp">', folder),
-  ).toThrow('outside the asset folder')
+  ).rejects.toThrow('outside the asset folder')
 })
 
 test('an embed shows an image at its width, or one section of a note', async () => {
@@ -65,7 +65,7 @@ test('an embedded note fills its own embeds, and its images resolve beside it', 
   )
   expect(embedded.html).toContain('¥10k')
   expect(embedded.html).not.toContain('data-file-id')
-  const { html, broken } = fillImages(embedded.html, folder)
+  const { html, broken } = await fillImages(embedded.html, folder)
   expect(html).toContain('src="/docs/assets/trips/temple.webp"')
   expect(broken).toEqual([])
   await expect(

@@ -22,12 +22,6 @@ export const EMBED_NOTE_CLASS = 'charon-embed-note'
 
 export type AssetFolder = {
   url: string
-  read: (name: string) => string | undefined
-  has: (name: string) => boolean
-}
-
-export type AsyncAssetFolder = {
-  url: string
   read: (name: string) => string | undefined | Promise<string | undefined>
   has: (name: string) => boolean | Promise<boolean>
 }
@@ -64,18 +58,11 @@ function section(note: string, headings: string[]): string | undefined {
     .join('\n')
 }
 
-function assetUrl(
-  folder: AssetFolder | AsyncAssetFolder,
-  path: string,
-): string {
+function assetUrl(folder: AssetFolder, path: string): string {
   return `${folder.url}/${path.split('/').map(encodeURIComponent).join('/')}`
 }
 
-function besideNote(
-  html: string,
-  name: string,
-  folder: AssetFolder | AsyncAssetFolder,
-): string {
+function besideNote(html: string, name: string, folder: AssetFolder): string {
   const dir = name.includes('/') ? name.slice(0, name.lastIndexOf('/')) : ''
   return replaceOpeningTags(html, 'img|a', (tag, attributes) => {
     if (tag === 'a') {
@@ -100,7 +87,7 @@ export type EmbedOptions = { renderer?: Renderer }
 
 export function fillEmbeds(
   html: string,
-  folder: AssetFolder | AsyncAssetFolder,
+  folder: AssetFolder,
   { renderer = defaultRenderer }: EmbedOptions = {},
 ): Promise<Rewritten> {
   const taken = new Set(
@@ -111,7 +98,7 @@ export function fillEmbeds(
 
 async function fillWithin(
   html: string,
-  folder: AssetFolder | AsyncAssetFolder,
+  folder: AssetFolder,
   renderer: Renderer,
   within: string[],
   taken: Set<string>,
@@ -170,18 +157,27 @@ async function fillWithin(
   return { html: filled, broken }
 }
 
-export type ImageResolver = (path: string) => string | undefined
+export type ImageResolver = (
+  path: string,
+) => string | undefined | Promise<string | undefined>
 
-export function fillImagesWith(
+export async function fillImagesWith(
   html: string,
   resolve: ImageResolver,
   missing: (path: string) => string = (path) => `image ${path}`,
-): Rewritten {
+): Promise<Rewritten> {
+  const resolved = new Map<string, string | undefined>()
+  replaceOpeningTags(html, 'img', (_, attributes) => {
+    const raw = attributes[BLOB_PATH_ATTR]
+    if (raw !== undefined) resolved.set(raw, undefined)
+    return undefined
+  })
+  for (const raw of resolved.keys()) resolved.set(raw, await resolve(raw))
   const broken: string[] = []
   const filled = replaceOpeningTags(html, 'img', (_, attributes) => {
     const raw = attributes[BLOB_PATH_ATTR]
     if (raw === undefined) return undefined
-    const src = resolve(raw)
+    const src = resolved.get(raw)
     if (src === undefined) {
       broken.push(missing(raw))
       return undefined
@@ -194,48 +190,21 @@ export function fillImagesWith(
 
 export function folderImages(folder: AssetFolder): ImageResolver {
   const prefix = `${folder.url}/`
-  return (raw) => {
+  return async (raw) => {
     if (!raw.startsWith(prefix)) return undefined
     const name = checkedName(decodePath(raw.slice(prefix.length)), raw)
-    return folder.has(name) ? raw : undefined
+    return (await folder.has(name)) ? raw : undefined
   }
 }
 
-export function fillImages(html: string, folder: AssetFolder): Rewritten {
+export function fillImages(
+  html: string,
+  folder: AssetFolder,
+): Promise<Rewritten> {
   const prefix = `${folder.url}/`
   return fillImagesWith(html, folderImages(folder), (path) =>
     path.startsWith(prefix)
       ? `image ${path}`
       : `image ${path} is not under ${prefix}`,
-  )
-}
-
-export async function fillImagesAsync(
-  html: string,
-  folder: AssetFolder | AsyncAssetFolder,
-): Promise<Rewritten> {
-  const prefix = `${folder.url}/`
-  const resolved = new Map<string, string | undefined>()
-  const paths: string[] = []
-  replaceOpeningTags(html, 'img', (_, attributes) => {
-    const raw = attributes[BLOB_PATH_ATTR]
-    if (raw !== undefined && !resolved.has(raw)) {
-      resolved.set(raw, undefined)
-      paths.push(raw)
-    }
-    return undefined
-  })
-  for (const raw of paths) {
-    if (!raw.startsWith(prefix)) continue
-    const name = checkedName(decodePath(raw.slice(prefix.length)), raw)
-    if (await folder.has(name)) resolved.set(raw, raw)
-  }
-  return fillImagesWith(
-    html,
-    (raw) => resolved.get(raw),
-    (path) =>
-      path.startsWith(prefix)
-        ? `image ${path}`
-        : `image ${path} is not under ${prefix}`,
   )
 }

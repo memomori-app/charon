@@ -21,11 +21,7 @@ function ignoredSpans(html: string): Span[] {
 }
 
 function isIgnored(spans: readonly Span[], at: number): boolean {
-  for (const [start, end] of spans) {
-    if (at < start) return false
-    if (at < end) return true
-  }
-  return false
+  return spans.some(([start, end]) => at >= start && at < end)
 }
 
 export type Attributes = Record<string, string>

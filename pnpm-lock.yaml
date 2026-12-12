@@ -170,8 +170,8 @@ importers:
         specifier: latest
         version: 1.1.2
       '@tanstack/highlight':
-        specifier: ^0.0.11
-        version: 0.0.11
+        specifier: ^1.2.12
+        version: 1.2.12
       entities:
         specifier: ^4.5.0
         version: 4.5.0
@@ -849,8 +849,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@tanstack/highlight@0.0.11':
-    resolution: {integrity: sha512-1JJ5KRD+cc2oKyvV4qcQTWocTIoB1+c5jqh0LnVDd400mQHYwgLtUMEJeMDhnl6MswvdNtkwCrdi1Q42Sb0gfg==}
+  '@tanstack/highlight@1.2.12':
+    resolution: {integrity: sha512-5QTL7DhqmzcVFVZhQmdrZyywI2L6hy0MX/lU1BJJarDrs7lARJnmt10MkZ9qHiPri8FSiHOtfjRSGnHOd6xnpw==}
     engines: {node: '>=18'}
 
   '@types/chai@5.2.3':
@@ -1631,7 +1631,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.68.9':
     optional: true
 
-  '@tanstack/highlight@0.0.11': {}
+  '@tanstack/highlight@1.2.12': {}
 
   '@types/chai@5.2.3':
     dependencies:

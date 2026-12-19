@@ -11,7 +11,8 @@ export function base64FromUtf8(value: string): string {
 
 /** The text in base64 of UTF-8 bytes, such as a placeholder's `data-content`. */
 export function utf8FromBase64(value: string): string {
-  return new TextDecoder().decode(
+  // ignoreBOM keeps a leading U+FEFF, which the text had before encoding.
+  return new TextDecoder('utf-8', { ignoreBOM: true }).decode(
     Uint8Array.from(atob(value), (char) => char.charCodeAt(0)),
   )
 }

@@ -1,20 +1,31 @@
-import { fencedBlocks, stripComments, type FencedBlock } from './source-scan.ts'
+import type Token from 'markdown-it/lib/token.mjs'
+import { stripComments } from './comments.ts'
+import { sharedSyntax } from './markdown.ts'
 import { CONTENT_CLASS } from './syntax.ts'
 
 export const EXAMPLE_CLASS = 'charon-example'
 
 const PLACEHOLDER_RE = /<!--charon-example-(\d+)-->/g
 
+export type Example = { start: number; end: number; fence: string }
+
 /** The closed `` ```example `` blocks at the start of their lines. */
-export function findExamples(lines: readonly string[]): FencedBlock[] {
-  const visible = stripComments(lines)
-  return fencedBlocks(visible).filter(
-    ({ start, closed, fence, info }) =>
-      closed &&
-      info === 'example' &&
-      fence[0] === '`' &&
-      visible[start] === `${fence}example`,
-  )
+export function findExamples(lines: readonly string[]): Example[] {
+  const md = sharedSyntax()
+  const visible = stripComments(lines.join('\n'), md)
+  const shown = visible.split('\n')
+  const tokens: Token[] = []
+  md.block.parse(visible, md, {}, tokens)
+  return tokens.flatMap(({ type, map, markup: fence }) => {
+    if (type !== 'fence' || !map || shown[map[0]] !== `${fence}example`)
+      return []
+    const end = map[1] - 1
+    const closed =
+      end > map[0] &&
+      shown[end]!.trim().startsWith(fence) &&
+      !shown[end]!.trim().replaceAll('`', '')
+    return closed ? [{ start: map[0], end, fence }] : []
+  })
 }
 
 export function extractExamples(markdown: string): {

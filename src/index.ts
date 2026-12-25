@@ -3,7 +3,6 @@ export { frontmatterFields } from './frontmatter.ts'
 export {
   createMarkdown,
   createRenderer,
-  preprocessSource,
   renderToHtml,
   type MarkdownOptions,
   type Renderer,

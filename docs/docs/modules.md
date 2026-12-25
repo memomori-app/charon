@@ -4,27 +4,27 @@ description: Every import path in the package and what it holds.
 ---
 
 `@memomori-app/charon` holds `renderToHtml`, `createRenderer`, `createMarkdown`,
-`defaultFences`, `preprocessSource`, `renderStaticPage`, `extractToc`, `slugify`,
+`defaultFences`, `renderStaticPage`, `extractToc`, `slugify`,
 `frontmatterFields` and `CharonError`. Import everything else by its own path, such as
 `@memomori-app/charon/assets`.
 
 ## Rendering
 
-| Path          | Holds                                                                |
-| ------------- | -------------------------------------------------------------------- |
-| `parser`      | `renderToHtml`, `preprocessSource`, `createMarkdown`, `createSyntax` |
-| `render-code` | code fences: highlighting, tables, placeholders                      |
-| `syntax`      | class names, attributes and patterns of the output                   |
-| `base64`      | encode and decode a placeholder's `data-content`                     |
-| `frontmatter` | find, read and strip YAML frontmatter                                |
-| `toc`         | heading outline, sections and slugs                                  |
-| `tags`        | tag rules, the tag plugin and `noteTags`                             |
-| `wiki-target` | parse `path#heading^block\|label` targets                            |
-| `callouts`    | the callout plugin                                                   |
-| `source-scan` | fence and code-span masks                                            |
-| `delimited`   | the CSV and TSV parser                                               |
-| `geojson`     | the GeoJSON parser                                                   |
-| `errors`      | `CharonError`                                                        |
+| Path          | Holds                                              |
+| ------------- | -------------------------------------------------- |
+| `parser`      | `renderToHtml`, `createMarkdown`, `createSyntax`   |
+| `render-code` | code fences: highlighting, tables, placeholders    |
+| `syntax`      | class names, attributes and patterns of the output |
+| `base64`      | encode and decode a placeholder's `data-content`   |
+| `frontmatter` | find, read and strip YAML frontmatter              |
+| `toc`         | heading outline, sections and slugs                |
+| `tags`        | tag rules, the tag plugin and `noteTags`           |
+| `wiki-target` | parse `path#heading^block\|label` targets          |
+| `callouts`    | the callout plugin                                 |
+| `source-scan` | the text outside code and math                     |
+| `delimited`   | the CSV and TSV parser                             |
+| `geojson`     | the GeoJSON parser                                 |
+| `errors`      | `CharonError`                                      |
 
 ## Static pages
 

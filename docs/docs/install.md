@@ -31,7 +31,6 @@ import {
   createRenderer,
   createMarkdown,
   defaultFences,
-  preprocessSource,
   renderStaticPage,
   extractToc,
   slugify,

@@ -4,7 +4,6 @@ import { stripFrontmatter } from './frontmatter.ts'
 import {
   createSyntax,
   normalizeNewlines,
-  preprocessSource,
   type MarkdownOptions,
   type RenderOptions,
 } from './markdown.ts'
@@ -12,12 +11,7 @@ import { mathRendering, type Katex } from './math.ts'
 import { BLOB_PATH_ATTR, isFilePath } from './syntax.ts'
 import { fenceRenderer, type CodeBlock } from './render-code.ts'
 
-export {
-  createSyntax,
-  preprocessSource,
-  type MarkdownOptions,
-  type RenderOptions,
-}
+export { createSyntax, type MarkdownOptions, type RenderOptions }
 
 const YOUTUBE_ID_RE = /^[a-zA-Z0-9_-]+$/
 
@@ -134,7 +128,7 @@ export function createRenderer(options: MarkdownOptions = {}): Renderer {
     async render(source, renderOptions = {}) {
       const body = stripFrontmatter(normalizeNewlines(source))
       const md = await instance()
-      const html = md.render(preprocessSource(body), { ...renderOptions })
+      const html = md.render(body, { ...renderOptions })
       return html.endsWith('\n') ? html.slice(0, -1) : html
     },
   }

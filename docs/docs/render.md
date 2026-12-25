@@ -120,8 +120,9 @@ const tokens = md.parse(source, {})
 ```
 
 `createMarkdown` returns a new instance each time, so your changes stay yours.
-Either parses the text as is; run it through `preprocessSource` first to get
-Charon's wikilinks, embeds, block ids and comments, as `renderToHtml` does.
+Either reads wikilinks, embeds, block ids and comments as `renderToHtml` does.
+Strip frontmatter first with `stripFrontmatter` from
+`@memomori-app/charon/frontmatter`.
 
 ## Errors
 

@@ -188,6 +188,13 @@ describe('the outline matches the rendered page', () => {
   })
 })
 
+test('a heading in a footnote keeps its claim on an id only when the note cites it', () => {
+  const footnote = '[^a]: Aside\n\n    ## Part {#part}\n'
+  const ids = (source: string) => extractToc(source).map(({ id }) => id)
+  expect(ids(`Cited[^a].\n\n## Part\n\n${footnote}`)).toEqual(['part-1'])
+  expect(ids(`Not cited.\n\n## Part\n\n${footnote}`)).toEqual(['part'])
+})
+
 describe('findSection', () => {
   const note =
     '# Top\n\n## Setup {#setup}\n\nSteps\n\n### Step\n\nOne\n\n## Use\n\nIt'
@@ -208,4 +215,10 @@ describe('findSection', () => {
   test('the last section runs to the end', () => {
     expect(findSection(note, ['Use'])).toEqual({ start: 10, end: 12 })
   })
+})
+
+test('repeated headings skip a numbered id another heading took', () => {
+  expect(
+    extractToc('## A-1\n\n## A\n\n## A\n\n## A').map(({ id }) => id),
+  ).toEqual(['a-1', 'a', 'a-2', 'a-3'])
 })

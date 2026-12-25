@@ -132,6 +132,19 @@ export function createSyntax({
     .use(tagPlugin)
     .use(headingIdPlugin)
     .use(sourceLinePlugin)
+    .use(headingsOnlyPlugin)
+}
+
+function headingsOnlyPlugin(md: MarkdownIt) {
+  md.core.ruler.after('block', 'headings_only', (state) => {
+    if (!state.env?.headingsOnly) return
+    state.tokens = state.tokens.filter(
+      (token, i, all) =>
+        token.type !== 'inline' ||
+        all[i - 1]?.type === 'heading_open' ||
+        token.content.includes('[^'),
+    )
+  })
 }
 
 function blockAnchor(id: string, tag: 'span' | 'div'): string {
@@ -215,10 +228,13 @@ export function preprocessSource(source: string): string {
 let shared: MarkdownIt | undefined
 
 /** The block tokens of a note, frontmatter aside, as the renderer sees them. */
-export function parseNote(source: string): Token[] {
+export function parseNote(
+  source: string,
+  { headingsOnly = false } = {},
+): Token[] {
   shared ??= createSyntax()
   return shared.parse(
     preprocessSource(stripFrontmatter(normalizeNewlines(source))),
-    {},
+    { headingsOnly },
   )
 }

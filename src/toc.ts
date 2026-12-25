@@ -1,7 +1,7 @@
 import { headingTokens } from './headings.ts'
 import { normalizeNewlines, parseNote } from './markdown.ts'
 
-export { deduplicateId, slugify } from './headings.ts'
+export { slugify } from './headings.ts'
 
 export type TocEntry = {
   level: number
@@ -18,7 +18,7 @@ export type TocEntry = {
  * starts no section, so it is not here.
  */
 export function extractToc(source: string): TocEntry[] {
-  return headingTokens(parseNote(source)).flatMap(
+  return headingTokens(parseNote(source, { headingsOnly: true })).flatMap(
     ({ open, level, text, line }) =>
       text && open.level === 0
         ? [{ level, text, id: open.attrGet('id') ?? '', line }]

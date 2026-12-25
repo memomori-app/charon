@@ -11,14 +11,22 @@ export function slugify(text: string): string {
     .replace(/^-|-$/g, '')
 }
 
-export function deduplicateId(id: string, usedIds: Set<string>): string {
-  if (usedIds.has(id)) {
-    let i = 1
-    while (usedIds.has(`${id}-${i}`)) i++
-    id = `${id}-${i}`
+export function uniqueIds(
+  taken: Iterable<string> = [],
+): (id: string) => string {
+  const used = new Set(taken)
+  const next = new Map<string, number>()
+  return (id) => {
+    let unique = id
+    if (used.has(id)) {
+      let i = next.get(id) ?? 1
+      while (used.has(`${id}-${i}`)) i++
+      next.set(id, i + 1)
+      unique = `${id}-${i}`
+    }
+    used.add(unique)
+    return unique
   }
-  usedIds.add(id)
-  return id
 }
 
 function wordsOf(token: Token): string {
@@ -73,16 +81,16 @@ export function headingTokens(tokens: readonly Token[]): HeadingToken[] {
 
 export function headingIdPlugin(md: MarkdownIt) {
   md.core.ruler.push('heading_ids', (state) => {
-    const used = new Set<string>(state.env?.takenIds ?? [])
+    const unique = uniqueIds(state.env?.takenIds)
     const headings = headingTokens(state.tokens)
     for (const { open } of headings) {
       const authored = open.attrGet('id')
-      if (authored) open.attrSet('id', deduplicateId(authored, used))
+      if (authored) open.attrSet('id', unique(authored))
     }
     for (const { open, text } of headings) {
       if (open.attrGet('id')) continue
       const slug = slugify(text)
-      if (slug) open.attrSet('id', deduplicateId(slug, used))
+      if (slug) open.attrSet('id', unique(slug))
     }
     return true
   })

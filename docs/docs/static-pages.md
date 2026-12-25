@@ -30,6 +30,7 @@ its settings:
 | `images`   | `(path) => src \| undefined`         | resolve every image yourself, instead of `assets` |
 | `links`    | `{ file, wiki, heading }`            | turn `.md` links and wikilinks into routes        |
 | `renderer` | a [custom renderer](fences.md)       | render with your own fences                       |
+| `lead`     | `({ h1, headings }) => html`         | HTML after the page's own h1, or first            |
 | `ids`      | an `idScope()`                       | share ids with a page you render this one into    |
 
 With no options it returns what `renderToHtml` does.
@@ -39,8 +40,10 @@ With no options it returns what `renderToHtml` does.
 - `html` is the page.
 - `searchHtml` is `html` with each example showing only its output, for a
   search index.
-- `headings` lists the linked headings as `{ level, id, text, html }`: `text`
-  is plain, as `extractToc` gives it, and `html` the same text escaped.
+- `headings` lists the page's own headings, with or without anchors, as
+  `{ level, id, text, html }`: `text` is plain, as `extractToc` gives it, and
+  `html` the same text escaped. `levels` picks which.
+- `h1` is the plain text of the page's own first h1.
 - `broken` lists every link, embed and image that did not resolve, and every
   section embed whose heading the note lacks.
 

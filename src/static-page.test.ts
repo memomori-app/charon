@@ -18,7 +18,7 @@ const source = [
 test('with no options a static page is exactly what the parser renders', async () => {
   const page = await renderStaticPage(source)
   expect(page.html).toBe(await renderToHtml(source))
-  expect(page.headings).toEqual([])
+  expect(page.headings.map(({ id }) => id)).toEqual(['try-it'])
 })
 
 test('each option turns on one module, and examples fill like the page around them', async () => {

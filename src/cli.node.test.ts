@@ -169,3 +169,32 @@ test('charon build, which moved to Elysium, says where it went', async () => {
       'charon: docs sites moved to Elysium; run npx @memomori-app/elysium build\n',
   })
 })
+
+const withExample =
+  '## A\n\n```example\n# Ex title\n\n## Ex part\n```\n\n## B\n\n## C'
+test('the contents list stands outside every example', async () => {
+  const html = (await run(['--examples', '--contents'], withExample)).stdout
+  expect(html.indexOf('<nav')).toBeLessThan(html.indexOf('charon-example'))
+})
+test('the contents list names the same headings with and without anchors', async () => {
+  const names = (html: string) =>
+    Array.from(
+      html.match(/<nav[\s\S]*?<\/nav>/)![0].matchAll(/href="#([^"]*)"/g),
+      (m) => m[1],
+    )
+  expect(
+    names((await run(['--examples', '--contents'], withExample)).stdout),
+  ).toEqual(
+    names(
+      (await run(['--examples', '--contents', '--headings'], withExample))
+        .stdout,
+    ),
+  )
+})
+test('a page without an h1 of its own shows its title', async () => {
+  const { stdout: html } = await run(
+    ['--page', '--examples'],
+    '---\ntitle: Mine\n---\n' + withExample,
+  )
+  expect(html).toContain('<h1>Mine</h1>')
+})

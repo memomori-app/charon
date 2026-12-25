@@ -13,7 +13,6 @@ import { escapeHtml } from './escape-html.ts'
 import { contentsHtml } from './contents.ts'
 import { frontmatterFields, textField } from './frontmatter.ts'
 import { CONTENT_CLASS, decodePath } from './syntax.ts'
-import { headingText, linkHeadings, type Heading } from './heading-links.ts'
 import {
   assetFolder,
   mathFonts,
@@ -81,15 +80,6 @@ function pageFields(markdown: string): PageFields {
   }
 }
 
-const H1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/
-
-function h1Text(html: string): string | undefined {
-  const heading = html.match(H1)?.[1]
-  return (
-    (heading !== undefined && escapeHtml(headingText(heading))) || undefined
-  )
-}
-
 function page(
   html: string,
   {
@@ -128,19 +118,6 @@ function inlineMath(): string {
     (name) =>
       `data:font/woff2;base64,${Buffer.from(fonts[name]!).toString('base64')}`,
   )
-}
-
-function withContents(
-  html: string,
-  headings: Heading[],
-  label: string | undefined,
-): string {
-  const inline = contentsHtml(headings, { label })
-  if (!inline) return html
-  const end = html.indexOf('</h1>')
-  if (end < 0) return `${inline}\n${html}`
-  const at = end + '</h1>'.length
-  return `${html.slice(0, at)}\n${inline}${html.slice(at)}`
 }
 
 export async function main(argv: string[], io: CliIo): Promise<number> {
@@ -216,34 +193,38 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
       if (found !== undefined || raw.startsWith('/')) return found ?? raw
       return existsSync(join(from, decodePath(raw))) ? raw : undefined
     }
+    const fields = pageFields(markdown)
+    const named =
+      values.title === undefined ? fields.title : values.title.trim()
+    const contents = values.contents || values['contents-label'] !== undefined
+    if (contents) modules.push('contents.css')
+    render.lead = ({ h1, headings }) =>
+      [
+        values.page && named && h1 === undefined
+          ? `<h1>${escapeHtml(named)}</h1>`
+          : '',
+        contents
+          ? contentsHtml(headings, { label: values['contents-label'] })
+          : '',
+      ]
+        .filter(Boolean)
+        .join('\n')
     const rendered = await renderStaticPage(markdown, render)
     const { broken } = rendered
     if (broken.length)
       throw new CharonError(
         broken.map((problem) => `broken ${problem}`).join('\n'),
       )
-    let { html } = rendered
-    const fields = pageFields(markdown)
-    const named =
-      values.title === undefined ? fields.title : values.title.trim()
-    if (values.page && named && !H1.test(html))
-      html = `<h1>${escapeHtml(named)}</h1>\n${html}`
-    if (values.contents || values['contents-label'] !== undefined) {
-      html = withContents(
-        html,
-        render.headings ? rendered.headings : linkHeadings(html).headings,
-        values['contents-label'],
-      )
-      modules.push('contents.css')
-    }
+    const { html, h1 } = rendered
     const result = values.page
       ? page(
           html,
           {
-            title: named
-              ? escapeHtml(named)
-              : (h1Text(html) ??
-                escapeHtml(file ? basename(file, extname(file)) : 'Document')),
+            title: escapeHtml(
+              named ||
+                h1 ||
+                (file ? basename(file, extname(file)) : 'Document'),
+            ),
             lang: values.lang ?? fields.lang ?? 'en',
             description: fields.description,
           },

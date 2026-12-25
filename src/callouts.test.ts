@@ -36,3 +36,15 @@ test('callouts nest, and a quote without a marker stays a quote', async () => {
     '<blockquote>\n<p>Plain quote</p>\n</blockquote>',
   )
 })
+
+test('emphasis over the title line break closes in the title and reopens in the body', async () => {
+  const html = await renderToHtml('> [!note] **a\n> b** c')
+  expect(html).toContain('<strong>a</strong></p>')
+  expect(html).toContain('<strong>b</strong> c')
+})
+
+test('a kind named like an Object member is a plain callout', async () => {
+  expect(await renderToHtml('> [!constructor] a')).toContain(
+    'class="callout callout-info"',
+  )
+})

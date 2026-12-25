@@ -3,35 +3,37 @@ import type Token from 'markdown-it/lib/token.mjs'
 
 const MARKER_RE = /^\[!([a-z][\w-]*)\]([+-]?)[ \t]*/i
 
-const TONES: Record<string, string> = {
-  note: 'info',
-  info: 'info',
-  todo: 'info',
-  abstract: 'info',
-  summary: 'info',
-  tldr: 'info',
-  tip: 'tip',
-  hint: 'tip',
-  success: 'tip',
-  check: 'tip',
-  done: 'tip',
-  important: 'important',
-  example: 'important',
-  question: 'warning',
-  help: 'warning',
-  faq: 'warning',
-  warning: 'warning',
-  caution: 'warning',
-  attention: 'warning',
-  failure: 'danger',
-  fail: 'danger',
-  missing: 'danger',
-  danger: 'danger',
-  error: 'danger',
-  bug: 'danger',
-  quote: 'quote',
-  cite: 'quote',
-}
+const TONES = new Map(
+  Object.entries({
+    note: 'info',
+    info: 'info',
+    todo: 'info',
+    abstract: 'info',
+    summary: 'info',
+    tldr: 'info',
+    tip: 'tip',
+    hint: 'tip',
+    success: 'tip',
+    check: 'tip',
+    done: 'tip',
+    important: 'important',
+    example: 'important',
+    question: 'warning',
+    help: 'warning',
+    faq: 'warning',
+    warning: 'warning',
+    caution: 'warning',
+    attention: 'warning',
+    failure: 'danger',
+    fail: 'danger',
+    missing: 'danger',
+    danger: 'danger',
+    error: 'danger',
+    bug: 'danger',
+    quote: 'quote',
+    cite: 'quote',
+  }),
+)
 
 function titleOf(kind: string): string {
   const words = kind.replace(/[-_]+/g, ' ')
@@ -45,6 +47,37 @@ function closeOf(tokens: Token[], open: number): number {
     if (depth === 0) return i
   }
   return -1
+}
+
+function splitAtBreak(
+  children: Token[],
+  TokenClass: typeof Token,
+): { title: Token[]; body: Token[] } {
+  const open: Token[] = []
+  for (const [at, child] of children.entries()) {
+    if (child.nesting === 1) open.push(child)
+    else if (child.nesting === -1) open.pop()
+    if (child.type !== 'softbreak' && child.type !== 'hardbreak') continue
+    const copy = (token: Token, type: string, nesting: 1 | -1) =>
+      Object.assign(new TokenClass(type, token.tag, nesting), {
+        level: token.level,
+        markup: token.markup,
+      })
+    const closed = open.map((token) =>
+      copy(token, token.type.replace(/_open$/, '_close'), -1),
+    )
+    const reopened = open.map((token) =>
+      Object.assign(copy(token, token.type, 1), {
+        attrs: token.attrs?.map(([name, value]) => [name, value]) ?? null,
+        meta: token.meta,
+      }),
+    )
+    return {
+      title: [...children.slice(0, at), ...closed.reverse()],
+      body: [...reopened, ...children.slice(at + 1)],
+    }
+  }
+  return { title: children, body: [] }
 }
 
 function retag(token: Token, type: string, tag: string) {
@@ -82,7 +115,7 @@ export function calloutPlugin(md: MarkdownIt) {
       if (!first || !marker) continue
 
       const kind = marker[1]!.toLowerCase()
-      quote.attrJoin('class', `callout callout-${TONES[kind] ?? 'info'}`)
+      quote.attrJoin('class', `callout callout-${TONES.get(kind) ?? 'info'}`)
       quote.attrSet('data-callout', kind)
       open.attrJoin('class', 'callout-title')
       if (marker[2]) {
@@ -93,11 +126,7 @@ export function calloutPlugin(md: MarkdownIt) {
         if (marker[2] === '+') quote.attrSet('open', '')
       }
 
-      const split = children.findIndex(
-        (child) => child.type === 'softbreak' || child.type === 'hardbreak',
-      )
-      const title = split < 0 ? children : children.slice(0, split)
-      const body = split < 0 ? [] : children.slice(split + 1)
+      const { title, body } = splitAtBreak(children, state.Token)
       first.content = first.content.slice(marker[0].length)
       if (
         title.every((child) => child.type === 'text' && !child.content.trim())

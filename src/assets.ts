@@ -6,6 +6,8 @@ import {
   replaceOpeningTags,
   type Rewritten,
 } from './html.ts'
+import { idScope, type IdScope } from './ids.ts'
+import { linkOwnPlaces } from './links.ts'
 import { defaultRenderer, type Renderer } from './parser.ts'
 import {
   BLOB_PATH_ATTR,
@@ -73,17 +75,23 @@ function besideNote(html: string, name: string, folder: AssetFolder): string {
   })
 }
 
-export type EmbedOptions = { renderer?: Renderer }
+export type EmbedOptions = {
+  renderer?: Renderer
+  /** The ids of the page; read from `html` when left out. */
+  ids?: IdScope
+}
 
 export function fillEmbeds(
   html: string,
   folder: AssetFolder,
-  { renderer = defaultRenderer }: EmbedOptions = {},
+  { renderer = defaultRenderer, ids }: EmbedOptions = {},
 ): Promise<Rewritten> {
-  const taken = new Set(
-    Array.from(html.matchAll(/\sid="([^"]*)"/g), (m) => m[1]!),
-  )
-  return fillWithin(html, folder, renderer, [], taken)
+  if (!ids) {
+    ids = idScope()
+    ids.footnotes()
+    ids.takeFrom(html)
+  }
+  return fillWithin(html, folder, renderer, [], ids)
 }
 
 async function fillWithin(
@@ -91,7 +99,7 @@ async function fillWithin(
   folder: AssetFolder,
   renderer: Renderer,
   within: string[],
-  taken: Set<string>,
+  ids: IdScope,
 ): Promise<Rewritten> {
   const broken: string[] = []
   const filled = await replaceEmptyElements(
@@ -134,14 +142,14 @@ async function fillWithin(
         broken.push(`![[${id}]]`)
         return undefined
       }
-      const rendered = await renderer.render(part, { takenIds: taken })
-      for (const [, id] of rendered.matchAll(/\sid="([^"]*)"/g)) taken.add(id!)
+      const rendered = linkOwnPlaces(await renderer.render(part, { ids }))
+      ids.takeFrom(rendered)
       const inner = await fillWithin(
         besideNote(rendered, file, folder),
         folder,
         renderer,
         [...within, file],
-        taken,
+        ids,
       )
       broken.push(...inner.broken)
       return `<div class="${EMBED_NOTE_CLASS}">${inner.html}</div>`

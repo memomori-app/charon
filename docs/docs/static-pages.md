@@ -30,6 +30,7 @@ its settings:
 | `images`   | `(path) => src \| undefined`         | resolve every image yourself, instead of `assets` |
 | `links`    | `{ file, wiki, heading }`            | turn `.md` links and wikilinks into routes        |
 | `renderer` | a [custom renderer](fences.md)       | render with your own fences                       |
+| `ids`      | an `idScope()`                       | share ids with a page you render this one into    |
 
 With no options it returns what `renderToHtml` does.
 
@@ -142,6 +143,8 @@ const page = insertExamples(await fill(html), slots, (i) => parts[i])
   `fillImagesWith` for anything else.
 - `diagramDrawer` returns a function that turns each `.mermaid` block into SVG.
   One drawer numbers ids across all its calls, so use one per page.
+- `idScope()` from `@memomori-app/charon/ids` keeps the ids of one page apart.
+  Pass the same `{ ids }` to each `renderToHtml` and to `fillEmbeds`.
 - `resolveLinks(html, { file, wiki, heading })` from
   `@memomori-app/charon/links` does what the `links` option does.
 

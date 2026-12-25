@@ -1,6 +1,8 @@
 import type MarkdownIt from 'markdown-it'
 import type Token from 'markdown-it/lib/token.mjs'
+import { uniqueIds, type IdScope } from './ids.ts'
 import { mathSource } from './math.ts'
+import { decodePath } from './syntax.ts'
 
 export function slugify(text: string): string {
   return text
@@ -9,24 +11,6 @@ export function slugify(text: string): string {
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '')
-}
-
-export function uniqueIds(
-  taken: Iterable<string> = [],
-): (id: string) => string {
-  const used = new Set(taken)
-  const next = new Map<string, number>()
-  return (id) => {
-    let unique = id
-    if (used.has(id)) {
-      let i = next.get(id) ?? 1
-      while (used.has(`${id}-${i}`)) i++
-      next.set(id, i + 1)
-      unique = `${id}-${i}`
-    }
-    used.add(unique)
-    return unique
-  }
 }
 
 function wordsOf(token: Token): string {
@@ -79,23 +63,40 @@ export function headingTokens(tokens: readonly Token[]): HeadingToken[] {
   return found
 }
 
+/**
+ * Gives headings and block anchors their ids. Links to them within the note
+ * follow, when the page around it had an id already.
+ */
 export function headingIdPlugin(md: MarkdownIt) {
   md.core.ruler.push('heading_ids', (state) => {
-    const unique = uniqueIds(state.env?.takenIds)
+    const alone = uniqueIds()
+    const scope: IdScope | undefined = state.env?.ids
+    const moved = new Map<string, string>()
+    const claim = (token: Token, id: string) => {
+      const own = alone.unique(id)
+      const given = scope ? scope.unique(id) : own
+      if (given !== own) moved.set(own, given)
+      token.attrSet('id', given)
+    }
+    const inline = state.tokens.flatMap(({ children }) => children ?? [])
     const headings = headingTokens(state.tokens)
     for (const { open } of headings) {
       const authored = open.attrGet('id')
-      if (authored) open.attrSet('id', unique(authored))
+      if (authored) claim(open, authored)
     }
-    for (const token of state.tokens)
-      for (const anchor of [token, ...(token.children ?? [])])
-        if (anchor.type === 'block_anchor')
-          anchor.attrSet('id', unique(`^${anchor.meta.id}`))
+    for (const token of [...state.tokens, ...inline])
+      if (token.type === 'block_anchor') claim(token, `^${token.meta.id}`)
     for (const { open, text } of headings) {
       if (open.attrGet('id')) continue
       const slug = slugify(text)
-      if (slug) open.attrSet('id', unique(slug))
+      if (slug) claim(open, slug)
     }
-    return true
+    if (!moved.size) return
+    for (const token of inline) {
+      const href = token.type === 'link_open' ? token.attrGet('href') : null
+      if (!href?.startsWith('#')) continue
+      const id = moved.get(decodePath(href.slice(1)))
+      if (id !== undefined) token.attrSet('href', `#${id}`)
+    }
   })
 }

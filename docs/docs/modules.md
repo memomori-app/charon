@@ -37,6 +37,7 @@ description: Every import path in the package and what it holds.
 | `assets`        | fill embeds and images from a folder of files      |
 | `diagrams`      | draw `.mermaid` blocks as inline SVG with pele     |
 | `links`         | resolve `.md` links and wikilinks to routes        |
+| `ids`           | ids no two notes on a page share                   |
 | `contents`      | the "On this page" list that goes after the h1     |
 
 ## Browser

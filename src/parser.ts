@@ -128,7 +128,10 @@ export function createRenderer(options: MarkdownOptions = {}): Renderer {
     async render(source, renderOptions = {}) {
       const body = stripFrontmatter(normalizeNewlines(source))
       const md = await instance()
-      const html = md.render(body, { ...renderOptions })
+      const html = md.render(body, {
+        ...renderOptions,
+        docId: renderOptions.ids?.footnotes(),
+      })
       return html.endsWith('\n') ? html.slice(0, -1) : html
     },
   }

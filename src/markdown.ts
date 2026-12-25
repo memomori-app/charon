@@ -15,6 +15,7 @@ import { quickEmoji } from './emoji.ts'
 import { examplePlugin, type ExampleSlots } from './example-syntax.ts'
 import { stripFrontmatter } from './frontmatter.ts'
 import { headingIdPlugin } from './headings.ts'
+import type { IdScope } from './ids.ts'
 import { mathFences, mathSyntax } from './math.ts'
 import type { Fences } from './render-code.ts'
 import { refPlugin } from './refs.ts'
@@ -24,8 +25,8 @@ export type MarkdownOptions = { fences?: Fences; math?: boolean }
 
 export type RenderOptions = {
   sourceLines?: boolean
-  /** Ids the surrounding page already uses, which headings must not take. */
-  takenIds?: ReadonlySet<string>
+  /** The ids of the page this note is rendered into. */
+  ids?: IdScope
   /** Collects the page's `example` fences and leaves a slot for each. */
   examples?: ExampleSlots
 }

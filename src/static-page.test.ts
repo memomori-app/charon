@@ -100,3 +100,35 @@ test('static pages resolve embeds and images from an async asset folder', async 
   expect(html).toContain('<img alt="Alt" src="/a/pic.png">')
   expect(html).toContain('Async note.')
 })
+
+const ids = (html: string) =>
+  Array.from(html.matchAll(/\sid="([^"]*)"/g), (match) => match[1]!)
+
+test('a page, its examples and its embeds share no id', async () => {
+  const example = '```example\n## Setup\n\nx[^1] ^b\n\n[^1]: y\n```'
+  const { html } = await renderStaticPage(
+    `## Setup\n\na[^1] ^b\n\n${example}\n\n${example}\n\n![[n]]\n\n[^1]: page`,
+    {
+      examples: true,
+      assets: notesFolder({ 'n.md': '## Setup\n\nb[^1] ^b\n\n[^1]: note' }),
+    },
+  )
+  expect(new Set(ids(html)).size).toBe(ids(html).length)
+  expect(ids(html).filter((id) => id.startsWith('setup'))).toHaveLength(4)
+})
+
+test('a link to a place in its own note finds it, on the page or in an embed', async () => {
+  const note = '## Setup\n\nx ^b\n\n[[#Setup]] [[#^b]] [y](#setup)'
+  const { html } = await renderStaticPage(`![[n]]\n\n${note}`, {
+    assets: notesFolder({ 'n.md': note }),
+    links: { wiki: () => undefined },
+  })
+  expect(html.match(/href="#[^"]*"/g)).toEqual([
+    'href="#setup-1"',
+    'href="#^b-1"',
+    'href="#setup-1"',
+    'href="#setup"',
+    'href="#^b"',
+    'href="#setup"',
+  ])
+})

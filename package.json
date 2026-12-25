@@ -32,6 +32,7 @@
     "./geojson-map": "./src/geojson-map.ts",
     "./heading-links": "./src/heading-links.ts",
     "./html": "./src/html.ts",
+    "./ids": "./src/ids.ts",
     "./links": "./src/links.ts",
     "./map-style": "./src/map-style.ts",
     "./node": "./src/node.ts",
@@ -127,6 +128,10 @@
       "./html": {
         "types": "./dist/html.d.ts",
         "default": "./dist/html.js"
+      },
+      "./ids": {
+        "types": "./dist/ids.d.ts",
+        "default": "./dist/ids.js"
       },
       "./links": {
         "types": "./dist/links.d.ts",

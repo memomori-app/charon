@@ -107,3 +107,29 @@ test('a button with data-copy copies that text', async () => {
   await vi.waitFor(() => expect(copied).toEqual(['npm install x']))
   stop()
 })
+
+test.each(['allow', 'deny'])(
+  'a copy that ends after stop changes nothing: %s',
+  async (answer) => {
+    let settle!: { resolve: () => void; reject: (error: Error) => void }
+    const pending = new Promise<void>(
+      (resolve, reject) => (settle = { resolve, reject }),
+    )
+    const spy = vi
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockReturnValue(pending)
+    const root = document.createElement('div')
+    root.innerHTML = '<button data-copy="x" aria-label="Copy"></button>'
+    const button = root.querySelector('button')!
+    const onError = vi.fn()
+    const stop = copyButtons(root, { onError })
+    button.click()
+    stop()
+    if (answer === 'allow') settle.resolve()
+    else settle.reject(new Error('no'))
+    await new Promise((done) => setTimeout(done, 5))
+    spy.mockRestore()
+    expect(button.getAttribute('aria-label')).toBe('Copy')
+    expect(onError).not.toHaveBeenCalled()
+  },
+)

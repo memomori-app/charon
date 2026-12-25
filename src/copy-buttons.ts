@@ -19,6 +19,8 @@ export function copyButtons(
   root: ParentNode & EventTarget = document,
   { copiedLabel = 'Copied', duration = 2000, onError }: CopyButtonOptions = {},
 ): () => void {
+  const controller = new AbortController()
+  const { signal } = controller
   const onClick = async (event: Event) => {
     const button =
       event.target instanceof Element
@@ -36,13 +38,13 @@ export function copyButtons(
     try {
       await navigator.clipboard.writeText(text)
     } catch (error) {
-      onError?.(error)
+      if (!signal.aborted) onError?.(error)
       return
     }
-    showCheck(button, copiedLabel, duration)
+    if (!signal.aborted) showCheck(button, copiedLabel, duration)
   }
-  root.addEventListener('click', onClick)
-  return () => root.removeEventListener('click', onClick)
+  root.addEventListener('click', onClick, { signal })
+  return () => controller.abort()
 }
 
 type Check = { label: string | null; timer: ReturnType<typeof setTimeout> }

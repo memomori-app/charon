@@ -1,4 +1,6 @@
 import { expect, test } from 'vitest'
+import { createSyntax } from './markdown.ts'
+import { mathRendering } from './math.ts'
 import { createRenderer, renderToHtml } from './parser.ts'
 import { extractToc } from './toc.ts'
 
@@ -125,4 +127,18 @@ test('a dollar in an attribute is no math', async () => {
   expect(await renderToHtml('a <span title="$5">b</span> c$ d')).not.toContain(
     'katex',
   )
+})
+
+test('a formula is drawn once, however often its note renders', () => {
+  const drawn: string[] = []
+  const md = createSyntax()
+  mathRendering(md, {
+    renderToString: (latex, { displayMode }) => {
+      drawn.push(latex)
+      return `${displayMode ? 'block' : 'inline'} ${latex}`
+    },
+  })
+  const first = md.render('$a$ and $b$\n\n$$a$$')
+  expect(md.render('$a$ and $b$\n\n$$a$$')).toBe(first)
+  expect(drawn).toEqual(['a', 'b', 'a'])
 })

@@ -245,9 +245,28 @@ export type Katex = {
 
 const DISPLAY_ENVIRONMENT_RE = /\\begin\{(align|equation|gather|cd|alignat)\}/i
 
+const DRAWN_LENGTH = 2_000_000
+
 export function mathRendering(md: MarkdownIt, katex: Katex) {
-  const draw = (latex: string, displayMode: boolean) =>
-    katex.renderToString(latex, { displayMode, throwOnError: true })
+  let recent = new Map<string, string>()
+  let older = new Map<string, string>()
+  let length = 0
+  const draw = (latex: string, displayMode: boolean) => {
+    const key = `${displayMode}${latex}`
+    const kept = recent.get(key)
+    if (kept !== undefined) return kept
+    const html =
+      older.get(key) ??
+      katex.renderToString(latex, { displayMode, throwOnError: true })
+    if (length > DRAWN_LENGTH) {
+      older = recent
+      recent = new Map()
+      length = 0
+    }
+    recent.set(key, html)
+    length += html.length
+    return html
+  }
   const block = (latex: string) => {
     try {
       return `<p class="katex-block">${draw(latex, true)}</p>\n`

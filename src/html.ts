@@ -6,23 +6,10 @@ export { escapeHtml }
 const ATTRIBUTES = `(?:"[^"]*"|'[^']*'|[^'">])*`
 const ATTRIBUTE_RE =
   /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g
-const IGNORED_RE =
-  /<!--[\s\S]*?-->|<(script|style|textarea)\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/\1\s*>/gi
+const IGNORED = `(?<ignored><!--[\\s\\S]*?-->|<(?<raw>script|style|textarea)\\b${ATTRIBUTES}>[\\s\\S]*?<\\/\\k<raw>\\s*>)`
 
-type Span = readonly [number, number]
-
-function ignoredSpans(html: string): Span[] {
-  if (!html.includes('<!--') && !/<(?:script|style|textarea)\b/i.test(html))
-    return []
-  return [...html.matchAll(IGNORED_RE)].map((match) => [
-    match.index,
-    match.index + match[0].length,
-  ])
-}
-
-function isIgnored(spans: readonly Span[], at: number): boolean {
-  return spans.some(([start, end]) => at >= start && at < end)
-}
+const outsideIgnored = (pattern: string) =>
+  new RegExp(`${IGNORED}|${pattern}`, 'gi')
 
 export type Attributes = Record<string, string>
 
@@ -57,17 +44,20 @@ export type Element = {
 }
 
 function find(html: string, tags: string, inner: string): Element[] {
-  const ignored = ignoredSpans(html)
-  const re = new RegExp(`<(${tags})\\b(${ATTRIBUTES})>(${inner})<\\/\\1>`, 'gi')
-  return [...html.matchAll(re)]
-    .filter((match) => !isIgnored(ignored, match.index))
-    .map((match) => ({
-      tag: match[1]!.toLowerCase(),
-      attributes: attributesOf(match[2]!),
-      inner: match[3]!,
+  const re = outsideIgnored(
+    `<(?<tag>${tags})\\b(?<attributes>${ATTRIBUTES})>(?<inner>${inner})<\\/\\k<tag>>`,
+  )
+  return [...html.matchAll(re)].flatMap((match) => {
+    const { ignored, tag, attributes, inner } = match.groups!
+    if (ignored !== undefined) return []
+    return {
+      tag: tag!.toLowerCase(),
+      attributes: attributesOf(attributes!),
+      inner: inner!,
       whole: match[0],
       index: match.index,
-    }))
+    }
+  })
 }
 
 function splice(
@@ -118,14 +108,14 @@ export function replaceOpeningTags(
     whole: string,
   ) => string | undefined,
 ): string {
-  const ignored = ignoredSpans(html)
-  return html.replace(
-    new RegExp(`<(${tags})\\b(${ATTRIBUTES})>`, 'gi'),
-    (whole, tag: string, text: string, offset: number) =>
-      isIgnored(ignored, offset)
-        ? whole
-        : (replace(tag.toLowerCase(), attributesOf(text), whole) ?? whole),
-  )
+  const re = outsideIgnored(`<(?<tag>${tags})\\b(?<attributes>${ATTRIBUTES})>`)
+  return html.replace(re, (whole: string, ...rest) => {
+    const { ignored, tag, attributes } = rest.at(-1) as Record<string, string>
+    if (ignored !== undefined) return whole
+    return (
+      replace(tag!.toLowerCase(), attributesOf(attributes!), whole) ?? whole
+    )
+  })
 }
 
 export function openingTag(tag: string, attributes: Attributes): string {
@@ -145,22 +135,21 @@ export function replaceNested(
   select: (attributes: Attributes) => boolean,
   replace: (element: Element) => string,
 ): string {
-  const ignored = ignoredSpans(html)
-  const tags = new RegExp(`<(/?)${tag}\\b(${ATTRIBUTES})>`, 'gi')
+  const tags = outsideIgnored(
+    `<(?<slash>/?)${tag}\\b(?<attributes>${ATTRIBUTES})>`,
+  )
   let result = ''
   let at = 0
   for (let open = tags.exec(html); open; open = tags.exec(html)) {
-    if (
-      open[1] ||
-      isIgnored(ignored, open.index) ||
-      !select(attributesOf(open[2]!))
-    )
-      continue
+    const { ignored, slash, attributes: written } = open.groups!
+    if (ignored !== undefined || slash) continue
+    const attributes = attributesOf(written!)
+    if (!select(attributes)) continue
     let depth = 1
     let close: RegExpExecArray | null = null
     while (depth > 0 && (close = tags.exec(html))) {
-      if (isIgnored(ignored, close.index)) continue
-      depth += close[1] ? -1 : 1
+      if (close.groups!.ignored !== undefined) continue
+      depth += close.groups!.slash ? -1 : 1
     }
     if (!close) break
     const end = close.index + close[0].length
@@ -168,7 +157,7 @@ export function replaceNested(
       html.slice(at, open.index) +
       replace({
         tag: tag.toLowerCase(),
-        attributes: attributesOf(open[2]!),
+        attributes,
         inner: html.slice(open.index + open[0].length, close.index),
         whole: html.slice(open.index, end),
         index: open.index,

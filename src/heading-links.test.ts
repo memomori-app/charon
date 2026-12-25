@@ -49,3 +49,13 @@ test('rewriting a heading keeps the meaning of every attribute, named entities i
     .querySelector('h2')!
   expect(heading.title).toBe('café © &')
 })
+
+test('a tag named in a comment does not swallow the next heading', async () => {
+  const html = await renderToHtml(
+    '<!-- put an <h2> here -->\n\n## One\n\n## Two',
+  )
+  expect(linkHeadings(html).headings.map(({ text }) => text)).toEqual([
+    'One',
+    'Two',
+  ])
+})

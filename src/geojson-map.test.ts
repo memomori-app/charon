@@ -94,3 +94,20 @@ test('a tile that fails after the style loads is no style error', async () => {
     .toBeGreaterThan(0)
   expect(styleErrors).toEqual([])
 })
+
+test('a click before the style loads is no style error', async () => {
+  let failed = 0
+  const { map, load } = draw(frame(), offline, () => failed++)
+  const canvas = map.getCanvas()
+  const { left, top } = canvas.getBoundingClientRect()
+  for (const type of ['mousedown', 'mouseup', 'click'])
+    canvas.dispatchEvent(
+      new MouseEvent(type, {
+        bubbles: true,
+        clientX: left + 20,
+        clientY: top + 20,
+      }),
+    )
+  await load
+  expect(failed).toBe(0)
+})

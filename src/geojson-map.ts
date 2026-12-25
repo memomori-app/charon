@@ -49,8 +49,13 @@ export function drawGeojsonMap(
   map.once('style.load', () => map.off('error', styleFailed))
   map.on('load', () => {
     addFeatureLayers(map, collection, featureColor(container))
+    showProperties(map)
     options.onLoad?.(map)
   })
+  return map
+}
+
+function showProperties(map: GeojsonMap) {
   map.on('click', (event) => {
     const feature = map.queryRenderedFeatures(event.point, {
       layers: LAYERS,
@@ -70,7 +75,6 @@ export function drawGeojsonMap(
       map.getCanvas().style.cursor = ''
     })
   }
-  return map
 }
 
 export function setGeojson(map: GeojsonMap, collection: FeatureCollection) {

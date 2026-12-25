@@ -56,12 +56,9 @@ const inlineDollar: InlineRule = (state, silent) => {
   const { src } = state
   const at = state.pos
   if (src[at] !== '$') return false
-  const last = state.tokens.at(-1)
-  if (last?.type === 'html_inline' && /^<\w+.+[^/]>$/.test(last.content))
-    return false
   if (!canOpenDollar(src, at)) return skip(state, silent, '$', at + 1)
   const start = at + 1
-  const close = unescapedFrom(src, start, '$')
+  const close = unescapedFrom(src.slice(0, state.posMax), start, '$')
   if (close < 0) return skip(state, silent, '$', start)
   if (close === start) return skip(state, silent, '$$', start + 1)
   if (!canCloseDollar(src, close)) return skip(state, silent, '$', start)
@@ -80,7 +77,7 @@ const inlineDoubleDollar: InlineRule = (state, silent) => {
   if (!src.startsWith('$$', at)) return false
   if (!isDoubleDollar(src, at)) return skip(state, silent, '$$', at + 2)
   const start = at + 2
-  const close = unescapedFrom(src, start, '$$')
+  const close = unescapedFrom(src.slice(0, state.posMax), start, '$$')
   if (close < 0) return skip(state, silent, '$$', start)
   if (close === start) return skip(state, silent, '$$$$', start + 2)
   if (!isDoubleDollar(src, close)) return skip(state, silent, '$$', start)
@@ -94,46 +91,55 @@ const inlineDoubleDollar: InlineRule = (state, silent) => {
   return true
 }
 
+type BlockState = Parameters<BlockRule>[0]
+
+const lineStart = (state: BlockState, line: number) =>
+  state.bMarks[line]! + state.tShift[line]!
+
+function findClose(
+  state: BlockState,
+  startLine: number,
+  endLine: number,
+): { line: number; at: number } | undefined {
+  for (let line = startLine; line < endLine; line++) {
+    const opening = line === startLine
+    const outside =
+      !opening && !state.isEmpty(line) && state.sCount[line]! < state.blkIndent
+    if (outside) return undefined
+    const from = lineStart(state, line) + (opening ? 2 : 0)
+    const text = state.src.slice(from, state.eMarks[line]).trimEnd()
+    const at = unescapedFrom(text, 0, '$$')
+    if (at >= 0)
+      return at === text.length - 2 ? { line, at: from + at } : undefined
+  }
+  return undefined
+}
+
 const blockDoubleDollar: BlockRule = (state, startLine, endLine, silent) => {
-  const begin = state.bMarks[startLine]! + state.tShift[startLine]!
-  const max = state.eMarks[startLine]!
-  if (begin + 2 > max || !state.src.startsWith('$$', begin)) return false
-  let firstLine = state.src.slice(begin + 2, max)
-  const closes = [...firstLine.matchAll(/\$\$/g)]
-  let found = false
-  if (closes.length === 1 && closes[0]!.index === firstLine.length - 2) {
-    firstLine = firstLine.trim().slice(0, -2)
-    found = true
-  } else if (closes.length > 1) return false
+  const begin = lineStart(state, startLine)
+  if (!state.src.startsWith('$$', begin)) return false
+  const close = findClose(state, startLine, endLine)
+  if (!close) return false
   if (silent) return true
 
-  let next = startLine
-  let lastLine = ''
-  while (!found) {
-    next++
-    if (next >= endLine) break
-    const from = state.bMarks[next]! + state.tShift[next]!
-    const to = state.eMarks[next]!
-    if (from < to && state.tShift[next]! < state.blkIndent) break
-    const text = state.src.slice(from, to).trim()
-    if (text.endsWith('$$')) {
-      lastLine = state.src.slice(from, state.src.slice(0, to).lastIndexOf('$$'))
-      found = true
-    } else if (text.includes('$$')) {
-      lastLine = state.src.slice(
-        from,
-        state.src.slice(0, to).trim().indexOf('$$'),
-      )
-      found = true
-    }
-  }
-  state.line = next + 1
   const token = state.push('math_block', 'math', 0)
   token.block = true
-  token.content =
-    (firstLine.trim() ? `${firstLine}\n` : '') +
-    state.getLines(startLine + 1, next, state.tShift[startLine]!, true) +
-    (lastLine.trim() ? lastLine : '')
+  if (close.line === startLine) {
+    token.content = state.src.slice(begin + 2, close.at)
+  } else {
+    const first = state.src.slice(begin + 2, state.eMarks[startLine])
+    const last = state.src.slice(lineStart(state, close.line), close.at)
+    token.content =
+      (first.trim() ? `${first}\n` : '') +
+      state.getLines(
+        startLine + 1,
+        close.line,
+        state.tShift[startLine]!,
+        true,
+      ) +
+      (last.trim() ? last : '')
+  }
+  state.line = close.line + 1
   token.map = [startLine, state.line]
   token.markup = '$$'
   return true

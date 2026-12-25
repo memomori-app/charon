@@ -122,13 +122,13 @@ describe('refs', () => {
   describe('block ids', () => {
     test('a trailing id becomes an anchor and leaves the text', () => {
       expect(render('Some paragraph text. ^block-id')).toBe(
-        '<p>Some paragraph text. <span class="block-anchor" data-block-id="block-id"></span></p>\n',
+        '<p>Some paragraph text. <span class="block-anchor" data-block-id="block-id" id="^block-id"></span></p>\n',
       )
     })
 
     test('an id on a line of its own becomes an anchor of its own', () => {
       expect(render('^my-list')).toBe(
-        '<div class="block-anchor" data-block-id="my-list"></div>\n',
+        '<div class="block-anchor" data-block-id="my-list" id="^my-list"></div>\n',
       )
     })
 

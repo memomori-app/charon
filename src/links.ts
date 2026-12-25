@@ -43,11 +43,12 @@ function headingIds(html: string): Map<string, string> {
 export function resolveLinks(html: string, resolver: LinkResolver): Rewritten {
   const broken: string[] = []
   let here: Map<string, string> | undefined
-  const fragmentOf = (target: WikiTarget): string => {
-    if (target.subpath?.kind !== 'heading') return ''
-    const heading = target.subpath.headings.at(-1)!
-    const id = target.path
-      ? resolver.heading?.(target.path, heading)
+  const fragmentOf = ({ path, subpath }: WikiTarget): string => {
+    if (subpath.kind === 'block') return `#^${subpath.id}`
+    if (subpath.kind !== 'heading') return ''
+    const heading = subpath.headings.at(-1)!
+    const id = path
+      ? resolver.heading?.(path, heading)
       : (here ??= headingIds(html)).get(heading.toLowerCase())
     return `#${id ?? slugify(heading)}`
   }
@@ -61,7 +62,7 @@ export function resolveLinks(html: string, resolver: LinkResolver): Rewritten {
     ) {
       const target = parseWikiTarget(id)
       const href = target.path ? resolver.wiki(target.path) : ''
-      if (href === undefined) {
+      if (href === undefined || target.subpath.kind === 'invalid') {
         broken.push(`link [[${id}]]`)
         return openingTag('a', withClass(attributes, WIKILINK_BROKEN_CLASS))
       }

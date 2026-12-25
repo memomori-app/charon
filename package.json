@@ -39,6 +39,7 @@
     "./render-code": "./src/render-code.ts",
     "./source-scan": "./src/source-scan.ts",
     "./static-page": "./src/static-page.ts",
+    "./subpath": "./src/subpath.ts",
     "./syntax": "./src/syntax.ts",
     "./tags": "./src/tags.ts",
     "./toc": "./src/toc.ts",
@@ -154,6 +155,10 @@
       "./static-page": {
         "types": "./dist/static-page.d.ts",
         "default": "./dist/static-page.js"
+      },
+      "./subpath": {
+        "types": "./dist/subpath.d.ts",
+        "default": "./dist/subpath.js"
       },
       "./syntax": {
         "types": "./dist/syntax.d.ts",

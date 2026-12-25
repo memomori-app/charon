@@ -14,7 +14,7 @@ import {
   EMBED_FROM_ATTR,
   isFilePath,
 } from './syntax.ts'
-import { findSection } from './toc.ts'
+import { sliceSubpath } from './subpath.ts'
 import { parseWikiTarget } from './wiki-target.ts'
 
 export const EMBED_IMAGE_CLASS = 'charon-embed-image'
@@ -46,16 +46,6 @@ function joinPath(folder: string, path: string): string {
     } else parts.push(part)
   }
   return parts.join('/')
-}
-
-function section(note: string, headings: string[]): string | undefined {
-  const found = findSection(note, headings)
-  if (!found) return undefined
-  return note
-    .replace(/\r\n?/g, '\n')
-    .split('\n')
-    .slice(found.start, found.end + 1)
-    .join('\n')
 }
 
 function assetUrl(folder: AssetFolder, path: string): string {
@@ -112,6 +102,10 @@ async function fillWithin(
       if (!hasClass(attributes, EMBED_CONTAINER) || id === undefined)
         return undefined
       const { path, subpath, size } = parseWikiTarget(id)
+      if (path === '') {
+        broken.push(`![[${id}]]`)
+        return undefined
+      }
       const name = checkedName(path, path)
       if (IMAGE_RE.test(name)) {
         if (!(await folder.has(name))) {
@@ -135,8 +129,7 @@ async function fillWithin(
         broken.push(`![[${id}]]`)
         return undefined
       }
-      const part =
-        subpath?.kind === 'heading' ? section(note, subpath.headings) : note
+      const part = sliceSubpath(note, subpath)
       if (part === undefined) {
         broken.push(`![[${id}]]`)
         return undefined

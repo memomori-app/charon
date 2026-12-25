@@ -18,6 +18,7 @@ description: Every import path in the package and what it holds.
 | `base64`      | encode and decode a placeholder's `data-content`   |
 | `frontmatter` | find, read and strip YAML frontmatter              |
 | `toc`         | heading outline, sections and slugs                |
+| `subpath`     | the lines a `#heading` or `#^block` names          |
 | `tags`        | tag rules, the tag plugin and `noteTags`           |
 | `wiki-target` | parse `path#heading^block\|label` targets          |
 | `callouts`    | the callout plugin                                 |

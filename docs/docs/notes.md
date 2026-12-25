@@ -50,11 +50,12 @@ An embed puts another file inside the note. On a line of its own it renders as
 `fillEmbeds` from `@memomori-app/charon/assets` fills images and notes from a
 folder, as above:
 
-| Write             | Shows                                        |
-| ----------------- | -------------------------------------------- |
-| `![[boat.svg]]`   | an image; add `\|300` for a width            |
-| `![[fare]]`       | a whole note                                 |
-| `![[fare#Fares]]` | one heading of a note and what sits under it |
+| Write              | Shows                                        |
+| ------------------ | -------------------------------------------- |
+| `![[boat.svg]]`    | an image; add `\|300` for a width            |
+| `![[fare]]`        | a whole note                                 |
+| `![[fare#Fares]]`  | one heading of a note and what sits under it |
+| `![[fare#^adult]]` | the block marked `^adult`                    |
 
 It reports any other file type as broken. See [Static pages](static-pages.md).
 
@@ -78,8 +79,8 @@ The ferry leaves at dusk. ^dusk
 
 End a paragraph with ` ^id`, or put `^id` on its own line under a table, list
 or quote, to mark that block. It renders as
-`<span class="block-anchor" data-block-id="dusk">`, so a link to `#^dusk` has a
-target.
+`<span class="block-anchor" data-block-id="dusk" id="^dusk">`, so a link to
+`#^dusk` has a target. On a list item the id covers the items under it too.
 
 ## Tags
 

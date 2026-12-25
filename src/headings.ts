@@ -87,6 +87,10 @@ export function headingIdPlugin(md: MarkdownIt) {
       const authored = open.attrGet('id')
       if (authored) open.attrSet('id', unique(authored))
     }
+    for (const token of state.tokens)
+      for (const anchor of [token, ...(token.children ?? [])])
+        if (anchor.type === 'block_anchor')
+          anchor.attrSet('id', unique(`^${anchor.meta.id}`))
     for (const { open, text } of headings) {
       if (open.attrGet('id')) continue
       const slug = slugify(text)

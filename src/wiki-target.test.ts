@@ -5,7 +5,7 @@ describe('parseWikiTarget', () => {
   test('a bare path is the whole of it', () => {
     expect(parseWikiTarget('James Clear')).toMatchObject({
       path: 'James Clear',
-      subpath: null,
+      subpath: { kind: 'none' },
       display: null,
       size: null,
     })
@@ -51,7 +51,10 @@ describe('parseWikiTarget', () => {
   })
 
   test('a block id is letters, numbers and dashes', () => {
-    expect(parseWikiTarget('Note#^has spaces').subpath).toBeNull()
+    expect(parseWikiTarget('Note#^has spaces').subpath).toEqual({
+      kind: 'invalid',
+      text: '^has spaces',
+    })
     expect(parseWikiTarget('Note#^a-1').subpath).toEqual({
       kind: 'block',
       id: 'a-1',
@@ -118,7 +121,7 @@ describe('the order the grammar reads in', () => {
   test('the target ends at the first |, so a # after it is display text', () => {
     expect(parseWikiTarget('Note|alias#Heading')).toMatchObject({
       path: 'Note',
-      subpath: null,
+      subpath: { kind: 'none' },
       display: 'alias#Heading',
     })
   })
@@ -126,12 +129,12 @@ describe('the order the grammar reads in', () => {
   test('a lone # names no place', () => {
     expect(parseWikiTarget('Note#')).toMatchObject({
       path: 'Note',
-      subpath: null,
+      subpath: { kind: 'none' },
     })
   })
 
   test('a lone ^ is not a block id', () => {
-    expect(parseWikiTarget('Note#^').subpath).toBeNull()
+    expect(parseWikiTarget('Note#^').subpath.kind).toBe('invalid')
   })
 
   test('empty headings between hashes are dropped', () => {

@@ -1,12 +1,14 @@
 export type WikiSubpath =
+  | { kind: 'none' }
   | { kind: 'heading'; headings: string[] }
   | { kind: 'block'; id: string }
+  | { kind: 'invalid'; text: string }
 
 export type ImageSize = { width: number; height: number | null }
 
 export type WikiTarget = {
   path: string
-  subpath: WikiSubpath | null
+  subpath: WikiSubpath
   subpathText: string
   display: string | null
   size: ImageSize | null
@@ -25,17 +27,21 @@ export function parseImageSize(value: string): ImageSize | null {
   }
 }
 
-export function parseSubpath(text: string): WikiSubpath | null {
-  if (text === '') return null
+export function parseSubpath(text: string): WikiSubpath {
+  if (text === '') return { kind: 'none' }
   if (text.startsWith('^')) {
     const id = text.slice(1).trim()
-    return BLOCK_ID_RE.test(id) ? { kind: 'block', id } : null
+    return BLOCK_ID_RE.test(id)
+      ? { kind: 'block', id }
+      : { kind: 'invalid', text }
   }
   const headings = text
     .split('#')
     .map((part) => part.trim())
     .filter((part) => part !== '')
-  return headings.length > 0 ? { kind: 'heading', headings } : null
+  return headings.length > 0
+    ? { kind: 'heading', headings }
+    : { kind: 'invalid', text }
 }
 
 export function parseWikiTarget(raw: string): WikiTarget {
@@ -58,7 +64,7 @@ export function parseWikiTarget(raw: string): WikiTarget {
 
 export function defaultLabel(name: string, target: WikiTarget): string {
   const place =
-    target.subpath?.kind === 'block'
+    target.subpath.kind === 'block'
       ? `^${target.subpath.id}`
       : target.subpathText
   if (target.path === '') return place || name

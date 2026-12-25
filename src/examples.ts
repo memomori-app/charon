@@ -1,11 +1,12 @@
 import type Token from 'markdown-it/lib/token.mjs'
 import { stripComments } from './comments.ts'
+import { isExample, slotOf, type ExampleSlots } from './example-syntax.ts'
 import { sharedSyntax } from './markdown.ts'
 import { CONTENT_CLASS } from './syntax.ts'
 
-export const EXAMPLE_CLASS = 'charon-example'
+export { exampleSlots, type ExampleSlots } from './example-syntax.ts'
 
-const PLACEHOLDER_RE = /<!--charon-example-(\d+)-->/g
+export const EXAMPLE_CLASS = 'charon-example'
 
 export type Example = { start: number; end: number; fence: string }
 
@@ -16,34 +17,13 @@ export function findExamples(lines: readonly string[]): Example[] {
   const shown = visible.split('\n')
   const tokens: Token[] = []
   md.block.parse(visible, md, {}, tokens)
-  return tokens.flatMap(({ type, map, markup: fence }) => {
-    if (type !== 'fence' || !map || shown[map[0]] !== `${fence}example`)
-      return []
-    const end = map[1] - 1
-    const closed =
-      end > map[0] &&
-      shown[end]!.trim().startsWith(fence) &&
-      !shown[end]!.trim().replaceAll('`', '')
-    return closed ? [{ start: map[0], end, fence }] : []
-  })
-}
-
-export function extractExamples(markdown: string): {
-  markdown: string
-  examples: string[]
-} {
-  const lines = markdown.split('\n')
-  const examples: string[] = []
-  const kept: string[] = []
-  let from = 0
-  for (const { start, end } of findExamples(lines)) {
-    kept.push(...lines.slice(from, start))
-    kept.push(`<!--charon-example-${examples.length}-->`)
-    examples.push(lines.slice(start + 1, end).join('\n'))
-    from = end + 1
-  }
-  kept.push(...lines.slice(from))
-  return { markdown: kept.join('\n'), examples }
+  return tokens
+    .filter((token) => isExample(token, shown))
+    .map(({ map, markup }) => ({
+      start: map![0],
+      end: map![1] - 1,
+      fence: markup,
+    }))
 }
 
 export function exampleSource(example: string): string {
@@ -64,9 +44,13 @@ export function exampleFrame(source: string, output: string): string {
   ].join('')
 }
 
+/** Puts `fill(i)` where the page had its example `i`. */
 export function insertExamples(
   html: string,
+  { key }: ExampleSlots,
   fill: (index: number) => string,
 ): string {
-  return html.replace(PLACEHOLDER_RE, (_, index: string) => fill(Number(index)))
+  return html.replace(new RegExp(slotOf(key, '(\\d+)'), 'g'), (_, index) =>
+    fill(Number(index)),
+  )
 }

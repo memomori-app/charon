@@ -8,8 +8,8 @@ import {
 import { diagramDrawer, type DiagramOptions } from './diagrams.ts'
 import {
   exampleFrame,
+  exampleSlots,
   exampleSource,
-  extractExamples,
   insertExamples,
 } from './examples.ts'
 import {
@@ -65,10 +65,11 @@ export async function renderStaticPage(
     return draw ? draw(html) : html
   }
 
-  const { markdown: page, examples } = options.examples
-    ? extractExamples(markdown)
-    : { markdown, examples: [] }
-  const rendered = await renderer.render(page)
+  const slots = exampleSlots()
+  const rendered = await renderer.render(
+    markdown,
+    options.examples ? { examples: slots } : {},
+  )
   const linked = options.headings
     ? linkHeadings(rendered, settings(options.headings))
     : { html: rendered, headings: [] }
@@ -79,16 +80,16 @@ export async function renderStaticPage(
   broken.push(...resolved.broken)
   const html = resolved.html
   const parts: { source: string; output: string }[] = []
-  for (const example of examples)
+  for (const example of slots.examples)
     parts.push({
       source: await renderer.render(exampleSource(example)),
       output: await fill(await renderer.render(example)),
     })
   return {
-    html: insertExamples(html, (i) =>
+    html: insertExamples(html, slots, (i) =>
       exampleFrame(parts[i]!.source, parts[i]!.output),
     ),
-    searchHtml: insertExamples(html, (i) => parts[i]!.output),
+    searchHtml: insertExamples(html, slots, (i) => parts[i]!.output),
     headings: linked.headings,
     broken,
   }

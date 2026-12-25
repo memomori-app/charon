@@ -104,7 +104,7 @@ import { diagramDrawer } from '@memomori-app/charon/diagrams'
 import {
   exampleFrame,
   exampleSource,
-  extractExamples,
+  exampleSlots,
   insertExamples,
 } from '@memomori-app/charon/examples'
 import { linkHeadings } from '@memomori-app/charon/heading-links'
@@ -116,23 +116,26 @@ const fill = async (html) => {
   return draw(fillImages(embedded.html, folder).html)
 }
 
-const { markdown, examples } = extractExamples(source)
-const { html, headings } = linkHeadings(await renderToHtml(markdown))
+const slots = exampleSlots()
+const { html, headings } = linkHeadings(
+  await renderToHtml(source, { examples: slots }),
+)
 const parts = await Promise.all(
-  examples.map(async (example) =>
+  slots.examples.map(async (example) =>
     exampleFrame(
       await renderToHtml(exampleSource(example)),
       await fill(await renderToHtml(example)),
     ),
   ),
 )
-const page = insertExamples(await fill(html), (i) => parts[i])
+const page = insertExamples(await fill(html), slots, (i) => parts[i])
 ```
 
 - `linkHeadings(html, { levels, anchorLabel })` adds a `#` link to each heading
   at those levels and returns them.
-- `extractExamples` swaps each `example` fence for a placeholder.
-  `insertExamples` puts back what you return for each one:
+- `renderToHtml` with `examples: exampleSlots()` leaves a slot for each `example`
+  fence and collects its text. `insertExamples` fills each slot with what you
+  return:
   `exampleFrame(source, output)`, or the output alone for a search index.
 - `fillEmbeds` and `fillImages` return `{ html, broken }`. `fillImages` wants
   every image under the folder's URL; pass your own resolver to

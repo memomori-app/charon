@@ -12,6 +12,7 @@ import { calloutPlugin } from './callouts.ts'
 import { commentPlugin } from './comments.ts'
 import { curlyAttributes } from './curly-attributes.ts'
 import { quickEmoji } from './emoji.ts'
+import { examplePlugin, type ExampleSlots } from './example-syntax.ts'
 import { stripFrontmatter } from './frontmatter.ts'
 import { headingIdPlugin } from './headings.ts'
 import { mathFences, mathSyntax } from './math.ts'
@@ -25,6 +26,8 @@ export type RenderOptions = {
   sourceLines?: boolean
   /** Ids the surrounding page already uses, which headings must not take. */
   takenIds?: ReadonlySet<string>
+  /** Collects the page's `example` fences and leaves a slot for each. */
+  examples?: ExampleSlots
 }
 
 const wrappedTokenTypes = ['fence', 'code_block', 'html_block', 'math_block']
@@ -83,6 +86,7 @@ export function createSyntax({
   md.use(refPlugin)
   if (math && (!fences || !Object.hasOwn(fences, 'math'))) md.use(mathFences)
   return md
+    .use(examplePlugin)
     .use(calloutPlugin)
     .use(tagPlugin)
     .use(headingIdPlugin)

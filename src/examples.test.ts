@@ -1,27 +1,32 @@
 import { expect, test } from 'vitest'
 import {
   exampleFrame,
+  exampleSlots,
   exampleSource,
-  extractExamples,
   insertExamples,
 } from './examples.ts'
 import { renderToHtml } from './parser.ts'
+import { renderStaticPage } from './static-page.ts'
+
+async function slotted(source: string) {
+  const slots = exampleSlots()
+  return { html: await renderToHtml(source, { examples: slots }), slots }
+}
 
 test('an example renders twice: as its source beside its output, or as its output alone', async () => {
-  const { markdown, examples } = extractExamples(
+  const { html, slots } = await slotted(
     ['Before', '', '```example', '**Bold**', '```', '', 'After'].join('\n'),
   )
-  expect(examples).toEqual(['**Bold**'])
-  const html = await renderToHtml(markdown)
-  const output = await renderToHtml(examples[0]!)
-  const source = await renderToHtml(exampleSource(examples[0]!))
+  expect(slots.examples).toEqual(['**Bold**'])
+  const output = await renderToHtml(slots.examples[0]!)
+  const source = await renderToHtml(exampleSource(slots.examples[0]!))
 
-  const framed = insertExamples(html, () => exampleFrame(source, output))
+  const framed = insertExamples(html, slots, () => exampleFrame(source, output))
   expect(framed).toContain('charon-example-source')
   expect(framed).toContain('**Bold**')
   expect(framed).toContain('<strong>Bold</strong>')
 
-  const bare = insertExamples(html, () => output)
+  const bare = insertExamples(html, slots, () => output)
   expect(bare).not.toContain('charon-example')
   expect(bare).toContain('<strong>Bold</strong>')
 })
@@ -32,14 +37,50 @@ test('an example holding a code fence shows it inside a longer fence', () => {
   )
 })
 
-test('an example fence quoted inside a longer fence or comment stays as written', () => {
-  const quoted = ['`````md', '````example', '**Bold**', '````', '`````'].join(
-    '\n',
+test('an example fence inside a longer fence, a list or a comment, or left open, stays as written', async () => {
+  const { slots } = await slotted(
+    [
+      '`````md',
+      '````example',
+      '**Bold**',
+      '````',
+      '`````',
+      '',
+      '%%',
+      '```example',
+      '**Hidden**',
+      '```',
+      '%%',
+      '',
+      '- ```example',
+      '  listed',
+      '  ```',
+      '',
+      '```example',
+      '_real_',
+      '```',
+      '',
+      '```example',
+      'open',
+    ].join('\n'),
   )
-  const commented = ['%%', '```example', '**Hidden**', '```', '%%'].join('\n')
-  const { markdown, examples } = extractExamples(
-    [quoted, '', commented, '', '```example', '_real_', '```'].join('\n'),
-  )
-  expect(examples).toEqual(['_real_'])
-  expect(markdown).toBe(`${quoted}\n\n${commented}\n\n<!--charon-example-0-->`)
+  expect(slots.examples).toEqual(['_real_'])
+})
+
+test('a Windows file shows its examples', async () => {
+  const { html } = await renderStaticPage('```example\r\n**a**\r\n```\r\n', {
+    examples: true,
+  })
+  expect(html).toContain('charon-example-output')
+})
+
+test('a comment shaped like a slot is only a comment', async () => {
+  const comment = '<!--charon-example-0-->'
+  for (const examples of [undefined, true] as const) {
+    const { html } = await renderStaticPage(
+      `${comment}\n\n\`\`\`example\na\n\`\`\``,
+      { examples },
+    )
+    expect(html).toContain(comment)
+  }
 })

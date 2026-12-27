@@ -22,7 +22,7 @@ To style it, import `@memomori-app/charon/styles.css` and wrap the HTML in
 
 ## Build a docs site
 
-[Elysium](https://elysium.memomori.app) turns a folder of Markdown into a docs
+[Elysium](https://elysium.zerousers.com) turns a folder of Markdown into a docs
 site, with every page rendered by Charon. It built this site:
 
 ```sh
@@ -49,7 +49,7 @@ Charon renders every note in [MemoMori](https://memomori.app), a Markdown
 notes app, and every page of MemoMori's docs, through Elysium.
 
 Charon fills page templates and highlights `go-template` code with
-[Obol](https://obol.memomori.app), Go's `text/template` for Node.js. Obol also
+[Obol](https://obol.zerousers.com), Go's `text/template` for Node.js. Obol also
 came out of MemoMori.
 
 ## License

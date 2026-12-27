@@ -14,7 +14,7 @@ or to `-o`, and makes the folder if needed. With no file and nothing piped in,
 it shows its usage instead of waiting.
 
 To build a whole site from a folder, use
-[Elysium](https://elysium.memomori.app).
+[Elysium](https://elysium.zerousers.com).
 
 ## Flags
 

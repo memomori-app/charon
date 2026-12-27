@@ -91,7 +91,7 @@ Any other type shows in blue. Case does not matter.
 ## Links and images
 
 ```example
-[Charon](https://charon.memomori.app) or just https://charon.memomori.app
+[Charon](https://charon.zerousers.com) or just https://charon.zerousers.com
 
 ![A boat](/_assets/boat.svg){width=160}
 ```
@@ -161,7 +161,7 @@ LaTeX's own delimiters work too: `\(...\)` for inline math, and `\[` and
 stays an escaped bracket. A ` ```math ` fence is display math as well.
 
 KaTeX draws the math. Pages with math need KaTeX's stylesheet; an
-[Elysium](https://elysium.memomori.app) docs site adds it for you.
+[Elysium](https://elysium.zerousers.com) docs site adds it for you.
 
 ## HTML
 

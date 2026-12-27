@@ -64,6 +64,6 @@ await renderStaticPage(source, { renderer, examples: true })
 await fillEmbeds(html, folder, { renderer })
 ```
 
-An [Elysium](https://elysium.memomori.app) docs site built with
-[Vite](https://elysium.memomori.app/docs/vite) takes `fences` directly. The
+An [Elysium](https://elysium.zerousers.com) docs site built with
+[Vite](https://elysium.zerousers.com/docs/vite) takes `fences` directly. The
 `elysium build` CLI has no way to load code, so it uses the built-in fences.

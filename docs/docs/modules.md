@@ -60,7 +60,7 @@ imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import
 | `html` | find, change and replace elements in rendered HTML, and `escapeHtml`                   |
 | `node` | `inlineStylesheet`, `assetFolder`, `mathStylesheet` and `mathFonts`, for tools in Node |
 
-[Elysium](https://elysium.memomori.app) builds docs sites from these modules.
+[Elysium](https://elysium.zerousers.com) builds docs sites from these modules.
 
 ## Stylesheets
 

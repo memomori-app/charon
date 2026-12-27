@@ -3,7 +3,7 @@
   "version": "2.6.0",
   "description": "The Markdown renderer behind MemoMori.",
   "license": "MIT",
-  "homepage": "https://charon.memomori.app",
+  "homepage": "https://charon.zerousers.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/memomori-app/charon.git"

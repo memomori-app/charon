@@ -20,7 +20,7 @@ const html = await renderToHtml('# Hello\n\nSome **bold** text.')
 charon notes.md --page -o notes.html
 ```
 
-**Read the docs at [charon.memomori.app](https://charon.memomori.app).**
+**Read the docs at [charon.zerousers.com](https://charon.zerousers.com).**
 
 ## Develop
 

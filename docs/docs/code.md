@@ -12,9 +12,9 @@ const fare = (heads: number) => heads * 1
 ````
 
 Name the language after the backticks to color the code. Every block gets a
-copy button. An [Elysium](https://elysium.memomori.app) docs site makes it
+copy button. An [Elysium](https://elysium.zerousers.com) docs site makes it
 work. On your own page, call Elysium's
-[`startDocs`](https://elysium.memomori.app/docs/search#client) or add a click
+[`startDocs`](https://elysium.zerousers.com/docs/search#client) or add a click
 handler.
 
 ## Tables from CSV
@@ -44,7 +44,7 @@ graph LR
 A `mermaid` fence renders as `<div class="mermaid" data-content="…">`, its
 source in base64 UTF-8. To draw it as inline SVG at build time, use the
 `diagrams` module, which needs `pele`. An
-[Elysium](https://elysium.memomori.app) docs site draws every diagram for you.
+[Elysium](https://elysium.zerousers.com) docs site draws every diagram for you.
 
 ## Maps
 

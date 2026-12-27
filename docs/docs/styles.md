@@ -69,7 +69,7 @@ See [pele's theming](https://pele.run/theming) for the full list.
 
 Each optional module has its own file: `heading-links.css`, `examples.css`,
 `assets.css` and `contents.css`. A docs site built with Elysium adds its own
-`docs.css`; see [Labels and styles](https://elysium.memomori.app/docs/labels).
+`docs.css`; see [Labels and styles](https://elysium.zerousers.com/docs/labels).
 
 ## With Tailwind
 

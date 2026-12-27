@@ -73,7 +73,11 @@ const stop = copyButtons(article)
 It listens on `article`, so blocks you render into it later work too. While
 the check shows, the button has `data-copied`, which `charon.css` styles. Pass
 `{ copiedLabel, duration }` to change the label it reads out and how long the
-check stays, and `onError` to hear when the browser refuses to copy. Call `stop()` to remove the listener.
+check stays, and `onError` to hear when the browser refuses to copy. Call
+`stop()` to remove the listener.
+
+A `button` with a `data-copy` attribute inside `article` copies that text
+instead.
 
 ## Scroll sync
 

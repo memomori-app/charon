@@ -34,6 +34,7 @@ import {
   renderStaticPage,
   extractToc,
   slugify,
+  frontmatterFields,
   CharonError,
 } from '@memomori-app/charon'
 ```

@@ -51,6 +51,10 @@ outside Latin-1. `utf8FromBase64` reads it back in the browser.
 `defaultFences` holds the first four, to wrap or reuse one. A `math` renderer
 of your own replaces KaTeX for that fence.
 
+To turn off math altogether, pass `math: false` beside `fences`. `$` then stays
+text, and Charon never loads KaTeX. `createMarkdown` and `createSyntax` take it
+too.
+
 ## Pass it on
 
 Each renderer builds its own markdown-it instance, so its fences never reach

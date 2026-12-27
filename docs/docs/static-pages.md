@@ -80,6 +80,9 @@ const folder = {
 `fare.md` and renders it in place. An embedded note fills its own embeds, and
 its relative images resolve beside it in the folder.
 
+`has` and `read` can also return promises, so a folder can live in a database
+or behind a URL. `images` can too.
+
 ## Links
 
 - `links.file` gets the path of every `[text](page.md)` link and returns its
@@ -117,7 +120,8 @@ import { renderToHtml } from '@memomori-app/charon/parser'
 const draw = diagramDrawer({ fontFamily: 'Inter' })
 const fill = async (html) => {
   const embedded = await fillEmbeds(html, folder)
-  return draw(fillImages(embedded.html, folder).html)
+  const images = await fillImages(embedded.html, folder)
+  return draw(images.html)
 }
 
 const slots = exampleSlots()
@@ -141,7 +145,7 @@ const page = insertExamples(await fill(html), slots, (i) => parts[i])
   fence and collects its text. `insertExamples` fills each slot with what you
   return:
   `exampleFrame(source, output)`, or the output alone for a search index.
-- `fillEmbeds` and `fillImages` return `{ html, broken }`. `fillImages` wants
+- `fillEmbeds` and `fillImages` resolve to `{ html, broken }`. `fillImages` wants
   every image under the folder's URL; pass your own resolver to
   `fillImagesWith` for anything else.
 - `diagramDrawer` returns a function that turns each `.mermaid` block into SVG.

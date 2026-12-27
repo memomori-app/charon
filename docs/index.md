@@ -1,13 +1,19 @@
 ---
 title: Charon
 nav: Overview
-template: top
-start: docs/install
 description: The Markdown renderer behind MemoMori.
 ---
 
 Charon renders Markdown as an HTML string in Node, a worker or the browser. It
 needs no DOM.
+
+## Install
+
+```sh
+npm install @memomori-app/charon
+```
+
+See [Install](docs/install.md) for the optional packages some modules need.
 
 ## Render a string
 

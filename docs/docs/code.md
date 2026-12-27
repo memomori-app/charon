@@ -13,9 +13,7 @@ const fare = (heads: number) => heads * 1
 
 Name the language after the backticks to color the code. Every block gets a
 copy button. An [Elysium](https://elysium.zerousers.com) docs site makes it
-work. On your own page, call Elysium's
-[`startDocs`](https://elysium.zerousers.com/docs/search#client) or add a click
-handler.
+work. On your own page, call [`copyButtons`](render.md#copy-buttons).
 
 ## Tables from CSV
 

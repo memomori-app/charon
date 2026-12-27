@@ -12,7 +12,7 @@ description: Every import path in the package and what it holds.
 
 | Path          | Holds                                              |
 | ------------- | -------------------------------------------------- |
-| `parser`      | `renderToHtml`, `createMarkdown`, `createSyntax`   |
+| `parser`      | `renderToHtml`, `createRenderer`, `createSyntax`   |
 | `render-code` | code fences: highlighting, tables, placeholders    |
 | `syntax`      | class names, attributes and patterns of the output |
 | `base64`      | encode and decode a placeholder's `data-content`   |

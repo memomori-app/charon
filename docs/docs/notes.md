@@ -50,12 +50,12 @@ An embed puts another file inside the note. On a line of its own it renders as
 `fillEmbeds` from `@memomori-app/charon/assets` fills images and notes from a
 folder, as above:
 
-| Write              | Shows                                        |
-| ------------------ | -------------------------------------------- |
-| `![[boat.svg]]`    | an image; add `\|300` for a width            |
-| `![[fare]]`        | a whole note                                 |
-| `![[fare#Fares]]`  | one heading of a note and what sits under it |
-| `![[fare#^adult]]` | the block marked `^adult`                    |
+| Write              | Shows                                                                  |
+| ------------------ | ---------------------------------------------------------------------- |
+| `![[boat.svg]]`    | an image; add `\|300` for a width, or `\|300x200` for a box it fits in |
+| `![[fare]]`        | a whole note                                                           |
+| `![[fare#Fares]]`  | one heading of a note and what sits under it                           |
+| `![[fare#^adult]]` | the block marked `^adult`                                              |
 
 It reports any other file type as broken. See [Static pages](static-pages.md).
 

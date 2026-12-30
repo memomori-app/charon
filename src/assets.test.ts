@@ -58,6 +58,16 @@ test('an embed shows an image at its width, or one section of a note', async () 
   expect(broken).toEqual(['![[Gone]]'])
 })
 
+test('an embed given a width and a height keeps its shape inside that box', async () => {
+  const { html } = await fillEmbeds(
+    await renderToHtml('![[fuji.webp|300x200]]'),
+    folder,
+  )
+  expect(html).toContain(
+    'width="300" style="aspect-ratio:300/200;object-fit:contain"',
+  )
+})
+
 test('an embedded note fills its own embeds, and its images resolve beside it', async () => {
   const embedded = await fillEmbeds(
     await renderToHtml('![[trips/Kyoto]]'),

@@ -124,6 +124,9 @@ async function fillWithin(
           src: assetUrl(folder, name),
           alt: name,
           ...(size && { width: String(size.width) }),
+          ...(size?.height && {
+            style: `aspect-ratio:${size.width}/${size.height};object-fit:contain`,
+          }),
         })
         return `<${tag} class="${EMBED_IMAGE_CLASS}">${img}</${tag}>`
       }

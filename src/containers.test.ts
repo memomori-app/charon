@@ -1,10 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { findUnknownOptions } from './container-options.ts'
-import {
-  containerLine,
-  defaultContainers,
-  type Containers,
-} from './containers.ts'
+import { containerLine, type Containers } from './containers.ts'
 import { escapeHtml } from './html.ts'
 import { createRenderer, createSyntax, renderToHtml } from './parser.ts'
 import { sliceSubpath } from './subpath.ts'
@@ -14,7 +10,7 @@ import { extractToc, findSection } from './toc.ts'
 const containers: Containers = {
   grid: {
     part: {
-      name: 'column',
+      name: 'col',
       draw: ({ parent, options }) => ({
         attributes: {
           class: 'column',
@@ -48,11 +44,9 @@ async function draw(source: string): Promise<HTMLElement> {
 }
 
 const grid = (...columns: string[]) =>
-  [
-    '::: grid',
-    ...columns.map((text) => `::: column\n${text}\n:::`),
-    ':::',
-  ].join('\n')
+  ['::: grid', ...columns.map((text) => `::: col\n${text}\n:::`), ':::'].join(
+    '\n',
+  )
 
 describe('reading `:::` lines', () => {
   test('three colons at every level nest, and a bare ::: closes the innermost', async () => {
@@ -83,7 +77,7 @@ describe('reading `:::` lines', () => {
 
   test('a ::: in a code block or a list item belongs to that', async () => {
     const el = await draw(
-      grid('```\n:::\n```', '- ::: grid\n  ::: column\n  deep\n  :::\n  :::'),
+      grid('```\n:::\n```', '- ::: grid\n  ::: col\n  deep\n  :::\n  :::'),
     )
     expect(
       el.querySelectorAll(':scope > .grid-2-2 > .cells > .column'),
@@ -112,20 +106,20 @@ describe('reading `:::` lines', () => {
   })
 
   test('a part outside its block is text', async () => {
-    expect(await render('::: column\nx\n:::')).toContain('::: column')
+    expect(await render('::: col\nx\n:::')).toContain('::: col')
     expect(await render('::: grid\n::: step\nx\n:::\n:::')).toContain(
       '::: step',
     )
   })
 
   test('a block without its closing line runs to the end of what holds it', async () => {
-    const el = await draw('::: grid\n::: column\na\n\n# b')
+    const el = await draw('::: grid\n::: col\na\n\n# b')
     expect(el.querySelector('.column h1')!.textContent).toBe('b')
   })
 
   test('thousands of unclosed blocks do not hang the page', async () => {
     const started = performance.now()
-    await render('::: grid\n::: column\n'.repeat(5000))
+    await render('::: grid\n::: col\n'.repeat(5000))
     expect(performance.now() - started).toBeLessThan(2000)
   })
 
@@ -159,20 +153,12 @@ describe('reading `:::` lines', () => {
 describe('drawing', () => {
   test('a block and its parts know each other', async () => {
     const el = await draw(
-      '::: grid\n::: column {title="<b>"}\na\n:::\n::: column\nb\n:::\n\nloose\n:::',
+      '::: grid\n::: col {title="<b>"}\na\n:::\n::: col\nb\n:::\n\nloose\n:::',
     )
     expect(el.querySelector('.grid-2-3 > .cells')).not.toBeNull()
     const columns = [...el.querySelectorAll<HTMLElement>('.column')]
     expect(columns.map(({ title }) => title)).toEqual(['<b>', ''])
     expect(columns.map(({ dataset }) => dataset.of)).toEqual(['2', '2'])
-  })
-
-  test('a reused box keeps the name it is written with', async () => {
-    const html = await createRenderer({
-      containers: { danger: defaultContainers.warning },
-    }).render('::: danger\na\n:::')
-    expect(html).toContain('class="callout callout-warning"')
-    expect(html).toContain('>Danger</p>')
   })
 
   test('attributes take true, false and numbers', async () => {
@@ -208,20 +194,48 @@ describe('drawing', () => {
   })
 })
 
+test('a name is the part of the container around it, and the block elsewhere', async () => {
+  const owner = (name: string) => ({
+    draw: () => ({ attributes: { 'data-owner': name } }),
+  })
+  const { render } = createRenderer({
+    containers: {
+      foo: { part: { name: 'item', ...owner('foo') } },
+      bar: { part: { name: 'item', ...owner('bar') } },
+      baz: {},
+      item: owner('block'),
+    },
+  })
+  const item = '::: item\nx\n:::'
+  const el = document.createElement('div')
+  el.innerHTML = await render(
+    [
+      ...['foo', 'bar', 'baz'].map((name) => `::: ${name}\n${item}\n:::`),
+      item,
+      `::: foo\n::: item\n${item}\n:::\n:::`,
+    ].join('\n\n'),
+  )
+  expect(
+    [...el.querySelectorAll('[data-owner]')].map(
+      (it) => (it as HTMLElement).dataset.owner,
+    ),
+  ).toEqual(['foo', 'bar', 'block', 'block', 'foo', 'block'])
+})
+
 describe('unknown options', () => {
-  test('are found where they are written, in blocks, parts and boxes', () => {
+  test('are found where they are written, in blocks and parts', () => {
     const source = [
       '---',
       'a: 1',
       '---',
       '> ::: grid {gap=cols title="cols" Cols=2}',
-      '> ::: column {span=2 done}',
+      '> ::: col {span=2 done}',
       '> :::',
       '> :::',
-      ':::info Title {titel="x"}',
+      ':::spoiler Title {titel="x"}',
       ':::',
       '::: accordion {single}',
-      '::: item {title=A open grow}',
+      '::: panel {title=A open grow}',
       ':::',
       ':::',
     ].join('\n')
@@ -236,9 +250,9 @@ describe('unknown options', () => {
     ).toEqual([
       ['grid', 3, 'title'],
       ['grid', 3, 'Cols'],
-      ['column', 4, 'done'],
-      ['info', 7, 'titel'],
-      ['item', 10, 'grow'],
+      ['col', 4, 'done'],
+      ['spoiler', 7, 'titel'],
+      ['panel', 10, 'grow'],
     ])
     expect(found[1]!.known).toEqual(['columns', 'gap', 'align'])
   })
@@ -256,11 +270,11 @@ describe('parts of a note', () => {
   const source = [
     '## Trails',
     '::: grid',
-    '::: column',
+    '::: col',
     '## Yoshida',
     'Huts ^huts',
     ':::',
-    '::: column',
+    '::: col',
     '### Gotemba',
     'Quiet',
     ':::',
@@ -293,7 +307,7 @@ describe('parts of a note', () => {
 
   test('a section in a part without its closing line keeps its last line', () => {
     expect(
-      findSection('::: grid\n::: column\n# A\nlast', ['A'], { containers }),
+      findSection('::: grid\n::: col\n# A\nlast', ['A'], { containers }),
     ).toEqual({ start: 2, end: 3 })
   })
 

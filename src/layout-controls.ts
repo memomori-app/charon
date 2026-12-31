@@ -197,7 +197,7 @@ const sizes = new WeakMap<Element, () => void>()
 
 const tabMemory = new WeakMap<Element, (index: number) => void>()
 
-/** Opens every tab and accordion item around `el`, and slides to it. */
+/** Opens every tab and accordion panel around `el`, and slides to it. */
 export function revealInLayouts(el: Element): void {
   for (
     let part = el.closest<HTMLElement>('.layout-tab, .layout-slide, details');
@@ -247,9 +247,9 @@ export function layoutControls(
     })
   }
 
-  const itemsUnder = () => [
+  const foldsUnder = () => [
     ...root.querySelectorAll<HTMLDetailsElement>(
-      'details:is(.layout-item, .layout-spoiler)',
+      'details:is(.layout-panel, .layout-spoiler)',
     ),
   ]
 
@@ -260,7 +260,7 @@ export function layoutControls(
     setUp('slider', (el, open, key) =>
       setUpSlider(el, open, (index) => opened.set(key, index), observer),
     )
-    itemsUnder().forEach((item, i) => {
+    foldsUnder().forEach((item, i) => {
       const open = opened.get(`item ${i}`)
       if (open !== undefined && !('ready' in item.dataset))
         item.open = open === 1
@@ -272,7 +272,7 @@ export function layoutControls(
     'toggle',
     ({ target }) => {
       if (!(target instanceof HTMLDetailsElement)) return
-      const at = itemsUnder().indexOf(target)
+      const at = foldsUnder().indexOf(target)
       if (at >= 0) opened.set(`item ${at}`, target.open ? 1 : 0)
     },
     { capture: true, signal: controller.signal },

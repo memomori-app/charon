@@ -29,7 +29,7 @@ const containers: Containers = {
       before: options.title && `<h2>${escapeHtml(options.title)}</h2>`,
     }),
   },
-  danger: defaultContainers.warning,
+  note: defaultContainers.alert,
   slider: null,
 }
 
@@ -44,7 +44,7 @@ const html = await renderer.render(source)
 </section>
 ```
 
-Here `::: danger` looks like a warning, and `::: slider` stays text, as does any
+Here `::: note` draws an alert, and `::: slider` stays text, as does any
 name no one gave. A name is lowercase letters, digits, `-` and `_`, and starts
 with a letter.
 
@@ -135,8 +135,26 @@ Rinse it twice.
 :::
 ```
 
-A part is read only directly inside its container. Elsewhere its name is free
-for another container.
+A part belongs to its container, so other containers can use its name. Directly
+inside its container the name means the part, and anywhere else the block:
+
+```ts
+const containers: Containers = {
+  foo: { part: { name: 'item' } },
+  bar: { part: { name: 'item' } },
+  baz: {},
+  item: {},
+}
+```
+
+| `::: item` is | It is             |
+| ------------- | ----------------- |
+| inside `foo`  | the part of `foo` |
+| inside `bar`  | the part of `bar` |
+| inside `baz`  | the block `item`  |
+| in nothing    | the block `item`  |
+
+Without a block of that name, it stays text.
 
 ## A title after the name
 

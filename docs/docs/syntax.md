@@ -97,32 +97,35 @@ work at every level.
 
 ```example
 ::: grid {columns=2:1 gap=large}
-::: column
+::: col
 The near bank has the ticket hut.
 :::
-::: column
+::: col
 The far bank has none.
 :::
 :::
 ```
 
-A grid has as many columns as it has `column` parts. It drops to fewer where
+A grid has as many columns as it has `col` parts. It drops to fewer where
 the page is narrow.
 
 ### Stack
 
 ```example
 ::: stack {direction=horizontal gap=small}
+::: box
 **Boat**
-
+:::
+::: box
 Oars
-
+:::
+::: box
 Coins
+:::
 :::
 ```
 
-Each block inside a stack is one item. Wrap several in `::: item` to keep them
-together.
+`::: box {grow}` takes the space that is left.
 
 ### Steps
 
@@ -141,10 +144,10 @@ Mind the gap.
 
 ```example
 ::: accordion {single}
-::: item {title="What does it cost?" open}
+::: panel {title="What does it cost?" open}
 One obol.
 :::
-::: item {title="Is there a way back?"}
+::: panel {title="Is there a way back?"}
 No.
 :::
 :::
@@ -192,24 +195,7 @@ The dog.
 ```
 
 It is shut until a reader clicks it. Add `open` to start open.
-
-### Colored boxes
-
-```example
-::: success
-The ferry runs on Sunday.
-:::
-
-::: warning {title="Low tide"}
-Take the later one.
-:::
-```
-
-`info`, `success`, `warning` and `danger` look like the callouts of the same
-names.
-
-A spoiler or box also takes its title after its name, as in HackMD, so notes
-from there work as they are:
+The title can also come after the name, as in HackMD:
 
 ```md
 :::spoiler Click to show
@@ -217,22 +203,39 @@ It was the ferry.
 :::
 ```
 
+### Alert
+
+```example
+::: alert {type=success}
+The ferry runs on Sunday.
+:::
+
+::: alert {type=warning}
+Take the later one.
+:::
+```
+
+`type` is `info`, `success`, `warning` or `danger`, and `info` without one. An
+alert looks like the [callout](#callouts) of the same name. For a title of your
+own, write a callout.
+
 ### Options
 
-| Block                                  | Options                                                                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `grid`                                 | `columns=3` or `columns=2:1`, `gap`, `align`                                                                      |
-| `column`                               | `span=2`, `align`                                                                                                 |
-| `stack`                                | `direction=horizontal` or `vertical`, `gap`, `align`, `justify=start`, `center`, `end` or `between`, `wrap=false` |
-| `item`                                 | `grow` in a stack; `title` and `open` in an accordion                                                             |
-| `steps`                                | `direction`, `marker=circle`, `number` or `check`                                                                 |
-| `step`                                 | `title`, `done`                                                                                                   |
-| `tab`                                  | `title`, `open`                                                                                                   |
-| `slider`                               | `show=2`, the slides in view; `height=small`, `medium` or `large`; `gap`                                          |
-| `slide`                                | `caption`                                                                                                         |
-| `spoiler`                              | `title`, `open`                                                                                                   |
-| `info`, `success`, `warning`, `danger` | `title`                                                                                                           |
-| `accordion`                            | `single`, to keep one item open at a time                                                                         |
+| Block       | Options                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| `grid`      | `columns=3` or `columns=2:1`, `gap`, `align`                                                                      |
+| `col`       | `span=2`, `align`                                                                                                 |
+| `stack`     | `direction=horizontal` or `vertical`, `gap`, `align`, `justify=start`, `center`, `end` or `between`, `wrap=false` |
+| `box`       | `grow`                                                                                                            |
+| `panel`     | `title`, `open`                                                                                                   |
+| `steps`     | `direction`, `marker=circle`, `number` or `check`                                                                 |
+| `step`      | `title`, `done`                                                                                                   |
+| `tab`       | `title`, `open`                                                                                                   |
+| `slider`    | `show=2`, the slides in view; `height=small`, `medium` or `large`; `gap`                                          |
+| `slide`     | `caption`                                                                                                         |
+| `spoiler`   | `title`, `open`                                                                                                   |
+| `alert`     | `type=info`, `success`, `warning` or `danger`                                                                     |
+| `accordion` | `single`, to keep one panel open at a time                                                                        |
 
 `gap` takes `none`, `small`, `medium` or `large`. `align` takes `start`,
 `center`, `end` or `stretch`. Quote a value that has spaces. An option Charon

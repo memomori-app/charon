@@ -77,13 +77,13 @@ const cells = (attributes: Record<string, string | undefined>) => ({
 const grid: BlockOf = {
   options: ['columns', 'gap', 'align'],
   part: {
-    name: 'column',
+    name: 'col',
     options: ['span', 'align'],
     draw: ({ options }) => {
       const span = countOf(options.span)
       return {
         attributes: {
-          class: 'layout-column',
+          class: 'layout-col',
           style: span > 1 ? `--layout-span:${span}` : undefined,
           'data-wide': flag(span > 1),
           'data-align': pick(options, 'align', ALIGNS),
@@ -108,11 +108,11 @@ const grid: BlockOf = {
 const stack: BlockOf = {
   options: ['direction', 'gap', 'align', 'justify', 'wrap'],
   part: {
-    name: 'item',
+    name: 'box',
     options: ['grow'],
     draw: ({ options }) => ({
       attributes: {
-        class: 'layout-item',
+        class: 'layout-box',
         'data-grow': flag(isOn(options, 'grow')),
       },
     }),
@@ -163,21 +163,21 @@ const steps: BlockOf = {
 const accordion: BlockOf = {
   options: ['single'],
   part: {
-    name: 'item',
+    name: 'panel',
     options: ['title', 'open'],
-    draw: (item) => {
-      const { parts, options, source } = item.parent!
-      const open = isOn(item.options, 'open')
+    draw: (panel) => {
+      const { parts, options, source } = panel.parent!
+      const open = isOn(panel.options, 'open')
       const single = isOn(options, 'single')
       const first = parts.find((part) => isOn(part.options, 'open'))
       return {
         tag: 'details',
         attributes: {
-          class: 'layout-item',
+          class: 'layout-panel',
           name: single ? `accordion-${hash(source)}` : undefined,
-          open: flag(open && (!single || first === item)),
+          open: flag(open && (!single || first === panel)),
         },
-        before: titled('summary', titleOf(item, UNTITLED)),
+        before: titled('summary', titleOf(panel, UNTITLED)),
       }
     },
   },
@@ -246,20 +246,29 @@ const spoiler: Titled = {
   }),
 }
 
-/** A colored box that looks like the callout of its tone. */
-const box = (tone: string): Titled => ({
-  options: [],
-  titleLine: true,
-  draw: (node) => ({
-    tag: 'blockquote',
-    attributes: { class: `callout callout-${tone}`, 'data-callout': node.name },
-    before: titled(
-      'p',
-      titleOf(node, node.name[0]!.toUpperCase() + node.name.slice(1)),
-      'callout-title',
-    ),
-  }),
-})
+/** The callout tone of each type an alert takes. */
+const ALERTS = new Map([
+  ['info', 'info'],
+  ['success', 'tip'],
+  ['warning', 'warning'],
+  ['danger', 'danger'],
+])
+const ALERT_TYPES = new Set(ALERTS.keys())
+
+const alert: Block = {
+  options: ['type'],
+  draw: ({ options }) => {
+    const type = pick(options, 'type', ALERT_TYPES) ?? 'info'
+    return {
+      tag: 'blockquote',
+      attributes: {
+        class: `callout callout-${ALERTS.get(type)}`,
+        'data-callout': type,
+      },
+      before: `<p class="callout-title">${type[0]!.toUpperCase()}${type.slice(1)}</p>`,
+    }
+  },
+}
 
 /** The containers Charon draws unless `containers` changes them. */
 export const defaultContainers = {
@@ -270,8 +279,5 @@ export const defaultContainers = {
   tabs,
   slider,
   spoiler,
-  info: box('info'),
-  success: box('tip'),
-  warning: box('warning'),
-  danger: box('danger'),
+  alert,
 } satisfies Readonly<Record<string, Container>>

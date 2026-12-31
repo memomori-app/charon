@@ -42,11 +42,22 @@ export type HeadingToken = {
   level: number
   text: string
   line: number
+  /** Whether it stands in a quote, list or callout. */
+  nested: boolean
+  /** The `:::` containers around it, outermost first. */
+  containers: readonly Token[]
 }
 
 export function headingTokens(tokens: readonly Token[]): HeadingToken[] {
   const found: HeadingToken[] = []
+  let containers: readonly Token[] = []
+  let depth = 0
   tokens.forEach((open, i) => {
+    if (open.tag === 'blockquote') depth += open.nesting
+    else if (open.type === 'container_open') containers = [...containers, open]
+    else if (open.type === 'container_close')
+      containers = containers.slice(0, -1)
+    else depth += open.nesting
     if (open.type !== 'heading_open') return
     const inline = tokens[i + 1]
     found.push({
@@ -54,6 +65,8 @@ export function headingTokens(tokens: readonly Token[]): HeadingToken[] {
       level: Number(open.tag.slice(1)),
       text: inline?.type === 'inline' ? inlineText(inline.children ?? []) : '',
       line: open.map?.[0] ?? -1,
+      nested: depth > 1,
+      containers,
     })
   })
   return found

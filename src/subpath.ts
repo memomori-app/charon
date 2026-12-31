@@ -1,5 +1,5 @@
 import type Token from 'markdown-it/lib/token.mjs'
-import { normalizeNewlines, parseNote } from './markdown.ts'
+import { normalizeNewlines, parseNote, type SyntaxOptions } from './markdown.ts'
 import { findSection, type LineRange } from './toc.ts'
 import type { WikiSubpath } from './wiki-target.ts'
 
@@ -31,8 +31,12 @@ function blockAround(tokens: readonly Token[], inline: number): Token {
  * The lines of the block `^id` marks: the paragraph, heading or list item it
  * ends, or the block above it when it stands on its own line.
  */
-export function findBlock(source: string, id: string): LineRange | null {
-  const tokens = parseNote(source)
+export function findBlock(
+  source: string,
+  id: string,
+  options?: SyntaxOptions,
+): LineRange | null {
+  const tokens = parseNote(source, options)
   const at = tokens.findIndex(
     (token) =>
       holdsAnchor([token], id) || holdsAnchor(token.children ?? [], id),
@@ -49,13 +53,14 @@ export function findBlock(source: string, id: string): LineRange | null {
 export function sliceSubpath(
   source: string,
   subpath: WikiSubpath,
+  options?: SyntaxOptions,
 ): string | undefined {
   if (subpath.kind === 'none') return source
   if (subpath.kind === 'invalid') return undefined
   const range =
     subpath.kind === 'heading'
-      ? findSection(source, subpath.headings)
-      : findBlock(source, subpath.id)
+      ? findSection(source, subpath.headings, options)
+      : findBlock(source, subpath.id, options)
   if (!range) return undefined
   const lines = normalizeNewlines(source)
     .split('\n')

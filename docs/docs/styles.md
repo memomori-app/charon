@@ -66,7 +66,7 @@ See [pele's theming](https://pele.run/theming) for the full list.
 | `styles.css`     | the three below                                                               |
 | `reset.css`      | a reset scoped to `.charon`: the part of Tailwind's preflight the theme needs |
 | `typography.css` | spacing, sizes and base colors, from Tailwind Typography                      |
-| `charon.css`     | tokens, code, callouts, tags, links and KaTeX                                 |
+| `charon.css`     | tokens, code, callouts, layouts, tags, links and KaTeX                        |
 
 Each optional module has its own file: `heading-links.css`, `examples.css`,
 `assets.css` and `contents.css`. A docs site built with Elysium adds its own

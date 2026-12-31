@@ -17,6 +17,7 @@
       "pages": [
         "docs/render",
         "docs/fences",
+        "docs/containers",
         "docs/static-pages",
         "docs/cli",
         "docs/styles"

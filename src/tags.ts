@@ -1,5 +1,5 @@
 import { frontmatterFields } from './frontmatter.ts'
-import { parseNote } from './markdown.ts'
+import { parseNote, type SyntaxOptions } from './markdown.ts'
 import { foldTag } from './tag-syntax.ts'
 
 export { TAG_ATTR, TAG_CLASS, foldTag, tagPlugin } from './tag-syntax.ts'
@@ -39,9 +39,9 @@ export function frontmatterTags(source: string): string[] {
 }
 
 /** Every tag the note's page shows, and those its frontmatter lists. */
-export function noteTags(source: string): string[] {
+export function noteTags(source: string, options?: SyntaxOptions): string[] {
   const tags = new Set(frontmatterTags(source))
-  for (const block of parseNote(source))
+  for (const block of parseNote(source, options))
     for (const child of block.children ?? [])
       if (child.type === 'tag') tags.add(child.meta.tag)
   return [...tags].sort()

@@ -1,17 +1,24 @@
 import type MarkdownIt from 'markdown-it'
 import type Token from 'markdown-it/lib/token.mjs'
+import type { Containers } from './containers.ts'
 import { stripFrontmatter } from './frontmatter.ts'
 import {
   createSyntax,
   normalizeNewlines,
   type MarkdownOptions,
   type RenderOptions,
+  type SyntaxOptions,
 } from './markdown.ts'
 import { mathRendering, type Katex } from './math.ts'
 import { BLOB_PATH_ATTR, isFilePath } from './syntax.ts'
 import { fenceRenderer, type CodeBlock } from './render-code.ts'
 
-export { createSyntax, type MarkdownOptions, type RenderOptions }
+export {
+  createSyntax,
+  type MarkdownOptions,
+  type RenderOptions,
+  type SyntaxOptions,
+}
 
 const YOUTUBE_ID_RE = /^[a-zA-Z0-9_-]+$/
 
@@ -114,6 +121,8 @@ export async function createMarkdown(
 export type Renderer = {
   render: (source: string, options?: RenderOptions) => Promise<string>
   markdown: () => Promise<MarkdownIt>
+  /** The containers it reads, for the steps that find parts of a note. */
+  containers?: Containers
 }
 
 export function createRenderer(options: MarkdownOptions = {}): Renderer {
@@ -125,6 +134,7 @@ export function createRenderer(options: MarkdownOptions = {}): Renderer {
     }))
   return {
     markdown: instance,
+    containers: options.containers,
     async render(source, renderOptions = {}) {
       const body = stripFrontmatter(normalizeNewlines(source))
       const md = await instance()

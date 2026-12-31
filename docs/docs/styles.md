@@ -52,6 +52,7 @@ rule of yours wins:
 | `--charon-code-background`, `--charon-code-foreground`, `--charon-code-<token>`                             | code blocks and highlighting    |
 | `--charon-callout-note`, `-tip`, `-important`, `-warning`, `-danger`, `-quote`                              | callouts                        |
 | `--charon-tag`, `--charon-wiki-broken`, `--charon-wiki-ambiguous`                                           | tags and unresolved links       |
+| `--charon-mark`, `--charon-mark-background`                                                                 | highlighted text                |
 | `--charon-map-features`                                                                                     | points, lines and areas on maps |
 
 Diagrams read pele's `--pele-*` properties. Charon sets them on `.mermaid`

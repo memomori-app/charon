@@ -1,34 +1,36 @@
 @import 'katex/dist/katex.min.css';
 
 :where(:root) {
-  --charon-background: light-dark(#ffffff, #0a0a0a);
+  --charon-background: light-dark(#fcfcfc, #1a1a1a);
   --charon-body: light-dark(oklch(26.9% 0 0), #e5e5e5);
   --charon-headings: light-dark(oklch(20.5% 0 0), #ededed);
   --charon-lead: light-dark(oklch(43.9% 0 0), #a3a3a3);
   --charon-links: light-dark(oklch(20.5% 0 0), #ededed);
   --charon-bold: light-dark(oklch(20.5% 0 0), #ededed);
-  --charon-counters: light-dark(#737373, #8f8f8f);
+  --charon-counters: light-dark(#686868, #9a9a9a);
   --charon-bullets: light-dark(oklch(87% 0 0), #404040);
-  --charon-hr: light-dark(#e5e5e5, #262626);
+  --charon-hr: light-dark(#ececec, #303030);
   --charon-quotes: light-dark(oklch(20.5% 0 0), #ededed);
-  --charon-quote-borders: light-dark(#e5e5e5, #262626);
-  --charon-captions: light-dark(#737373, #8f8f8f);
+  --charon-quote-borders: light-dark(#e2e2e2, #303030);
+  --charon-captions: light-dark(#686868, #9a9a9a);
   --charon-kbd: light-dark(oklch(20.5% 0 0), #ededed);
   --charon-code: light-dark(oklch(20.5% 0 0), #ededed);
-  --charon-code-inline-background: light-dark(oklch(97% 0 0), #262626);
-  --charon-th-borders: light-dark(oklch(87% 0 0), #404040);
-  --charon-td-borders: light-dark(#e5e5e5, #262626);
+  --charon-code-inline-background: light-dark(#f0f0f0, #2b2b2b);
+  --charon-th-borders: light-dark(#dcdcdc, #484848);
+  --charon-td-borders: light-dark(#ececec, #303030);
+  --charon-mark: #171717;
+  --charon-mark-background: light-dark(#fff085, #e5d46a);
   --charon-wiki-broken: light-dark(#b6322d, #f7857f);
   --charon-wiki-ambiguous: light-dark(#945f0e, #e5b562);
-  --charon-tag: light-dark(#636363, #a0a0a0);
+  --charon-tag: light-dark(#595959, #adadad);
   --charon-map-features: light-dark(#2266a4, #7cb9f8);
   --charon-callout-note: light-dark(#2266a4, #7cb9f8);
   --charon-callout-tip: light-dark(#167645, #7ac897);
   --charon-callout-important: light-dark(oklch(20.5% 0 0), #ededed);
   --charon-callout-warning: light-dark(#945f0e, #e5b562);
   --charon-callout-danger: light-dark(#b6322d, #f7857f);
-  --charon-callout-quote: light-dark(#737373, #8f8f8f);
-  --charon-code-background: light-dark(oklch(0.97 0 0), #171717);
+  --charon-callout-quote: light-dark(#686868, #9a9a9a);
+  --charon-code-background: light-dark(#f3f3f3, #222222);
   --charon-code-foreground: light-dark(#404040, #d4d4d4);
   --charon-code-token: light-dark(#404040, #d4d4d4);
   --charon-code-comment: light-dark(#6b6b6b, #8f8f8f);
@@ -50,7 +52,7 @@
   --charon-code-tag: light-dark(#b6322d, #f7857f);
   --charon-code-inserted: light-dark(#167645, #7ac897);
   --charon-code-link: light-dark(oklch(20.5% 0 0), #ededed);
-  --charon-code-meta: light-dark(#636363, #a0a0a0);
+  --charon-code-meta: light-dark(#595959, #adadad);
 }
 
 .charon pre {
@@ -115,7 +117,7 @@ pre.tm-code:hover .copy-button {
   --pele-fg: var(--charon-headings);
   --pele-muted: var(--charon-captions);
   --pele-line: light-dark(oklch(37.1% 0 0), #d4d4d4);
-  --pele-surface: light-dark(oklch(97% 0 0), #262626);
+  --pele-surface: light-dark(#f3f3f3, #2b2b2b);
   --pele-surface-alt: light-dark(oklch(92.2% 0 0), #404040);
   --pele-border: light-dark(oklch(70.8% 0 0), #737373);
   --pele-accent: var(--charon-headings);
@@ -340,6 +342,11 @@ a.wiki-link-ambiguous {
 
 .charon .callout > :last-child {
   margin-bottom: 0;
+}
+
+.charon mark {
+  background-color: var(--charon-mark-background);
+  color: var(--charon-mark);
 }
 
 .charon a.tag {

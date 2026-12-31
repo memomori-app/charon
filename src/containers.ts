@@ -55,7 +55,10 @@ export type DrawContainer = (
 ) => ContainerDrawing
 
 export type Container = {
-  /** The blocks it is made of, read only directly inside it. */
+  /**
+   * The blocks it is made of, read only directly inside it. Other containers
+   * can use the same name, for a part of their own or for a block.
+   */
   part?: { name: string; options?: readonly string[]; draw?: DrawContainer }
   /**
    * The options it takes, in lowercase, so `findUnknownOptions` can find the

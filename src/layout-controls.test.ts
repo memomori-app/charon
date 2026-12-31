@@ -56,10 +56,10 @@ test('`open` picks the first tab shown', async () => {
 
 test('a new render keeps what the reader opened, until reset', async () => {
   const el = await draw(
-    `${TABS}\n\n::: accordion\n::: item {title="Bus?"}\nYes\n:::\n:::`,
+    `${TABS}\n\n::: accordion\n::: panel {title="Bus?"}\nYes\n:::\n:::`,
   )
   const html = await renderToHtml(
-    `${TABS}\n\n::: accordion\n::: item {title="Bus?"}\nYes!\n:::\n:::`,
+    `${TABS}\n\n::: accordion\n::: panel {title="Bus?"}\nYes!\n:::\n:::`,
   )
   await tab('Linux').click()
   await page.getByText('Bus?').click()

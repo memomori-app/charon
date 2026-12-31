@@ -37,19 +37,21 @@
   margin-block: 0;
 }
 
-.charon .layout-column > :first-child,
-.charon .layout-item > :first-child,
+.charon .layout-col > :first-child,
+.charon .layout-box > :first-child,
+.charon .layout-panel > :first-child,
 .charon .layout-slide > :first-child,
 .charon .layout-tab > .layout-title + *,
 .charon .layout-step > .layout-mark + *,
-.charon .layout-item > .layout-title + *,
+.charon .layout-panel > .layout-title + *,
 .charon .layout-cells p > img:only-child,
 .charon .layout-stack p > img:only-child {
   margin-top: 0;
 }
 
-.charon .layout-column > :last-child,
-.charon .layout-item > :last-child,
+.charon .layout-col > :last-child,
+.charon .layout-box > :last-child,
+.charon .layout-panel > :last-child,
 .charon .layout-slide > :last-child,
 .charon .layout-tab > :last-child,
 .charon .layout-step > :last-child,
@@ -59,14 +61,14 @@
 }
 
 .charon
-  :is(.layout-cells, .layout-column, .layout-item, .layout-slide)
+  :is(.layout-cells, .layout-col, .layout-box, .layout-panel, .layout-slide)
   > :is(blockquote, ol, ul):first-child
   > :first-child {
   margin-top: 0;
 }
 
 .charon
-  :is(.layout-cells, .layout-column, .layout-item, .layout-slide)
+  :is(.layout-cells, .layout-col, .layout-box, .layout-panel, .layout-slide)
   > :is(blockquote, ol, ul):last-child
   > :last-child {
   margin-bottom: 0;
@@ -83,7 +85,7 @@
   gap: var(--layout-gap);
 }
 
-.charon .layout-column {
+.charon .layout-col {
   --layout-span: 1;
   grid-column: span var(--layout-span);
 }
@@ -100,19 +102,19 @@
   align-items: end;
 }
 
-.charon .layout-column[data-align='start'] {
+.charon .layout-col[data-align='start'] {
   align-self: start;
 }
 
-.charon .layout-column[data-align='center'] {
+.charon .layout-col[data-align='center'] {
   align-self: center;
 }
 
-.charon .layout-column[data-align='end'] {
+.charon .layout-col[data-align='end'] {
   align-self: end;
 }
 
-.charon .layout-column[data-align='stretch'] {
+.charon .layout-col[data-align='stretch'] {
   align-self: stretch;
 }
 
@@ -121,7 +123,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .charon .layout-cells[data-columns='many'] > .layout-column[data-wide] {
+  .charon .layout-cells[data-columns='many'] > .layout-col[data-wide] {
     grid-column: 1 / -1;
   }
 }
@@ -132,8 +134,8 @@
     row-gap: min(var(--layout-gap), var(--layout-gap-medium));
   }
 
-  .charon .layout-cells > .layout-column,
-  .charon .layout-cells[data-columns='many'] > .layout-column[data-wide] {
+  .charon .layout-cells > .layout-col,
+  .charon .layout-cells[data-columns='many'] > .layout-col[data-wide] {
     grid-column: auto;
   }
 }
@@ -153,10 +155,10 @@
 }
 
 .charon .layout-stack[data-direction='horizontal'] > .layout,
-.charon .layout-stack > .layout-item[data-grow],
+.charon .layout-stack > .layout-box[data-grow],
 .charon
   .layout-stack[data-direction='horizontal']
-  > .layout-item:has(.layout-grid, .layout-slider, .layout-steps) {
+  > .layout-box:has(.layout-grid, .layout-slider, .layout-steps) {
   flex: 1 1 12rem;
 }
 
@@ -306,15 +308,15 @@
   border-block: 1px solid var(--charon-hr);
 }
 
-.charon .layout-accordion > .layout-item {
+.charon .layout-accordion > .layout-panel {
   margin-block: 0;
 }
 
-.charon .layout-accordion > .layout-item[open] {
+.charon .layout-accordion > .layout-panel[open] {
   padding-bottom: 1em;
 }
 
-.charon .layout-accordion > .layout-item + .layout-item {
+.charon .layout-accordion > .layout-panel + .layout-panel {
   border-top: 1px solid var(--charon-hr);
 }
 
@@ -559,7 +561,7 @@
 }
 
 @media print {
-  .charon :is(.layout-item, .layout-spoiler)::details-content {
+  .charon :is(.layout-panel, .layout-spoiler)::details-content {
     block-size: auto;
     content-visibility: visible;
   }
@@ -568,7 +570,7 @@
     content: none;
   }
 
-  .charon .layout-column,
+  .charon .layout-col,
   .charon .layout-step,
   .charon .layout-slide {
     break-inside: avoid;
@@ -602,7 +604,7 @@
 
   .charon
     .layout-stack[data-direction='horizontal'][data-wrap='false']
-    > .layout-item {
+    > .layout-box {
     flex-shrink: 1;
   }
 

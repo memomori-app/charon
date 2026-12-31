@@ -21,39 +21,39 @@ const lefts = (els: Iterable<Element>) => [
 const grid = (options: string, ...columns: string[]) =>
   [
     `::: grid ${options}`,
-    ...columns.map((text) => `::: column\n${text}\n:::`),
+    ...columns.map((text) => `::: col\n${text}\n:::`),
     ':::',
   ].join('\n')
 
 describe('grid', () => {
   test('has as many columns as it has parts', async () => {
     const el = await draw(grid('', 'a', 'b', 'c'))
-    expect(lefts(el.querySelectorAll('.layout-column'))).toHaveLength(3)
+    expect(lefts(el.querySelectorAll('.layout-col'))).toHaveLength(3)
   })
 
   test('takes a count or widths, and a part can span', async () => {
     const wrapped = await draw(grid('{columns=2}', 'a', 'b', 'c'))
-    expect(lefts(wrapped.querySelectorAll('.layout-column'))).toHaveLength(2)
+    expect(lefts(wrapped.querySelectorAll('.layout-col'))).toHaveLength(2)
     const uneven = await draw(grid('{columns=2:1 gap=none}', 'a', 'b'), 600)
-    const [first, second] = uneven.querySelectorAll('.layout-column')
+    const [first, second] = uneven.querySelectorAll('.layout-col')
     expect(first!.getBoundingClientRect().width).toBeCloseTo(400, 0)
     expect(second!.getBoundingClientRect().width).toBeCloseTo(200, 0)
     const spanned = await draw(
-      '::: grid {columns=2 gap=none}\n::: column {span=2}\na\n:::\n::: column\nb\n:::\n:::',
+      '::: grid {columns=2 gap=none}\n::: col {span=2}\na\n:::\n::: col\nb\n:::\n:::',
       600,
     )
     expect(
-      spanned.querySelector('.layout-column')!.getBoundingClientRect().width,
+      spanned.querySelector('.layout-col')!.getBoundingClientRect().width,
     ).toBeCloseTo(600, 0)
   })
 
   test('follows the width of the note, not the screen', async () => {
     const source = grid('{columns=2:1:1}', 'a', 'b', 'c')
     expect(
-      lefts((await draw(source, 500)).querySelectorAll('.layout-column')),
+      lefts((await draw(source, 500)).querySelectorAll('.layout-col')),
     ).toHaveLength(2)
     expect(
-      lefts((await draw(source, 340)).querySelectorAll('.layout-column')),
+      lefts((await draw(source, 340)).querySelectorAll('.layout-col')),
     ).toHaveLength(1)
   })
 
@@ -65,28 +65,28 @@ describe('grid', () => {
 })
 
 describe('stack', () => {
-  test('lays out its children without a wrapper, down or across', async () => {
-    const down = await draw('::: stack\na\n\nb\n:::')
+  test('lays out its boxes down or across', async () => {
+    const boxes = (options: string) =>
+      `::: stack ${options}\n::: box\na\n:::\n::: box\nb\n\nc\n:::\n:::`
+    const down = await draw(boxes(''))
     expect(lefts(down.querySelectorAll('p'))).toHaveLength(1)
-    const across = await draw(
-      '::: stack {direction=horizontal}\na\n\nb\n\n::: item\nc\n\nd\n:::\n:::',
-    )
-    expect(lefts(across.querySelectorAll('p'))).toHaveLength(3)
+    const across = await draw(boxes('{direction=horizontal}'))
+    expect(lefts(across.querySelectorAll('p'))).toHaveLength(2)
   })
 
-  test('an item that grows takes the space left', async () => {
+  test('a box that grows takes the space left', async () => {
     const el = await draw(
-      '::: stack {direction=horizontal gap=none}\n::: item {grow}\na\n:::\n::: item\nb\n:::\n:::',
+      '::: stack {direction=horizontal gap=none}\n::: box {grow}\na\n:::\n::: box\nb\n:::\n:::',
       600,
     )
-    const [first] = el.querySelectorAll('.layout-item')
+    const [first] = el.querySelectorAll('.layout-box')
     expect(first!.getBoundingClientRect().width).toBeGreaterThan(500)
   })
 
   test('wrap=false scrolls inside the note', async () => {
     const words = 'a long line of words that takes some space'
     const el = await draw(
-      `::: stack {direction=horizontal wrap=false}\n${words}\n\n${words}\n:::`,
+      `::: stack {direction=horizontal wrap=false}\n::: box\n${words}\n:::\n::: box\n${words}\n:::\n:::`,
       400,
     )
     const stack = el.querySelector('.layout-stack')!
@@ -140,7 +140,7 @@ describe('steps', () => {
 
 describe('accordion', () => {
   const accordion = (options: string) =>
-    `::: accordion ${options}\n::: item {title="One" open}\na\n:::\n::: item {title="Two" open}\nb\n:::\n::: item\nc\n:::\n:::`
+    `::: accordion ${options}\n::: panel {title="One" open}\na\n:::\n::: panel {title="Two" open}\nb\n:::\n::: panel\nc\n:::\n:::`
 
   test('has a part that opens per item', async () => {
     const el = await draw(accordion(''))
@@ -165,18 +165,15 @@ describe('accordion', () => {
 const bare = (html: string) =>
   html.replace(/ data-(?:container|option)="[^"]*"/g, '')
 
-describe('spoilers and colored boxes', () => {
-  test('a colored box is the callout of its name', async () => {
-    const callout = await renderToHtml('> [!warning] Low tide\n> \n> Wait.')
-    for (const line of [
-      ':::warning Low tide',
-      '::: warning {title="Low tide"}',
-      '::::warning {title="Low tide"}',
-    ])
-      expect(bare(await renderToHtml(`${line}\nWait.\n:::`))).toBe(callout)
-    expect(bare(await renderToHtml(':::success\nYes\n:::'))).toBe(
-      await renderToHtml('> [!success]\n>\n> Yes'),
-    )
+describe('spoilers and alerts', () => {
+  test('an alert is the callout of its type, and info without one', async () => {
+    for (const type of ['info', 'success', 'warning', 'danger'])
+      expect(
+        bare(await renderToHtml(`::: alert {type=${type}}\nWait.\n:::`)),
+      ).toBe(await renderToHtml(`> [!${type}]\n>\n> Wait.`))
+    const info = await renderToHtml('::: alert\nWait.\n:::')
+    expect(info).toContain('callout-info')
+    expect(await renderToHtml('::: alert {type=loud}\nWait.\n:::')).toBe(info)
   })
 
   test('a spoiler is shut until it is opened, with its title after its name or in its options', async () => {
@@ -195,9 +192,9 @@ describe('spoilers and colored boxes', () => {
     expect(spoilers.map(({ open }) => open)).toEqual([false, true, true, false])
   })
 
-  test('HackMD blocks nest with a longer outer fence', async () => {
+  test('blocks nest with a longer outer fence', async () => {
     const el = await draw(
-      '::::info\nout\n:::warning\nin\n:::\nout\n::::\n\nafter',
+      '::::alert\nout\n:::alert {type=warning}\nin\n:::\nout\n::::\n\nafter',
     )
     expect(
       el.querySelector('.callout-info > .callout-warning')!.textContent,
@@ -205,8 +202,8 @@ describe('spoilers and colored boxes', () => {
     expect(el.lastElementChild!.textContent).toBe('after')
   })
 
-  test('a heading in a colored box starts no section, as in a callout', () => {
-    expect(extractToc(':::info\n## A\n:::')).toEqual([])
+  test('a heading in an alert starts no section, as in a callout', () => {
+    expect(extractToc('::: alert\n## A\n:::')).toEqual([])
     expect(extractToc(':::spoiler\n## A\n:::')).toHaveLength(1)
   })
 })

@@ -11,7 +11,7 @@ import type { FeatureCollection } from 'geojson'
 import type { Bounds } from './geojson.ts'
 import type { MapStyle } from './map-style.ts'
 
-export { tileStyle, type MapStyle } from './map-style.ts'
+export { PLAIN_STYLE, tileStyle, type MapStyle } from './map-style.ts'
 
 const SOURCE = 'geojson'
 const LAYERS = ['geojson-fill', 'geojson-line', 'geojson-point']
@@ -53,6 +53,56 @@ export function drawGeojsonMap(
     options.onLoad?.(map)
   })
   return map
+}
+
+/**
+ * Draws a map off the screen in light colors, for paper. Resolves to null when
+ * the style or its tiles cannot load in time.
+ */
+export async function geojsonPicture(options: {
+  workerUrl: string
+  style: MapStyle
+  collection: FeatureCollection
+  bounds: Bounds | null
+  width: number
+  height: number
+  pixelRatio?: number
+  waitMs?: number
+}): Promise<{ src: string; credit: string } | null> {
+  const { width, height, pixelRatio = 2, waitMs = 15_000, ...drawn } = options
+  const host = document.createElement('div')
+  host.style.cssText = `position:fixed;left:-10000px;top:0;width:${width}px;height:${height}px;color-scheme:light`
+  document.body.append(host)
+  let map: GeojsonMap | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    return await new Promise((resolve) => {
+      timer = setTimeout(() => resolve(null), waitMs)
+      map = drawGeojsonMap(host, {
+        ...drawn,
+        onStyleError: () => resolve(null),
+        onLoad: (map) => {
+          map.setPixelRatio(pixelRatio)
+          map.once('idle', () => {
+            // The canvas holds its pixels only while the map draws a frame.
+            map.once('render', () =>
+              resolve({
+                src: map.getCanvas().toDataURL('image/png'),
+                credit:
+                  host.querySelector('.maplibregl-ctrl-attrib-inner')
+                    ?.textContent ?? '',
+              }),
+            )
+            map.triggerRepaint()
+          })
+        },
+      })
+    })
+  } finally {
+    clearTimeout(timer)
+    map?.remove()
+    host.remove()
+  }
 }
 
 function showProperties(map: GeojsonMap) {

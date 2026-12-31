@@ -1,7 +1,12 @@
 import { expect, onTestFinished, test } from 'vitest'
 import type { StyleSpecification } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { drawGeojsonMap, type GeojsonMap } from './geojson-map.ts'
+import {
+  drawGeojsonMap,
+  geojsonPicture,
+  PLAIN_STYLE,
+  type GeojsonMap,
+} from './geojson-map.ts'
 import { parseGeoJSON } from './geojson.ts'
 
 const offline: StyleSpecification = {
@@ -110,4 +115,36 @@ test('a click before the style loads is no style error', async () => {
     )
   await load
   expect(failed).toBe(0)
+})
+
+const picture = (style: string | StyleSpecification) =>
+  geojsonPicture({
+    workerUrl,
+    style,
+    collection: fuji.collection,
+    bounds: fuji.bounds,
+    width: 200,
+    height: 100,
+    pixelRatio: 3,
+  })
+
+test('a picture of a map shows its features at the size and sharpness asked for', async () => {
+  const drawn = await picture(PLAIN_STYLE)
+
+  const img = new Image()
+  img.src = drawn!.src
+  await img.decode()
+  expect([img.naturalWidth, img.naturalHeight]).toEqual([600, 300])
+  const context = new OffscreenCanvas(600, 300).getContext('2d')!
+  context.drawImage(img, 0, 0)
+  const pixel = (x: number, y: number) => [
+    ...context.getImageData(x, y, 1, 1).data,
+  ]
+  expect(pixel(10, 290)).toEqual([245, 245, 245, 255])
+  expect(pixel(300, 150)).not.toEqual([245, 245, 245, 255])
+  expect(document.querySelector('.maplibregl-map')).toBeNull()
+})
+
+test('a map whose style cannot load has no picture', async () => {
+  expect(await picture('/missing-style.json')).toBeNull()
 })

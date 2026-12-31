@@ -88,6 +88,10 @@ Each map draws once it nears the screen.
   button.
 - `tileStyle` points at OpenFreeMap.
 
+For paper, `geojsonPicture` in `geojson-map` draws one map as a PNG and returns
+its map credit with it. It returns `null` when the tiles cannot load; draw again
+with `PLAIN_STYLE`, which needs no network.
+
 The module needs `maplibre-gl`, the URL of MapLibre's worker, and a bundler
 that loads CSS imports. An Elysium docs site leaves maps alone.
 

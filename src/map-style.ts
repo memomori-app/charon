@@ -4,6 +4,19 @@ const MAP_TILE_ORIGIN = 'https://tiles.openfreemap.org'
 
 export type MapStyle = string | StyleSpecification
 
+/** A plain light background, for a map whose tiles cannot load. */
+export const PLAIN_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {},
+  layers: [
+    {
+      id: 'background',
+      type: 'background',
+      paint: { 'background-color': '#f5f5f5' },
+    },
+  ],
+}
+
 export function tileStyle(colorScheme: 'light' | 'dark'): string {
   return `${MAP_TILE_ORIGIN}/styles/${colorScheme === 'dark' ? 'dark' : 'positron'}`
 }

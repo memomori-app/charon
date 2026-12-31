@@ -1,0 +1,118 @@
+import { afterEach, expect, test } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import {
+  LAYOUT_CHANGE,
+  layoutControls,
+  revealInLayouts,
+  type LayoutChange,
+  type LayoutControls,
+} from './layout-controls.ts'
+import { renderToHtml } from './parser.ts'
+import '../assets/css/styles.css'
+
+const TABS =
+  '::: tabs\n::: tab {title="Mac"}\nbrew\n:::\n::: tab {title="Linux"}\napt\n\n## Deep\n:::\n:::'
+const SLIDES = `::: slider\n${['a', 'b', 'c'].map((text) => `::: slide {caption="Slide ${text}"}\n${text}\n:::`).join('\n')}\n:::`
+
+let controls: LayoutControls | undefined
+afterEach(() => controls?.stop())
+
+async function draw(source: string): Promise<HTMLElement> {
+  await page.viewport(900, 700)
+  const el = document.createElement('article')
+  el.className = 'charon'
+  el.style.width = '600px'
+  el.innerHTML = await renderToHtml(source)
+  document.body.replaceChildren(el)
+  controls = layoutControls(el)
+  return el
+}
+
+const tab = (name: string) => page.getByRole('tab', { name })
+
+test('tabs show one part, by click and by arrow key', async () => {
+  await draw(TABS)
+  await expect.element(page.getByText('brew')).toBeVisible()
+  await expect.element(page.getByText('apt')).not.toBeVisible()
+  await tab('Linux').click()
+  await expect.element(page.getByText('apt')).toBeVisible()
+  await expect.element(tab('Linux')).toHaveAttribute('aria-selected', 'true')
+  await userEvent.keyboard('{ArrowRight}')
+  await expect.element(tab('Mac')).toHaveFocus()
+  await expect.element(page.getByText('brew')).toBeVisible()
+})
+
+test('tabs without the script show every part under its title', async () => {
+  const el = await draw('')
+  el.innerHTML = await renderToHtml(TABS)
+  await expect.element(page.getByText('Linux')).toBeVisible()
+  await expect.element(page.getByText('apt')).toBeVisible()
+})
+
+test('`open` picks the first tab shown', async () => {
+  await draw(TABS.replace('"Linux"', '"Linux" open'))
+  await expect.element(page.getByText('apt')).toBeVisible()
+})
+
+test('a new render keeps what the reader opened, until reset', async () => {
+  const el = await draw(
+    `${TABS}\n\n::: accordion\n::: item {title="Bus?"}\nYes\n:::\n:::`,
+  )
+  const html = await renderToHtml(
+    `${TABS}\n\n::: accordion\n::: item {title="Bus?"}\nYes!\n:::\n:::`,
+  )
+  await tab('Linux').click()
+  await page.getByText('Bus?').click()
+  await expect.element(page.getByText('Yes')).toBeVisible()
+  await new Promise(requestAnimationFrame)
+  el.innerHTML = html
+  controls!.take()
+  await expect.element(page.getByText('apt')).toBeVisible()
+  await expect.element(page.getByText('Yes!')).toBeVisible()
+  controls!.reset()
+  el.innerHTML = html
+  controls!.take()
+  await expect.element(page.getByText('brew')).toBeVisible()
+})
+
+test('a slider moves by its buttons, and stops at its ends', async () => {
+  const el = await draw(SLIDES)
+  const cells = el.querySelector('.layout-cells')!
+  const changes: string[] = []
+  el.addEventListener(LAYOUT_CHANGE, (event) => {
+    changes.push((event as LayoutChange).detail.part.textContent!.trim()[0]!)
+  })
+  const next = page.getByRole('button', { name: 'Next slide' })
+  await expect
+    .element(page.getByRole('button', { name: 'Previous slide' }))
+    .toBeDisabled()
+  await next.click()
+  await expect.poll(() => changes).toEqual(['b'])
+  await page.getByRole('button', { name: 'Slide 3' }).click()
+  await expect.element(next).toBeDisabled()
+  expect(cells.scrollLeft).toBeCloseTo(cells.scrollWidth - cells.clientWidth, 0)
+})
+
+test('a slider that shows all its slides has no buttons', async () => {
+  const el = await draw(SLIDES.replace('slider', 'slider {show=3}'))
+  await expect
+    .poll(
+      () => el.querySelector<HTMLElement>('.layout-slider-controls')!.hidden,
+    )
+    .toBe(true)
+})
+
+test('a heading in a hidden part can be revealed', async () => {
+  const el = await draw(TABS)
+  revealInLayouts(el.querySelector('#deep')!)
+  await expect.element(page.getByText('Deep')).toBeVisible()
+  await expect.element(tab('Linux')).toHaveAttribute('aria-selected', 'true')
+})
+
+test('a tab opened for an anchor is still open after a new render', async () => {
+  const el = await draw(TABS)
+  revealInLayouts(el.querySelector('#deep')!)
+  el.innerHTML = await renderToHtml(`${TABS}\n\ntyped`)
+  controls!.take()
+  await expect.element(tab('Linux')).toHaveAttribute('aria-selected', 'true')
+})

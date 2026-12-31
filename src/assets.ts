@@ -140,7 +140,9 @@ async function fillWithin(
         broken.push(`![[${id}]]`)
         return undefined
       }
-      const part = sliceSubpath(note, subpath)
+      const part = sliceSubpath(note, subpath, {
+        containers: renderer.containers,
+      })
       if (part === undefined) {
         broken.push(`![[${id}]]`)
         return undefined

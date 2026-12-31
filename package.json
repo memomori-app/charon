@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/charon",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "description": "The Markdown renderer behind MemoMori.",
   "license": "MIT",
   "homepage": "https://charon.zerousers.com",
@@ -21,6 +21,8 @@
     "./assets": "./src/assets.ts",
     "./base64": "./src/base64.ts",
     "./callouts": "./src/callouts.ts",
+    "./container-options": "./src/container-options.ts",
+    "./containers": "./src/containers.ts",
     "./contents": "./src/contents.ts",
     "./copy-buttons": "./src/copy-buttons.ts",
     "./delimited": "./src/delimited.ts",
@@ -33,6 +35,7 @@
     "./heading-links": "./src/heading-links.ts",
     "./html": "./src/html.ts",
     "./ids": "./src/ids.ts",
+    "./layout-controls": "./src/layout-controls.ts",
     "./links": "./src/links.ts",
     "./map-style": "./src/map-style.ts",
     "./node": "./src/node.ts",
@@ -85,6 +88,14 @@
         "types": "./dist/callouts.d.ts",
         "default": "./dist/callouts.js"
       },
+      "./container-options": {
+        "types": "./dist/container-options.d.ts",
+        "default": "./dist/container-options.js"
+      },
+      "./containers": {
+        "types": "./dist/containers.d.ts",
+        "default": "./dist/containers.js"
+      },
       "./contents": {
         "types": "./dist/contents.d.ts",
         "default": "./dist/contents.js"
@@ -132,6 +143,10 @@
       "./ids": {
         "types": "./dist/ids.d.ts",
         "default": "./dist/ids.js"
+      },
+      "./layout-controls": {
+        "types": "./dist/layout-controls.d.ts",
+        "default": "./dist/layout-controls.js"
       },
       "./links": {
         "types": "./dist/links.d.ts",

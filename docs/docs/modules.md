@@ -10,22 +10,24 @@ description: Every import path in the package and what it holds.
 
 ## Rendering
 
-| Path          | Holds                                              |
-| ------------- | -------------------------------------------------- |
-| `parser`      | `renderToHtml`, `createRenderer`, `createSyntax`   |
-| `render-code` | code fences: highlighting, tables, placeholders    |
-| `syntax`      | class names, attributes and patterns of the output |
-| `base64`      | encode and decode a placeholder's `data-content`   |
-| `frontmatter` | find, read and strip YAML frontmatter              |
-| `toc`         | heading outline, sections and slugs                |
-| `subpath`     | the lines a `#heading` or `#^block` names          |
-| `tags`        | tag rules, the tag plugin and `noteTags`           |
-| `wiki-target` | parse `path#heading^block\|label` targets          |
-| `callouts`    | the callout plugin                                 |
-| `source-scan` | the text outside code and math                     |
-| `delimited`   | the CSV and TSV parser                             |
-| `geojson`     | the GeoJSON parser                                 |
-| `errors`      | `CharonError`                                      |
+| Path                | Holds                                                             |
+| ------------------- | ----------------------------------------------------------------- |
+| `parser`            | `renderToHtml`, `createRenderer`, `createSyntax`                  |
+| `render-code`       | code fences: highlighting, tables, placeholders                   |
+| `syntax`            | class names, attributes and patterns of the output                |
+| `base64`            | encode and decode a placeholder's `data-content`                  |
+| `frontmatter`       | find, read and strip YAML frontmatter                             |
+| `toc`               | heading outline, sections and slugs                               |
+| `subpath`           | the lines a `#heading` or `#^block` names                         |
+| `tags`              | tag rules, the tag plugin and `noteTags`                          |
+| `wiki-target`       | parse `path#heading^block\|label` targets                         |
+| `callouts`          | the callout plugin                                                |
+| `containers`        | the plugin for `:::` blocks, and the built-in ones                |
+| `container-options` | `findUnknownOptions`, for the options a `:::` block does not take |
+| `source-scan`       | the text outside code and math                                    |
+| `delimited`         | the CSV and TSV parser                                            |
+| `geojson`           | the GeoJSON parser                                                |
+| `errors`            | `CharonError`                                                     |
 
 ## Static pages
 
@@ -42,12 +44,13 @@ description: Every import path in the package and what it holds.
 
 ## Browser
 
-| Path            | Holds                                                 |
-| --------------- | ----------------------------------------------------- |
-| `geojson-map`   | draw a MapLibre map of GeoJSON                        |
-| `embedded-maps` | turn each `.geojson-map` block in a page into a map   |
-| `map-style`     | the base style for maps, and whether the page is dark |
-| `copy-buttons`  | make the copy button on each code block work          |
+| Path              | Holds                                                           |
+| ----------------- | --------------------------------------------------------------- |
+| `geojson-map`     | draw a MapLibre map of GeoJSON                                  |
+| `embedded-maps`   | turn each `.geojson-map` block in a page into a map             |
+| `map-style`       | the base style for maps, and whether the page is dark           |
+| `copy-buttons`    | make the copy button on each code block work                    |
+| `layout-controls` | make tabs and sliders work, and open the part around an element |
 
 `geojson-map` imports MapLibre's CSS, so it needs a bundler that loads CSS
 imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import
@@ -64,13 +67,13 @@ imports. Pass it MapLibre's worker URL as `workerUrl`; in Vite, import
 
 ## Stylesheets
 
-| Path                | Holds                                          |
-| ------------------- | ---------------------------------------------- |
-| `styles.css`        | `reset.css`, `typography.css` and `charon.css` |
-| `reset.css`         | a reset scoped to `.charon`                    |
-| `typography.css`    | spacing, sizes and base colors                 |
-| `charon.css`        | tokens, code, callouts, tags, links and KaTeX  |
-| `heading-links.css` | heading anchors                                |
-| `contents.css`      | the "On this page" list                        |
-| `examples.css`      | source beside output                           |
-| `assets.css`        | embedded notes and images                      |
+| Path                | Holds                                                  |
+| ------------------- | ------------------------------------------------------ |
+| `styles.css`        | `reset.css`, `typography.css` and `charon.css`         |
+| `reset.css`         | a reset scoped to `.charon`                            |
+| `typography.css`    | spacing, sizes and base colors                         |
+| `charon.css`        | tokens, code, callouts, layouts, tags, links and KaTeX |
+| `heading-links.css` | heading anchors                                        |
+| `contents.css`      | the "On this page" list                                |
+| `examples.css`      | source beside output                                   |
+| `assets.css`        | embedded notes and images                              |

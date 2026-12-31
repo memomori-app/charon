@@ -1,4 +1,5 @@
 @import 'katex/dist/katex.min.css';
+@import './layouts.css';
 
 :where(:root) {
   --charon-background: light-dark(#fcfcfc, #1a1a1a);

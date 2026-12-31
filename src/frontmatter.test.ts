@@ -44,8 +44,6 @@ describe('parseFrontmatter', () => {
   })
 
   test('reads the fences of a CRLF document', () => {
-    // \r is the line ending, not padding on the fence: a document written on
-    // Windows carries the same block as one written anywhere else.
     expect(parseFrontmatter('---\r\na: 1\r\n---\r\nbody')).toEqual({
       raw: 'a: 1\r',
       endLine: 2,

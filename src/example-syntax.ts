@@ -1,7 +1,6 @@
 import type MarkdownIt from 'markdown-it'
 import type Token from 'markdown-it/lib/token.mjs'
 
-/** The `example` fences of one page, each swapped for a slot in its HTML. */
 export type ExampleSlots = { key: string; examples: string[] }
 
 export function exampleSlots(): ExampleSlots {
@@ -11,7 +10,6 @@ export function exampleSlots(): ExampleSlots {
 export const slotOf = (key: string, index: number | string) =>
   `<!--charon-example-${key}-${index}-->`
 
-/** Whether `token` is a closed ```example block at the start of its line. */
 export function isExample(token: Token, lines: readonly string[]): boolean {
   const { type, map, markup } = token
   if (type !== 'fence' || !map || lines[map[0]] !== `${markup}example`)

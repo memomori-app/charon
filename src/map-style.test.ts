@@ -2,7 +2,6 @@ import { afterEach, expect, test } from 'vitest'
 import { pageColorScheme, tileStyle, watchColorScheme } from './map-style.ts'
 
 const root = document.documentElement
-// A page that follows the system unless a theme button sets one scheme.
 document.head.append(
   Object.assign(document.createElement('style'), {
     textContent: ':root { color-scheme: light dark; }',

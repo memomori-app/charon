@@ -75,8 +75,6 @@ describe('createMarkdown', () => {
   test('hands a file path over instead of a src the browser would chase', async () => {
     const md = await createMarkdown()
     const html = md.render('![alt](assets/tux.png)')
-    // No src at all: left in place the browser would request a page from the
-    // app and render a broken image before the resolver ever ran.
     expect(html).not.toContain('src=')
     expect(html).toContain('data-blob-path="assets/tux.png"')
     expect(html).toContain('alt="alt"')

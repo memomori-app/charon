@@ -5,7 +5,6 @@ const CODE_BLOCKS = new Set(['fence', 'code_block', 'math_block'])
 
 export type ProseSegment = {
   line: number
-  /** Where `text` starts in its line. */
   from: number
   text: string
 }
@@ -18,7 +17,6 @@ export function isEscaped(text: string, at: number): boolean {
   return count % 2 === 1
 }
 
-/** The lines the block parser reads as one: a paragraph, or a block of code. */
 function lineBlocks(lines: readonly string[], md: MarkdownIt): LineBlock[] {
   const tokens: Token[] = []
   md.block.parse(lines.join('\n'), md, {}, tokens)
@@ -57,7 +55,6 @@ function outsideCodeSpans(text: string): [number, number][] {
   return outside
 }
 
-/** The text of `lines` outside code and math blocks and code spans. */
 export function proseIn(
   lines: readonly string[],
   md: MarkdownIt,

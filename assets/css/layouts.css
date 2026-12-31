@@ -38,7 +38,7 @@
 }
 
 .charon .layout-col > :first-child,
-.charon .layout-box > :first-child,
+.charon .layout-item > :first-child,
 .charon .layout-panel > :first-child,
 .charon .layout-slide > :first-child,
 .charon .layout-tab > .layout-title + *,
@@ -50,7 +50,7 @@
 }
 
 .charon .layout-col > :last-child,
-.charon .layout-box > :last-child,
+.charon .layout-item > :last-child,
 .charon .layout-panel > :last-child,
 .charon .layout-slide > :last-child,
 .charon .layout-tab > :last-child,
@@ -61,14 +61,14 @@
 }
 
 .charon
-  :is(.layout-cells, .layout-col, .layout-box, .layout-panel, .layout-slide)
+  :is(.layout-cells, .layout-col, .layout-item, .layout-panel, .layout-slide)
   > :is(blockquote, ol, ul):first-child
   > :first-child {
   margin-top: 0;
 }
 
 .charon
-  :is(.layout-cells, .layout-col, .layout-box, .layout-panel, .layout-slide)
+  :is(.layout-cells, .layout-col, .layout-item, .layout-panel, .layout-slide)
   > :is(blockquote, ol, ul):last-child
   > :last-child {
   margin-bottom: 0;
@@ -155,10 +155,10 @@
 }
 
 .charon .layout-stack[data-direction='horizontal'] > .layout,
-.charon .layout-stack > .layout-box[data-grow],
+.charon .layout-stack > .layout-item[data-grow],
 .charon
   .layout-stack[data-direction='horizontal']
-  > .layout-box:has(.layout-grid, .layout-slider, .layout-steps) {
+  > .layout-item:has(.layout-grid, .layout-slider, .layout-steps) {
   flex: 1 1 12rem;
 }
 
@@ -604,7 +604,7 @@
 
   .charon
     .layout-stack[data-direction='horizontal'][data-wrap='false']
-    > .layout-box {
+    > .layout-item {
     flex-shrink: 1;
   }
 

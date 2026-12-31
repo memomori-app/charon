@@ -113,19 +113,19 @@ the page is narrow.
 
 ```example
 ::: stack {direction=horizontal gap=small}
-::: box
+::: item
 **Boat**
 :::
-::: box
+::: item
 Oars
 :::
-::: box
+::: item
 Coins
 :::
 :::
 ```
 
-`::: box {grow}` takes the space that is left.
+`::: item {grow}` takes the space that is left.
 
 ### Steps
 
@@ -226,7 +226,7 @@ own, write a callout.
 | `grid`      | `columns=3` or `columns=2:1`, `gap`, `align`                                                                      |
 | `col`       | `span=2`, `align`                                                                                                 |
 | `stack`     | `direction=horizontal` or `vertical`, `gap`, `align`, `justify=start`, `center`, `end` or `between`, `wrap=false` |
-| `box`       | `grow`                                                                                                            |
+| `item`      | `grow`                                                                                                            |
 | `panel`     | `title`, `open`                                                                                                   |
 | `steps`     | `direction`, `marker=circle`, `number` or `check`                                                                 |
 | `step`      | `title`, `done`                                                                                                   |

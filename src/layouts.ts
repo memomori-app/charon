@@ -108,11 +108,11 @@ const grid: BlockOf = {
 const stack: BlockOf = {
   options: ['direction', 'gap', 'align', 'justify', 'wrap'],
   part: {
-    name: 'box',
+    name: 'item',
     options: ['grow'],
     draw: ({ options }) => ({
       attributes: {
-        class: 'layout-box',
+        class: 'layout-item',
         'data-grow': flag(isOn(options, 'grow')),
       },
     }),

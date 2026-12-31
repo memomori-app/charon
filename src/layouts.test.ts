@@ -65,28 +65,28 @@ describe('grid', () => {
 })
 
 describe('stack', () => {
-  test('lays out its boxes down or across', async () => {
-    const boxes = (options: string) =>
-      `::: stack ${options}\n::: box\na\n:::\n::: box\nb\n\nc\n:::\n:::`
-    const down = await draw(boxes(''))
+  test('lays out its items down or across', async () => {
+    const items = (options: string) =>
+      `::: stack ${options}\n::: item\na\n:::\n::: item\nb\n\nc\n:::\n:::`
+    const down = await draw(items(''))
     expect(lefts(down.querySelectorAll('p'))).toHaveLength(1)
-    const across = await draw(boxes('{direction=horizontal}'))
+    const across = await draw(items('{direction=horizontal}'))
     expect(lefts(across.querySelectorAll('p'))).toHaveLength(2)
   })
 
-  test('a box that grows takes the space left', async () => {
+  test('an item that grows takes the space left', async () => {
     const el = await draw(
-      '::: stack {direction=horizontal gap=none}\n::: box {grow}\na\n:::\n::: box\nb\n:::\n:::',
+      '::: stack {direction=horizontal gap=none}\n::: item {grow}\na\n:::\n::: item\nb\n:::\n:::',
       600,
     )
-    const [first] = el.querySelectorAll('.layout-box')
+    const [first] = el.querySelectorAll('.layout-item')
     expect(first!.getBoundingClientRect().width).toBeGreaterThan(500)
   })
 
   test('wrap=false scrolls inside the note', async () => {
     const words = 'a long line of words that takes some space'
     const el = await draw(
-      `::: stack {direction=horizontal wrap=false}\n::: box\n${words}\n:::\n::: box\n${words}\n:::\n:::`,
+      `::: stack {direction=horizontal wrap=false}\n::: item\n${words}\n:::\n::: item\n${words}\n:::\n:::`,
       400,
     )
     const stack = el.querySelector('.layout-stack')!

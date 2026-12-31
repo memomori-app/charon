@@ -25,9 +25,7 @@ export type MarkdownOptions = { fences?: Fences; math?: boolean }
 
 export type RenderOptions = {
   sourceLines?: boolean
-  /** The ids of the page this note is rendered into. */
   ids?: IdScope
-  /** Collects the page's `example` fences and leaves a slot for each. */
   examples?: ExampleSlots
 }
 
@@ -62,11 +60,6 @@ function sourceLinePlugin(md: MarkdownIt) {
   })
 }
 
-/**
- * The Markdown parser without its renderers' heavy parts: every rule that
- * decides what the text is, so a heading, tag or embed found here is the one
- * the page shows. `createMarkdown` adds the KaTeX drawing.
- */
 export function createSyntax({
   fences,
   math = true,
@@ -117,7 +110,6 @@ export function sharedSyntax(): MarkdownIt {
   return (shared ??= createSyntax())
 }
 
-/** The block tokens of a note, frontmatter aside, as the renderer sees them. */
 export function parseNote(
   source: string,
   { headingsOnly = false } = {},

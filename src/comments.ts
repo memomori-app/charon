@@ -40,7 +40,6 @@ function remove(lines: string[], { open, close }: Comment) {
   lines[close.line] = after
 }
 
-/** Whether the blocks around a comment may be others once it is gone. */
 function mayMoveBlocks(
   lines: readonly string[],
   { open, close }: Comment,
@@ -54,7 +53,6 @@ function mayMoveBlocks(
   return /^[ \t>]/.test(lines[next] ?? '')
 }
 
-/** The note without its `%% comments %%`, each line still on its line. */
 export function stripComments(source: string, md: MarkdownIt): string {
   if (!source.includes('%%')) return source
   const lines = source.split('\n')

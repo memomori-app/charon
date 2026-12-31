@@ -225,7 +225,6 @@ export function mathFences(md: MarkdownIt) {
   })
 }
 
-/** The LaTeX of a math token, as KaTeX draws it. */
 export function mathSource(token: Token): string {
   const { content } = token
   return token.type === 'math_inline' &&

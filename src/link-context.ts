@@ -3,10 +3,6 @@ import type Token from 'markdown-it/lib/token.mjs'
 const ANCHOR_OPEN_RE = /^<a[\s>]/i
 const ANCHOR_CLOSE_RE = /^<\/a\s*>/i
 
-/**
- * The link each inline token sits in, innermost first: a `link_open` token or
- * the `html_inline` token of a raw `<a>`; null outside every link.
- */
 export function enclosingLinks(children: readonly Token[]): (Token | null)[] {
   const open: Token[] = []
   return children.map((child) => {

@@ -189,7 +189,6 @@ function refsInHtml(md: MarkdownIt) {
   })
 }
 
-/** Wikilinks, embeds and block ids, wherever the parser finds text. */
 export function refPlugin(md: MarkdownIt) {
   const alt = ['paragraph', 'reference', 'blockquote', 'list']
   md.block.ruler.before('html_block', 'embed', embedLine, { alt })

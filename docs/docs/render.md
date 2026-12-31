@@ -101,9 +101,12 @@ slugify('Set up')
 `extractToc` lists a note's headings with their level, text, line and the id
 the renderer gives them. It reads the note with the renderer's own parser, so
 each entry is a heading the page shows. A heading inside a quote, list or
-callout gets an id but starts no section, so the list leaves it out. Its text is the words a reader sees:
-``## Use `npm` `` reads as `Use npm`, math as its LaTeX and an image as its alt
-text. `slugify` turns text into an id, the way headings get theirs.
+callout gets an id but starts no section, so the list leaves it out.
+
+The text of an entry is what a reader sees: ``## Use `npm` `` reads as `Use npm`,
+math as its LaTeX and an image as its alt text.
+
+`slugify` turns text into an id, the way headings get theirs.
 
 `findSection(source, ['Setup', 'Step'])` gives the lines of the section a
 `[[note#Setup#Step]]` link names, from its heading to the line before the next

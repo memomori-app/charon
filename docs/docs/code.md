@@ -12,8 +12,8 @@ const fare = (heads: number) => heads * 1
 ````
 
 Name the language after the backticks to color the code. Every block gets a
-copy button. An [Elysium](https://elysium.zerousers.com) docs site makes it
-work. On your own page, call [`copyButtons`](render.md#copy-buttons).
+copy button. It works by itself on an [Elysium](https://elysium.zerousers.com)
+docs site. On your own page, call [`copyButtons`](render.md#copy-buttons).
 
 ## Tables from CSV
 
@@ -80,7 +80,8 @@ Each map draws once it nears the screen.
 - `take` again after a render keeps each map whose source is unchanged. An
   edited map shows and fits its new shape, and keeps its last valid shape
   while the source does not parse.
-- `restyle` swaps the style and draws again any map that failed to load. `remove` deletes every map.
+- `restyle` swaps the style and draws again any map that failed to load.
+- `remove` deletes every map.
 - `pageColorScheme` reads whether the page shows light or dark, from the
   `color-scheme` on its root or else the system.
 - `watchColorScheme` calls back when that changes, so maps follow a theme

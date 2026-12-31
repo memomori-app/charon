@@ -33,10 +33,6 @@ function wordsOf(token: Token): string {
   }
 }
 
-/**
- * The words a reader sees in inline tokens: math as its LaTeX, an image as its
- * alt text, and no HTML tags or footnote marks.
- */
 export function inlineText(tokens: readonly Token[]): string {
   return tokens.map(wordsOf).join('').replace(/\s+/g, ' ').trim()
 }
@@ -63,10 +59,6 @@ export function headingTokens(tokens: readonly Token[]): HeadingToken[] {
   return found
 }
 
-/**
- * Gives headings and block anchors their ids. Links to them within the note
- * follow, when the page around it had an id already.
- */
 export function headingIdPlugin(md: MarkdownIt) {
   md.core.ruler.push('heading_ids', (state) => {
     const alone = uniqueIds()

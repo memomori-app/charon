@@ -28,17 +28,12 @@ describe('extractToc', () => {
     expect(entries).toEqual([{ level: 1, text: 'Real', id: 'real', line: 0 }])
   })
 
-  // The closing `---` of a frontmatter block sits under a line of YAML, which
-  // reads exactly like a setext heading.
   test('ignores the frontmatter block', () => {
     const source = '---\ntitle: Notes\ntags: [a]\n---\n\n# Real\n'
     const entries = extractToc(source)
     expect(entries).toEqual([{ level: 1, text: 'Real', id: 'real', line: 5 }])
   })
 
-  // A heading is not all text: the constructs in it render as fewer words than
-  // they are written with, and the outline shows -- and is named by -- what a
-  // reader sees.
   test('ignores headings inside an indented code block', () => {
     expect(extractToc('# Real\n\n    # Not a heading')).toEqual([
       { level: 1, text: 'Real', id: 'real', line: 0 },
@@ -106,11 +101,8 @@ describe('a heading reads as the words it renders as', () => {
       'Read the guide first',
     ],
     ['Look ![tux](assets/tux.png) here', 'Look tux here'],
-    // The marker is not text, so it is not part of the name either: the ref
-    // that lands here is `[[Note#Heading]]`.
     ['Heading ^abc', 'Heading'],
     ['Books {#custom-id}', 'Books'],
-    // A caret that is not a block marker is just a caret.
     ['2 ^ 8', '2 ^ 8'],
     ['Use `npm` {#npm}', 'Use npm'],
     ['Three $x^2$ & more', 'Three x^2 & more'],
@@ -122,8 +114,6 @@ describe('a heading reads as the words it renders as', () => {
   })
 })
 
-// The outline and the page are read by one parser, so each entry is a heading
-// the page shows, with the id it has there.
 describe('the outline matches the rendered page', () => {
   async function pageHeadings(source: string) {
     const { headings } = linkHeadings(await renderToHtml(source), {

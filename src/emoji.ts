@@ -4,18 +4,13 @@ import emojis from 'markdown-it-emoji/lib/data/full.mjs'
 import emojiShortcuts from 'markdown-it-emoji/lib/data/shortcuts.mjs'
 import { enclosingLinks } from './link-context.ts'
 
-// markdown-it-emoji's full plugin, without its pattern of all 1,900 names: V8
-// took some 40 ms to compile that pattern and its global twin in every
-// process, a tenth of a docs build. Its pattern lists the names longest-first
-// within a shared prefix, so it finds the leftmost, longest name or shortcut;
-// this finds the same one, rejects a shortcut beside a letter as it does, and
-// splits the text into the same tokens.
+// markdown-it-emoji's full plugin compiles a pattern of all 1,900 names, some 40 ms in every
+// process. This finds the same names and shortcuts without it.
 
 const shortcutNames = new Map<string, string>()
 for (const [name, aliases] of Object.entries(emojiShortcuts))
   for (const alias of [aliases].flat()) shortcutNames.set(alias, name)
 
-// Shortcuts by first character, longest first.
 const shortcutsAt = new Map<string, string[]>()
 for (const alias of shortcutNames.keys()) {
   const list = shortcutsAt.get(alias[0]!) ?? []

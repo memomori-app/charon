@@ -65,8 +65,6 @@ export type Container = {
    * others. Without them it takes any.
    */
   options?: readonly string[]
-  /** Whether words after the name are its `title`: `::: note Read this`. */
-  titleLine?: boolean
   draw?: DrawContainer
 }
 
@@ -95,7 +93,6 @@ export const CONTAINER_ATTR = 'data-container'
 const NAME_RE = /^[a-z][a-z\d_-]*$/
 const OPEN_RE = /^:{3,}[ \t]*([a-z][\w-]*)(?![\w-])[ \t]*(.*)$/i
 const OPTIONS_RE = /^\{(.*)\}$/
-const TITLED_RE = /^(.*?)(?:\{((?:"(?:\\.|[^"\\])*"|[^"{}])*)\})?([^{}]*)$/
 const CLOSE_RE = /^:{3,}[ \t]*$/
 const ANY_OPEN_RE = /^:{3,}[ \t]*[^\s:]/
 const FENCE_RE = /^(`{3,}(?=[^`]*$)|~{3,})/
@@ -129,8 +126,7 @@ function optionsOf(
   containers: Containers | undefined,
 ): readonly string[] | undefined {
   const container = containerNamed(parent?.name ?? name, containers)
-  const taken = parent ? container?.part?.options : container?.options
-  return !parent && container?.titleLine ? taken && ['title', ...taken] : taken
+  return parent ? container?.part?.options : container?.options
 }
 
 /** The options `node` is written with that it does not take. */
@@ -147,26 +143,12 @@ export function unknownOptions(
 }
 
 /** Reads a line, without its indent or quote marks, as a container's `:::`. */
-export function containerLine(
-  text: string,
-  containers?: Containers,
-): ContainerLine | null {
+export function containerLine(text: string): ContainerLine | null {
   if (CLOSE_RE.test(text)) return { kind: 'close' }
   const open = OPEN_RE.exec(text)
   if (!open) return null
   const name = open[1]!.toLowerCase()
   const rest = open[2]!.trim()
-  if (containerNamed(name, containers)?.titleLine) {
-    const [, before = rest, written = '', after = ''] =
-      TITLED_RE.exec(rest) ?? []
-    const options = readOptions(written)
-    const title = `${before} ${after}`.trim()
-    return {
-      kind: 'open',
-      name,
-      options: title && !options.title ? { ...options, title } : options,
-    }
-  }
   const written = OPTIONS_RE.exec(rest)
   if (rest && !written) return null
   return { kind: 'open', name, options: readOptions(written?.[1] ?? '') }
@@ -266,7 +248,7 @@ export function containerPlugin(md: MarkdownIt, containers: Containers = {}) {
         state.src.charCodeAt(state.bMarks[start]! + state.tShift[start]!) !== 58
       )
         return false
-      const written = containerLine(textOf(state, start), containers)
+      const written = containerLine(textOf(state, start))
       if (written?.kind !== 'open') return false
       const holder = around.get(state)
       const isPart =

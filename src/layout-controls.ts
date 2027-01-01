@@ -118,6 +118,10 @@ function slideAt(cells: HTMLElement, slides: readonly HTMLElement[]): number {
   return best
 }
 
+/** How far `slide` starts from the left edge of `cells`. */
+const offsetOf = (cells: Element, slide: Element) =>
+  slide.getBoundingClientRect().left - cells.getBoundingClientRect().left
+
 function showSlide(
   slider: Element,
   index: number,
@@ -126,11 +130,10 @@ function showSlide(
   const cells = cellsOf(slider)
   const slide = slidesOf(slider)[index]
   if (!cells || !slide) return
-  const left =
-    cells.scrollLeft +
-    slide.getBoundingClientRect().left -
-    cells.getBoundingClientRect().left
-  cells.scrollTo({ left, behavior })
+  cells.scrollTo({
+    left: cells.scrollLeft + offsetOf(cells, slide),
+    behavior,
+  })
 }
 
 function setUpSlider(
@@ -167,7 +170,14 @@ function setUpSlider(
   }
   controls.addEventListener('click', ({ target }) => {
     const { step, slide } = (target as HTMLElement).dataset
-    if (step) showSlide(slider, at + Number(step))
+    const offsets = slides.map((it) => offsetOf(cells, it))
+    if (step === '1')
+      showSlide(
+        slider,
+        offsets.findIndex((left) => left > 1),
+      )
+    else if (step)
+      showSlide(slider, offsets.filter((left) => left < -1).length - 1)
     else if (slide) showSlide(slider, Number(slide))
   })
   let settle: ReturnType<typeof setTimeout> | undefined

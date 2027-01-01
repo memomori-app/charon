@@ -12,7 +12,7 @@ import '../assets/css/styles.css'
 
 const TABS =
   '::: tabs\n::: tab {title="Mac"}\nbrew\n:::\n::: tab {title="Linux"}\napt\n\n## Deep\n:::\n:::'
-const SLIDES = `::: slider\n${['a', 'b', 'c'].map((text) => `::: slide {caption="Slide ${text}"}\n${text}\n:::`).join('\n')}\n:::`
+const SLIDES = `::: slider\n${['a', 'b', 'c'].map((text) => `::: slide\n${text}\n:::`).join('\n')}\n:::`
 
 let controls: LayoutControls | undefined
 afterEach(() => controls?.stop())
@@ -91,6 +91,29 @@ test('a slider moves by its buttons, and stops at its ends', async () => {
   await page.getByRole('button', { name: 'Slide 3' }).click()
   await expect.element(next).toBeDisabled()
   expect(cells.scrollLeft).toBeCloseTo(cells.scrollWidth - cells.clientWidth, 0)
+})
+
+test('a slider can show a part of the next slide, and steps back from its end', async () => {
+  const slides = ['a', 'b', 'c', 'd'].map((text) => `::: slide\n${text}\n:::`)
+  const el = await draw(
+    `::: slider {show=2.5 gap=none}\n${slides.join('\n')}\n:::`,
+  )
+  const cells = el.querySelector('.layout-cells')!
+  expect(
+    el.querySelector('.layout-slide')!.getBoundingClientRect().width,
+  ).toBeCloseTo(240, 0)
+  const next = page.getByRole('button', { name: 'Next slide' })
+  const previous = page.getByRole('button', { name: 'Previous slide' })
+  const at = () => Math.round(cells.scrollLeft)
+  await next.click()
+  await expect.poll(at).toBe(240)
+  await next.click()
+  await expect.poll(at).toBe(360)
+  await expect.element(next).toBeDisabled()
+  await previous.click()
+  await expect.poll(at).toBe(240)
+  await previous.click()
+  await expect.poll(at).toBe(0)
 })
 
 test('a slider that shows all its slides has no buttons', async () => {

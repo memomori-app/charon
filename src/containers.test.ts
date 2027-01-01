@@ -27,7 +27,6 @@ const containers: Containers = {
   },
   steps: { part: { name: 'step' } },
   note: {
-    titleLine: true,
     draw: ({ options }) => ({
       tag: 'blockquote',
       before: `<p>${escapeHtml(options.title ?? 'Note')}</p>`,
@@ -137,17 +136,6 @@ describe('reading `:::` lines', () => {
     })
     expect(containerLine('::: grid of things')).toBeNull()
   })
-
-  test('words after the name are a title only where the container says so', () => {
-    const titleOf = (line: string) => {
-      const read = containerLine(line, containers)
-      return read?.kind === 'open' ? read.options.title : read
-    }
-    expect(titleOf(':::note Low tide')).toBe('Low tide')
-    expect(titleOf(':::note {state="open"} Low tide')).toBe('Low tide')
-    expect(titleOf('::: note {title="A {b}"}')).toBe('A {b}')
-    expect(titleOf('::: grid Low tide')).toBeNull()
-  })
 })
 
 describe('drawing', () => {
@@ -232,7 +220,7 @@ describe('unknown options', () => {
       '> ::: col {span=2 done}',
       '> :::',
       '> :::',
-      ':::spoiler Title {titel="x"}',
+      '::: spoiler {titel="x"}',
       ':::',
       '::: accordion {single}',
       '::: panel {title=A open grow}',
@@ -254,7 +242,7 @@ describe('unknown options', () => {
       ['spoiler', 7, 'titel'],
       ['panel', 10, 'grow'],
     ])
-    expect(found[1]!.known).toEqual(['columns', 'gap', 'align'])
+    expect(found[1]!.known).toEqual(['col', 'gap', 'align'])
   })
 
   test('a container without a list takes any', () => {

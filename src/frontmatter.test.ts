@@ -89,6 +89,12 @@ test('fields come from a YAML mapping, and YAML that does not parse throws', () 
   )
 })
 
+test('broken YAML names the line of the file it is on', () => {
+  expect(() => frontmatterFields('---\ntitle: Hi\ntags: [\n---\n')).toThrow(
+    /at line 3, column 8/,
+  )
+})
+
 test('a text field is a trimmed string or a number, and nothing when empty', () => {
   expect(textField('  Hi ')).toBe('Hi')
   expect(textField(2026)).toBe('2026')

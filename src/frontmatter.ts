@@ -46,7 +46,7 @@ export function frontmatterFields(source: string): Record<string, unknown> {
   if (!frontmatter) return {}
   let parsed: unknown
   try {
-    parsed = parse(frontmatter.raw)
+    parsed = parse(`---\n${frontmatter.raw}`)
   } catch (error) {
     throw new CharonError(`bad frontmatter: ${(error as Error).message}`, {
       cause: error,

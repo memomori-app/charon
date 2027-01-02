@@ -19,15 +19,15 @@ export type ParsedGeoJSON =
     }
   | { ok: false; error: string }
 
-const GEOMETRY_TYPES = new Set([
-  'Point',
-  'MultiPoint',
-  'LineString',
-  'MultiLineString',
-  'Polygon',
-  'MultiPolygon',
-  'GeometryCollection',
+const NESTING = new Map([
+  ['Point', 0],
+  ['MultiPoint', 1],
+  ['LineString', 1],
+  ['MultiLineString', 2],
+  ['Polygon', 2],
+  ['MultiPolygon', 3],
 ])
+const MAX_COLLECTION_DEPTH = 32
 
 export function parseGeoJSON(text: string): ParsedGeoJSON {
   let value: unknown
@@ -57,17 +57,18 @@ function toCollection(value: unknown): FeatureCollection | null {
     if (!Array.isArray(features)) return null
     return {
       type: 'FeatureCollection',
-      features: features.filter(isFeature),
+      features: features.filter(isFeature).map(withSoundGeometry),
     }
   }
-  if (isFeature(value)) return { type: 'FeatureCollection', features: [value] }
-  if (GEOMETRY_TYPES.has(object.type))
+  if (isFeature(value))
+    return { type: 'FeatureCollection', features: [withSoundGeometry(value)] }
+  if (NESTING.has(object.type) || object.type === 'GeometryCollection')
     return {
       type: 'FeatureCollection',
       features: [
         {
           type: 'Feature',
-          geometry: value as unknown as Geometry,
+          geometry: soundGeometry(value) as Geometry,
           properties: {},
         },
       ],
@@ -77,6 +78,36 @@ function toCollection(value: unknown): FeatureCollection | null {
 
 function isFeature(value: unknown): value is Feature {
   return isRecord(value) && value.type === 'Feature' && 'geometry' in value
+}
+
+function withSoundGeometry(feature: Feature): Feature {
+  return { ...feature, geometry: soundGeometry(feature.geometry) as Geometry }
+}
+
+function soundGeometry(value: unknown, depth = 0): Geometry | null {
+  if (!isRecord(value)) return null
+  if (value.type === 'GeometryCollection') {
+    if (depth >= MAX_COLLECTION_DEPTH || !Array.isArray(value.geometries))
+      return null
+    const geometries = value.geometries.flatMap(
+      (geometry) => soundGeometry(geometry, depth + 1) ?? [],
+    )
+    return { ...value, type: value.type, geometries }
+  }
+  const nesting = NESTING.get(value.type as string)
+  if (nesting === undefined) return null
+  const coordinates = soundCoordinates(value.coordinates, nesting)
+  return coordinates && ({ ...value, coordinates } as unknown as Geometry)
+}
+
+function soundCoordinates(value: unknown, nesting: number): unknown[] | null {
+  if (!Array.isArray(value)) return null
+  if (nesting === 0)
+    return value.length >= 2 && value.every(Number.isFinite) ? value : null
+  return value.flatMap((child) => {
+    const sound = soundCoordinates(child, nesting - 1)
+    return sound ? [sound] : []
+  })
 }
 
 /**

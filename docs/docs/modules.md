@@ -28,6 +28,7 @@ description: Every import path in the package and what it holds.
 | `delimited`         | the CSV and TSV parser                                            |
 | `geojson`           | the GeoJSON parser                                                |
 | `map-source`        | `parseMap`, which reads GeoJSON or GPX; GPX needs a `DOMParser`   |
+| `model-source`      | tells 3D model files apart and refuses harmful ones               |
 | `errors`            | `CharonError`                                                     |
 
 ## Static pages

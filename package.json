@@ -39,6 +39,7 @@
     "./links": "./src/links.ts",
     "./map-source": "./src/map-source.ts",
     "./map-style": "./src/map-style.ts",
+    "./model-source": "./src/model-source.ts",
     "./node": "./src/node.ts",
     "./parser": "./src/parser.ts",
     "./render-code": "./src/render-code.ts",
@@ -160,6 +161,10 @@
       "./map-style": {
         "types": "./dist/map-style.d.ts",
         "default": "./dist/map-style.js"
+      },
+      "./model-source": {
+        "types": "./dist/model-source.d.ts",
+        "default": "./dist/model-source.js"
       },
       "./node": {
         "types": "./dist/node.d.ts",

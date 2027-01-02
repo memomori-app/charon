@@ -69,6 +69,56 @@ describe('parseGeoJSON', () => {
     ])
   })
 
+  test('a file from anywhere leaves only shapes a map can draw', () => {
+    const shapes = (...geometries: unknown[]) => {
+      const parsed = parseGeoJSON(
+        JSON.stringify({ type: 'GeometryCollection', geometries }),
+      )
+      const geometry = parsed.ok && parsed.collection.features[0].geometry
+      return geometry && geometry.type === 'GeometryCollection'
+        ? geometry.geometries
+        : null
+    }
+    const line = {
+      type: 'LineString',
+      coordinates: [
+        [1, 2],
+        [3, 4, 5],
+      ],
+    }
+
+    expect(shapes(line)).toEqual([line])
+    expect(
+      shapes(
+        {
+          type: 'LineString',
+          coordinates: [[1, 2], null, ['3', 4], [3, 4, 5]],
+        },
+        { type: 'Polygon', coordinates: [1, 2] },
+        { type: 'Point', coordinates: null },
+        { type: 'Circle', coordinates: [1, 2] },
+        null,
+      ),
+    ).toEqual([line, { type: 'Polygon', coordinates: [] }])
+  })
+
+  test('collections inside collections do not run out of stack', () => {
+    const nested = (depth: number) =>
+      '{"type":"GeometryCollection","geometries":['.repeat(depth) +
+      '{"type":"Point","coordinates":[1,2]}' +
+      ']}'.repeat(depth)
+    const boundsAt = (depth: number) => {
+      const parsed = parseGeoJSON(nested(depth))
+      return parsed.ok && parsed.bounds
+    }
+
+    expect(boundsAt(5)).toEqual([
+      [1, 2],
+      [1, 2],
+    ])
+    expect(boundsAt(50_000)).toBe(null)
+  })
+
   test('json that is not geojson explains what is missing', () => {
     expect(parseGeoJSON('{"name":"x"}')).toMatchObject({
       ok: false,

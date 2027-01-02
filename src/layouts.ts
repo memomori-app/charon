@@ -3,11 +3,12 @@ import type {
   ContainerDrawing,
   ContainerNode,
   ContainerOptions,
+  OptionList,
 } from './containers.ts'
 import { escapeHtml } from './escape-html.ts'
 
 type Draw = (node: ContainerNode) => ContainerDrawing
-type Block = { options: readonly string[]; draw: Draw }
+type Block = Required<OptionList> & { draw: Draw }
 type BlockOf = Block & { part: Block & { name: string } }
 
 const MAX_COLUMNS = 12
@@ -71,9 +72,11 @@ const cells = (attributes: Record<string, string | undefined>) => ({
 
 const grid: BlockOf = {
   options: ['col', 'gap', 'align'],
+  flags: [],
   part: {
     name: 'col',
     options: ['span', 'align'],
+    flags: [],
     draw: (col) => {
       const { options, parent } = col
       const span = Math.min(spanOf(col), columnsOf(parent!).count)
@@ -105,9 +108,11 @@ const grid: BlockOf = {
 
 const stack: BlockOf = {
   options: ['direction', 'gap', 'align', 'justify', 'wrap'],
+  flags: ['wrap'],
   part: {
     name: 'item',
     options: ['grow'],
+    flags: ['grow'],
     draw: ({ options }) => ({
       attributes: {
         class: 'layout-item',
@@ -129,9 +134,11 @@ const stack: BlockOf = {
 
 const steps: BlockOf = {
   options: ['direction', 'marker'],
+  flags: [],
   part: {
     name: 'step',
     options: ['title', 'done'],
+    flags: ['done'],
     draw: (step) => {
       const done = isOn(step.options, 'done')
       const title = titleOf(step)
@@ -160,9 +167,11 @@ const steps: BlockOf = {
 
 const accordion: BlockOf = {
   options: ['single'],
+  flags: ['single'],
   part: {
     name: 'panel',
     options: ['title', 'open'],
+    flags: ['open'],
     draw: (panel) => {
       const { parts, options, source } = panel.parent!
       const open = isOn(panel.options, 'open')
@@ -184,9 +193,11 @@ const accordion: BlockOf = {
 
 const tabs: BlockOf = {
   options: [],
+  flags: [],
   part: {
     name: 'tab',
     options: ['title', 'open'],
+    flags: ['open'],
     draw: (tab) => ({
       tag: 'section',
       attributes: {
@@ -201,9 +212,11 @@ const tabs: BlockOf = {
 
 const slider: BlockOf = {
   options: ['show', 'height', 'gap'],
+  flags: [],
   part: {
     name: 'slide',
     options: [],
+    flags: [],
     draw: () => ({ attributes: { class: 'layout-slide' } }),
   },
   draw: ({ options }) => {
@@ -228,6 +241,7 @@ const slider: BlockOf = {
 
 const spoiler: Block = {
   options: ['title', 'open'],
+  flags: ['open'],
   draw: (node) => ({
     tag: 'details',
     attributes: {
@@ -249,6 +263,7 @@ const ALERT_TYPES = new Set(ALERTS.keys())
 
 const alert: Block = {
   options: ['type'],
+  flags: [],
   draw: ({ options }) => {
     const type = pick(options, 'type', ALERT_TYPES) ?? 'info'
     return {

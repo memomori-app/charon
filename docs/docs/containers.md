@@ -172,6 +172,8 @@ findUnknownOptions('::: card widht="half"\n:::', { containers })
 //    line: 0, from: 10, to: 15 }]
 ```
 
+An option without the value it needs is found too, with `needsValue: true`.
+
 They never stop a note from rendering. Without a list, a block takes any option.
 
 ## Pass them on

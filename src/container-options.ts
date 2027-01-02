@@ -15,7 +15,7 @@ export type UnknownOptionPlace = UnknownOption & {
 
 /**
  * The options in a note that their containers do not take, such as `cols` in
- * `::: grid cols="2"`. They do nothing, so they are often a slip.
+ * `::: grid cols="2"`, or lack the value they need. They do nothing, so they are often a slip.
  */
 export function findUnknownOptions(
   source: string,
@@ -35,7 +35,9 @@ export function findUnknownOptions(
         options?.containers,
       ).map((unknown) => {
         const { name, from, to } = written.find(
-          (option) => option.name === unknown.option,
+          ({ name, value }) =>
+            name === unknown.option &&
+            (!unknown.needsValue || value === undefined),
         )!
         return {
           ...unknown,

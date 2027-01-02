@@ -13,6 +13,8 @@ export type ContainerOptions = Readonly<Record<string, string | undefined>>
 export type ContainerNode = {
   name: string
   options: ContainerOptions
+  /** The options written without the value they need, which do nothing. */
+  valueless?: readonly string[]
   /** Whether a `:::` closes it, or it ran to the end of what holds it. */
   closed: boolean
   /** The Markdown it was written as, with its `:::` lines. */
@@ -54,18 +56,27 @@ export type DrawContainer = (
   tools: ContainerTools,
 ) => ContainerDrawing
 
-export type Container = {
+export type Container = OptionList & {
   /**
    * The blocks it is made of, read only directly inside it. Other containers
    * can use the same name, for a part of their own or for a block.
    */
-  part?: { name: string; options?: readonly string[]; draw?: DrawContainer }
+  part?: OptionList & { name: string; draw?: DrawContainer }
+  draw?: DrawContainer
+}
+
+/** What a note may write after the name of a block or part. */
+export type OptionList = {
   /**
    * The options it takes, in lowercase, so `findUnknownOptions` can find the
    * others. Without them it takes any.
    */
   options?: readonly string[]
-  draw?: DrawContainer
+  /**
+   * The ones of `options` that are on or off, so their name alone turns them on.
+   * Without this list any name alone does.
+   */
+  flags?: readonly string[]
 }
 
 /**
@@ -81,6 +92,8 @@ export type UnknownOption = {
   option: string
   /** The options it could have been. */
   known: readonly string[]
+  /** Set when the container takes the option, but not without a value. */
+  needsValue?: true
 }
 
 export type ContainerLine =
@@ -133,28 +146,41 @@ export function writtenOptions(line: string): WrittenOption[] {
 export const optionText = (name: string, value = 'true') =>
   `${name}="${value.replace(/["\\]/g, '\\$&')}"`
 
-const builtInOptions = (name: string) =>
+const needsValue = ({ options, flags }: OptionList, name: string) =>
+  flags !== undefined && !flags.includes(name) && !!options?.includes(name)
+
+const builtInLists = (name: string): OptionList[] =>
   Object.entries<Container>(defaultContainers).flatMap(([block, container]) => [
-    ...(block === name ? (container.options ?? []) : []),
-    ...(container.part?.name === name ? (container.part.options ?? []) : []),
+    ...(block === name ? [container] : []),
+    ...(container.part?.name === name ? [container.part] : []),
   ])
+
+const quoted = (value: string) =>
+  value.replace(/\\.|"/g, (found) => (found === '"' ? '\\"' : found))
 
 /**
  * The line of a built-in container with its options as `name="value"` and
- * without braces. Any other line stays as it is, and so does a word that is no
- * option.
+ * without braces. Any other line stays as it is, and so does one with a word
+ * that is no option.
  */
 export function tidyContainerLine(line: string): string {
   const [, name, rest = ''] = OPEN_RE.exec(line) ?? []
-  const known = name ? builtInOptions(name.toLowerCase()) : []
+  const lists = name ? builtInLists(name.toLowerCase()) : []
   const body = rest.trim().replace(/^\{(.*)\}$/, '$1')
   const isClear = !body.replace(OPTION_RE, '').trim()
-  if (!known.length || !body.trim() || !isClear) return line
-  const options = writtenOptions(line).map(({ name, value, from, to }) =>
-    value !== undefined || known.includes(name)
-      ? optionText(name, value)
-      : line.slice(from, to),
+  if (!lists.length || !body.trim() || !isClear) return line
+  const written = writtenOptions(line)
+  const isText = written.some(
+    ({ name, value }) =>
+      value === undefined && !lists.some(({ flags }) => flags?.includes(name)),
   )
+  if (isText) return line
+  const options = written.map(({ name, value, from, to }) => {
+    const text = line.slice(from + name.length + 1, to)
+    return /^["']/.test(text)
+      ? `${name}="${quoted(text.slice(1, -1))}"`
+      : optionText(name, value)
+  })
   return `${line.slice(0, line.length - rest.length).trimEnd()} ${options.join(' ')}`
 }
 
@@ -179,17 +205,25 @@ function optionsOf(
   return parent ? container?.part?.options : container?.options
 }
 
-/** The options `node` is written with that it does not take. */
+/** The options `node` is written with that it does not take as written. */
 export function unknownOptions(
   node: ContainerNode,
   containers?: Containers,
 ): UnknownOption[] {
   const known = optionsOf(node, containers)
-  return known
-    ? Object.keys(node.options)
-        .filter((option) => !known.includes(option))
-        .map((option) => ({ container: node.name, option, known }))
-    : []
+  if (!known) return []
+  const container = node.name
+  return [
+    ...Object.keys(node.options)
+      .filter((option) => !known.includes(option))
+      .map((option) => ({ container, option, known })),
+    ...(node.valueless ?? []).map((option) => ({
+      container,
+      option,
+      known,
+      needsValue: true as const,
+    })),
+  ]
 }
 
 /** Reads a line, without its indent or quote marks, as a container's `:::`. */
@@ -201,6 +235,15 @@ export function containerLine(text: string): ContainerLine | null {
   for (const { name, value } of writtenOptions(text))
     options[name] = value ?? 'true'
   return { kind: 'open', name: open[1]!.toLowerCase(), options }
+}
+
+function takenOptions(line: string, list: OptionList) {
+  const options: Record<string, string> = Object.create(null)
+  const valueless = new Set<string>()
+  for (const { name, value } of writtenOptions(line))
+    if (value === undefined && needsValue(list, name)) valueless.add(name)
+    else options[name] = value ?? 'true'
+  return { options, ...(valueless.size && { valueless: [...valueless] }) }
 }
 
 const textOf = (state: StateBlock, line: number) =>
@@ -297,7 +340,8 @@ export function containerPlugin(md: MarkdownIt, containers: Containers = {}) {
         state.src.charCodeAt(state.bMarks[start]! + state.tShift[start]!) !== 58
       )
         return false
-      const written = containerLine(textOf(state, start))
+      const text = textOf(state, start)
+      const written = containerLine(text)
       if (written?.kind !== 'open') return false
       const holder = around.get(state)
       const isPart =
@@ -315,7 +359,7 @@ export function containerPlugin(md: MarkdownIt, containers: Containers = {}) {
       const { blkIndent } = state
       const node: Opened['node'] = {
         name: written.name,
-        options: written.options,
+        ...takenOptions(text, isPart ? container.part! : container),
         closed,
         get source() {
           return state.getLines(start, last, blkIndent, false)

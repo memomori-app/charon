@@ -153,7 +153,11 @@ test.each([
     ':::step { title="Say \\"hi\\"" done }',
     ':::step title="Say \\"hi\\"" done="true"',
   ],
-  ['::: tab Food open', '::: tab Food open="true"'],
+  ['::: tab open', '::: tab open="true"'],
+  ['::: tab Food open', '::: tab Food open'],
+  ['::: step The best title', '::: step The best title'],
+  ['::: step {title}', '::: step {title}'],
+  [`::: step title='C:\\new "x"'`, '::: step title="C:\\new \\"x\\""'],
   ["::: tab What's new", "::: tab What's new"],
   ['::: tab title="Low tide', '::: tab title="Low tide'],
   ['::: card {a=1}', '::: card {a=1}'],
@@ -275,6 +279,27 @@ describe('unknown options', () => {
     const [found, ...others] = findUnknownOptions(source)
     expect(others).toEqual([])
     expect(source.split('\n')[1]!.slice(found!.from, found!.to)).toBe('ごはん')
+  })
+
+  test('a word that needs a value is found, and does nothing', async () => {
+    const source = '::: steps\n::: step title="A" the best title done\n:::\n:::'
+    expect(
+      findUnknownOptions(source).map(({ option, from, needsValue }) => [
+        option,
+        from,
+        needsValue,
+      ]),
+    ).toEqual([
+      ['the', 19, undefined],
+      ['best', 23, undefined],
+      ['title', 28, true],
+    ])
+    const html = await renderToHtml(source)
+    expect(html).toContain('data-option="title">A<')
+    expect(html).toContain('data-done')
+    expect(
+      await renderToHtml('::: steps\n::: step The best title\n:::\n:::'),
+    ).not.toContain('data-option')
   })
 
   test('a container without a list takes any', () => {

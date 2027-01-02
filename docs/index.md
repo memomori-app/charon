@@ -45,7 +45,8 @@ CommonMark and GFM, plus:
 - callouts such as `> [!NOTE]`
 - `[[wikilinks]]`, `![[embeds]]`, `^block-ids` and `#tags`
 - `%%comments%%`
-- highlighted code, CSV and TSV tables, and Mermaid diagrams
+- `:::` containers, such as columns, tabs and steps
+- highlighted code, CSV and TSV tables, Mermaid diagrams, and GeoJSON and GPX maps
 
 [Markdown syntax](docs/syntax.md) shows each one with its output.
 

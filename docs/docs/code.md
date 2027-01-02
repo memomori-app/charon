@@ -26,7 +26,8 @@ Lethe,forgetting,
 ```
 ````
 
-A `csv` or `tsv` fence draws a table. The first row becomes the header.
+A `csv` or `tsv` fence draws a table. The first row becomes the header, and a
+column of numbers lines up on the right.
 `parseDelimited` from `@memomori-app/charon/delimited` is the parser behind it.
 
 ## Diagrams
@@ -60,7 +61,11 @@ source in base64 UTF-8. To draw it as inline SVG at build time, use the
 
 A `geojson` or `gpx` fence renders as
 `<div class="geojson-map" data-content="…">`. A map of a GPX track or route shows
-its distance, time and climb in the corner.
+its distance, time and climb in the corner, and a route is dashed.
+
+A feature takes its color from `fill`, `stroke` or `marker-color` in its
+properties, and its line is dashed when `stroke-style` is `dashed`. A point shows
+its `name` or `title` beside it. A click lists the other properties.
 
 To draw the maps in the browser, take them from the page:
 

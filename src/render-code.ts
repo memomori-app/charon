@@ -86,6 +86,13 @@ function renderMap(block: CodeBlock, lang: string): string {
   return `<div class="${GEOJSON_MAP_CLASS}" data-content="${base64FromUtf8(content)}">${highlight({ ...block, lang })}</div>`
 }
 
+const NUMBER = /^[-+−]?\p{Sc}?[-+−]?\d[\d,]*(?:\.\d+)?%?$/u
+
+function isNumeric(cells: string[]): boolean {
+  const written = cells.map((cell) => cell.trim()).filter(Boolean)
+  return written.length > 0 && written.every((cell) => NUMBER.test(cell))
+}
+
 function renderDelimited(
   node: CodeBlock,
   delimiter: ',' | '\t',
@@ -96,11 +103,18 @@ function renderDelimited(
     (max, row) => Math.max(max, row.length),
     header.length,
   )
+  const columns = Array.from({ length: width }, (_, column) =>
+    isNumeric(rows.map((row) => row[column] ?? ''))
+      ? ' style="text-align:right"'
+      : '',
+  )
   const cells = (row: string[], tag: 'th' | 'td') =>
-    Array.from(
-      { length: width },
-      (_, column) => `<${tag}>${escapeHtml(row[column] ?? '')}</${tag}>`,
-    ).join('')
+    columns
+      .map(
+        (align, column) =>
+          `<${tag}${align}>${escapeHtml(row[column] ?? '')}</${tag}>`,
+      )
+      .join('')
   const body = rows.map((row) => `<tr>${cells(row, 'td')}</tr>`).join('')
   return `<table><thead><tr>${cells(header, 'th')}</tr></thead>${body ? `<tbody>${body}</tbody>` : ''}</table>`
 }

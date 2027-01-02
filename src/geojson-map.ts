@@ -7,6 +7,7 @@ import {
   type GeoJSONSource,
 } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import '../assets/css/map.css'
 import type { FeatureCollection } from 'geojson'
 import type { Bounds, MapFact } from './geojson.ts'
 import type { MapStyle } from './map-style.ts'
@@ -15,6 +16,18 @@ export { PLAIN_STYLE, tileStyle, type MapStyle } from './map-style.ts'
 
 const SOURCE = 'geojson'
 const LAYERS = ['geojson-fill', 'geojson-line', 'geojson-point']
+const STYLE_PROPERTIES = new Set([
+  'fill',
+  'fill-opacity',
+  'marker-color',
+  'marker-size',
+  'marker-symbol',
+  'stroke',
+  'stroke-opacity',
+  'stroke-style',
+  'stroke-width',
+])
+const LABEL_FONT = 'Noto Sans Regular'
 
 export type GeojsonMap = MapLibreMap
 
@@ -51,7 +64,11 @@ export function drawGeojsonMap(
   map.on('error', styleFailed)
   map.once('style.load', () => map.off('error', styleFailed))
   map.on('load', () => {
-    addFeatureLayers(map, collection, featureColor(container))
+    addFeatureLayers(map, collection, {
+      color: resolveColor(container, FEATURE_COLOR, '#8b5cf6'),
+      text: resolveColor(container, 'var(--map-ink)', '#262626'),
+      halo: resolveColor(container, 'var(--map-surface)', '#fcfcfc'),
+    })
     showProperties(map)
     options.onLoad?.(map)
   })
@@ -113,7 +130,9 @@ function showProperties(map: GeojsonMap) {
     const feature = map.queryRenderedFeatures(event.point, {
       layers: LAYERS,
     })[0]
-    const entries = Object.entries(feature?.properties ?? {})
+    const entries = Object.entries(feature?.properties ?? {}).filter(
+      ([key]) => !STYLE_PROPERTIES.has(key),
+    )
     if (entries.length === 0) return
     new Popup({ maxWidth: '320px' })
       .setLngLat(event.lngLat)
@@ -149,7 +168,6 @@ function showFacts(map: GeojsonMap, facts: MapFact[] = []) {
   if (!corner || facts.length === 0) return
   const box = document.createElement('div')
   box.className = `maplibregl-ctrl maplibregl-ctrl-group ${FACTS_CLASS}`
-  box.style.cssText = 'padding:0.5rem 0.75rem;color:#333'
   box.append(propertyList(facts))
   corner.append(box)
 }
@@ -179,7 +197,7 @@ function topPadding(map: GeojsonMap): number {
 function addFeatureLayers(
   map: MapLibreMap,
   collection: FeatureCollection,
-  color: string,
+  { color, ...ink }: { color: string; text: string; halo: string },
 ) {
   const colorOf = (property: string): ExpressionSpecification => [
     'to-color',
@@ -210,7 +228,16 @@ function addFeatureLayers(
       'Polygon',
       'MultiPolygon',
     ]),
-    paint: { 'line-color': colorOf('stroke'), 'line-width': 2 },
+    paint: {
+      'line-color': colorOf('stroke'),
+      'line-width': 2,
+      'line-dasharray': [
+        'case',
+        ['==', ['get', 'stroke-style'], 'dashed'],
+        ['literal', [3, 2]],
+        ['literal', [1, 0]],
+      ],
+    },
   })
   map.addLayer({
     id: 'geojson-point',
@@ -224,20 +251,55 @@ function addFeatureLayers(
       'circle-stroke-width': 2,
     },
   })
+  if (map.getStyle().glyphs) addPointNames(map, geometryIn, ink)
+}
+
+function addPointNames(
+  map: MapLibreMap,
+  geometryIn: (types: string[]) => ExpressionSpecification,
+  { text, halo }: { text: string; halo: string },
+) {
+  map.addLayer({
+    id: 'geojson-name',
+    type: 'symbol',
+    source: SOURCE,
+    filter: geometryIn(['Point', 'MultiPoint']),
+    layout: {
+      'text-field': [
+        'to-string',
+        ['coalesce', ['get', 'Name'], ['get', 'name'], ['get', 'title'], ''],
+      ],
+      'text-font': [LABEL_FONT],
+      'text-size': 12,
+      'text-max-width': 10,
+      'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
+      'text-radial-offset': 0.9,
+      'text-justify': 'auto',
+    },
+    paint: {
+      'text-color': text,
+      'text-halo-color': halo,
+      'text-halo-width': 1.5,
+    },
+  })
 }
 
 const FEATURE_COLOR =
   'var(--charon-map-features, light-dark(oklch(62.7% 0.265 303.9), oklch(71.4% 0.203 305.504)))'
 
-function featureColor(element: HTMLElement): string {
+function resolveColor(
+  element: HTMLElement,
+  color: string,
+  fallback: string,
+): string {
   const probe = document.createElement('span')
-  probe.style.color = FEATURE_COLOR
+  probe.style.color = color
   element.append(probe)
   const computed = getComputedStyle(probe).color
   probe.remove()
 
   const context = document.createElement('canvas').getContext('2d')
-  if (!context) return '#8b5cf6'
+  if (!context) return fallback
   context.fillStyle = computed
   context.fillRect(0, 0, 1, 1)
   const [r, g, b] = context.getImageData(0, 0, 1, 1).data

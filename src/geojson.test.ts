@@ -49,6 +49,26 @@ describe('parseGeoJSON', () => {
     ])
   })
 
+  test('bounds take the short way around the world, unless a line goes the long way', () => {
+    const bounds = (type: string) => {
+      const coordinates = [
+        [178, -18],
+        [-175, -21],
+      ]
+      const parsed = parseGeoJSON(JSON.stringify({ type, coordinates }))
+      return parsed.ok && parsed.bounds
+    }
+
+    expect(bounds('MultiPoint')).toEqual([
+      [178, -21],
+      [185, -18],
+    ])
+    expect(bounds('LineString')).toEqual([
+      [-175, -21],
+      [178, -18],
+    ])
+  })
+
   test('json that is not geojson explains what is missing', () => {
     expect(parseGeoJSON('{"name":"x"}')).toMatchObject({
       ok: false,

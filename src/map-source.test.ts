@@ -110,6 +110,40 @@ test('a planned route counts only when no track was recorded', () => {
   expect(both.collection.features).toHaveLength(2)
 })
 
+test('a route is dashed, so it reads apart from a recorded track', () => {
+  const route =
+    '<rte><rtept lat="35" lon="138"/><rtept lat="35.1" lon="138"/></rte>'
+  const map = parsed(gpx(route + track([point(35, 138), point(35.001, 138)])))
+
+  expect(
+    map.collection.features.map(
+      ({ properties }) => properties?.['stroke-style'],
+    ),
+  ).toEqual([undefined, 'dashed'])
+})
+
+test('a track over the 180° line is cut there and keeps a small map', () => {
+  const map = parsed(gpx(track([point(-17, 179.5), point(-18, -179.5)])))
+
+  expect(map.collection.features[0].geometry).toEqual({
+    type: 'MultiLineString',
+    coordinates: [
+      [
+        [179.5, -17],
+        [180, -17.5],
+      ],
+      [
+        [-180, -17.5],
+        [-179.5, -18],
+      ],
+    ],
+  })
+  expect(map.bounds).toEqual([
+    [179.5, -18],
+    [180.5, -17],
+  ])
+})
+
 test('waypoints become named pins, and points without a place are left out', () => {
   const map = parsed(
     gpx(

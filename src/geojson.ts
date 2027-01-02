@@ -79,23 +79,30 @@ function isFeature(value: unknown): value is Feature {
   return isRecord(value) && value.type === 'Feature' && 'geometry' in value
 }
 
+/**
+ * The smallest box around every shape. A box that crosses the 180° line has an
+ * east above 180.
+ */
 export function boundsOf(collection: FeatureCollection): Bounds | null {
-  let west = Infinity
   let south = Infinity
-  let east = -Infinity
   let north = -Infinity
+  const spans: Span[] = []
 
-  const visit = (coordinates: unknown) => {
+  const visit = (coordinates: unknown, line: Span | null) => {
     if (!Array.isArray(coordinates)) return
     if (isPosition(coordinates)) {
       const [lng, lat] = coordinates
-      west = Math.min(west, lng)
-      east = Math.max(east, lng)
       south = Math.min(south, lat)
       north = Math.max(north, lat)
+      if (line) {
+        line[0] = Math.min(line[0], lng)
+        line[1] = Math.max(line[1], lng)
+      } else spans.push([lng, lng])
       return
     }
-    for (const child of coordinates) visit(child)
+    const part: Span | null = line && [Infinity, -Infinity]
+    for (const child of coordinates) visit(child, part)
+    if (part && part[0] <= part[1]) spans.push(part)
   }
 
   const visitGeometry = (geometry: Geometry | null | undefined) => {
@@ -105,16 +112,36 @@ export function boundsOf(collection: FeatureCollection): Bounds | null {
         geometry.geometries.forEach(visitGeometry)
       return
     }
-    visit(geometry.coordinates)
+    const separate = geometry.type === 'Point' || geometry.type === 'MultiPoint'
+    visit(geometry.coordinates, separate ? null : [0, 0])
   }
 
   for (const feature of collection.features) visitGeometry(feature.geometry)
 
-  if (west > east) return null
+  if (spans.length === 0) return null
+  const [west, east] = smallestSpan(spans)
   return [
     [west, south],
     [east, north],
   ]
+}
+
+type Span = [west: number, east: number]
+
+function smallestSpan(spans: Span[]): Span {
+  spans.sort(([a], [b]) => a - b)
+  const west = spans[0][0]
+  let east = spans[0][1]
+  let widest = 0
+  let gap: Span = [0, 0]
+  for (const [start, end] of spans) {
+    if (start - east > widest) {
+      widest = start - east
+      gap = [east, start]
+    }
+    east = Math.max(east, end)
+  }
+  return west + 360 - east >= widest ? [west, east] : [gap[1], gap[0] + 360]
 }
 
 export function isPosition(value: unknown[]): value is Position {

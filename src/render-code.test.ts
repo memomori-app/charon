@@ -106,6 +106,18 @@ describe('renderCode', () => {
     expect(renderCode({ value: '', lang: 'csv' })).toContain('<pre')
   })
 
+  test('a csv column of numbers lines up on the right, blanks aside, and one of dates does not', () => {
+    const html = renderCode({
+      value: 'day,yen,left\n2027-01-02,"¥1,200",-3.5%\n2027-01-03,,4\n',
+      lang: 'csv',
+    })
+
+    expect(html).toContain(
+      '<th>day</th><th style="text-align:right">yen</th><th style="text-align:right">left</th>',
+    )
+    expect(html).toContain('<td>2027-01-02</td>')
+  })
+
   test('a csv fence with more rows than a call takes arguments still renders its table', () => {
     const value = `n\n${'1\n'.repeat(200_000)}`
 

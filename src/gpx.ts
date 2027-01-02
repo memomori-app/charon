@@ -40,7 +40,10 @@ export function parseGpx(text: string): ParsedGeoJSON {
       ) ?? [],
   )
   const routes = childrenOf(root, 'rte').flatMap(
-    (route) => pathOf(route, [pointsOf(route, 'rtept')]) ?? [],
+    (route) =>
+      pathOf(route, [pointsOf(route, 'rtept')], {
+        'stroke-style': 'dashed',
+      }) ?? [],
   )
   const waypoints = childrenOf(root, 'wpt').flatMap(
     (waypoint) => waypointOf(waypoint) ?? [],
@@ -68,6 +71,7 @@ export function parseGpx(text: string): ParsedGeoJSON {
 function pathOf(
   element: Element,
   parts: TrackPoint[][],
+  style: Record<string, string> = {},
 ): { feature: Feature; totals: Totals } | null {
   const lines = parts.filter((points) => points.length > 1)
   if (lines.length === 0) return null
@@ -78,16 +82,35 @@ function pathOf(
       type: 'Feature',
       geometry: {
         type: 'MultiLineString',
-        coordinates: lines.map((points) =>
-          points.map(({ position }) => position),
+        coordinates: lines.flatMap((points) =>
+          splitAtDateLine(points.map(({ position }) => position)),
         ),
       },
-      properties: Object.fromEntries([
-        ...descriptionOf(element),
-        ...factsOf(totals),
-      ]),
+      properties: {
+        ...Object.fromEntries([...descriptionOf(element), ...factsOf(totals)]),
+        ...style,
+      },
     },
   }
+}
+
+function splitAtDateLine(line: Position[]): Position[][] {
+  const parts: Position[][] = [[line[0]]]
+  for (let index = 1; index < line.length; index++) {
+    const [fromLng, fromLat] = line[index - 1]
+    const [toLng, toLat] = line[index]
+    if (Math.abs(toLng - fromLng) > 180) {
+      const edge = fromLng > 0 ? 180 : -180
+      const before = Math.abs(edge - fromLng)
+      const after = Math.abs(edge + toLng)
+      const share = before + after > 0 ? before / (before + after) : 0
+      const lat = fromLat + (toLat - fromLat) * share
+      parts.at(-1)!.push([edge, lat])
+      parts.push([[-edge, lat]])
+    }
+    parts.at(-1)!.push(line[index])
+  }
+  return parts
 }
 
 function waypointOf(element: Element): Feature | null {

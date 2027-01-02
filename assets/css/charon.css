@@ -149,6 +149,8 @@ span.embed-container {
   height: 20rem;
   margin-top: 1rem;
   margin-bottom: 1rem;
+  overflow: hidden;
+  border-radius: 6px;
 }
 
 .block-anchor {

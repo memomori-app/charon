@@ -1,3 +1,5 @@
+/// <reference path="./markdown-it-plugins.d.ts" />
+
 import type MarkdownIt from 'markdown-it'
 import type Token from 'markdown-it/lib/token.mjs'
 import emojis from 'markdown-it-emoji/lib/data/full.mjs'

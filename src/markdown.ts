@@ -1,3 +1,5 @@
+/// <reference path="./markdown-it-plugins.d.ts" />
+
 import MarkdownIt from 'markdown-it'
 import type Token from 'markdown-it/lib/token.mjs'
 import sub from 'markdown-it-sub'

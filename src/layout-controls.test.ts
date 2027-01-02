@@ -90,7 +90,9 @@ test('a slider moves by its buttons, and stops at its ends', async () => {
   await expect.poll(() => changes).toEqual(['b'])
   await page.getByRole('button', { name: 'Slide 3' }).click()
   await expect.element(next).toBeDisabled()
-  expect(cells.scrollLeft).toBeCloseTo(cells.scrollWidth - cells.clientWidth, 0)
+  await expect
+    .poll(() => cells.scrollLeft)
+    .toBeCloseTo(cells.scrollWidth - cells.clientWidth, 0)
 })
 
 test('a slider can show a part of the next slide, and steps back from its end', async () => {

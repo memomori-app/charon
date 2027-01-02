@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import { findUnknownOptions } from './container-options.ts'
-import { containerLine, type Containers } from './containers.ts'
+import {
+  containerLine,
+  tidyContainerLine,
+  type Containers,
+} from './containers.ts'
 import { escapeHtml } from './html.ts'
 import { createRenderer, createSyntax, renderToHtml } from './parser.ts'
 import { sliceSubpath } from './subpath.ts'
@@ -134,8 +138,29 @@ describe('reading `:::` lines', () => {
     ).toMatchObject({
       options: { title: 'Say "hi"', note: 'a b', done: 'true' },
     })
-    expect(containerLine('::: grid of things')).toBeNull()
+    expect(containerLine(`::: step title="A {b}" done note='a b'`)).toEqual(
+      containerLine(`::: step {title="A {b}" done note='a b'}`),
+    )
+    expect(containerLine('::: tab Food')).toMatchObject({
+      options: { food: 'true' },
+    })
   })
+})
+
+test.each([
+  ['::: grid {col=2 gap="large"}', '::: grid col="2" gap="large"'],
+  [
+    ':::step { title="Say \\"hi\\"" done }',
+    ':::step title="Say \\"hi\\"" done="true"',
+  ],
+  ['::: tab Food open', '::: tab Food open="true"'],
+  ["::: tab What's new", "::: tab What's new"],
+  ['::: tab title="Low tide', '::: tab title="Low tide'],
+  ['::: card {a=1}', '::: card {a=1}'],
+  ['::: grid', '::: grid'],
+  [':::', ':::'],
+])('tidyContainerLine writes %s as %s', (line, tidy) => {
+  expect(tidyContainerLine(line)).toBe(tidy)
 })
 
 describe('drawing', () => {
@@ -243,6 +268,13 @@ describe('unknown options', () => {
       ['panel', 10, 'grow'],
     ])
     expect(found[1]!.known).toEqual(['col', 'gap', 'align'])
+  })
+
+  test('text after the name is no option, in any script', () => {
+    const source = '> ::: tabs\n> ::: tab ごはん title="x"\n> :::\n> :::'
+    const [found, ...others] = findUnknownOptions(source)
+    expect(others).toEqual([])
+    expect(source.split('\n')[1]!.slice(found!.from, found!.to)).toBe('ごはん')
   })
 
   test('a container without a list takes any', () => {

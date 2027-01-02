@@ -1,5 +1,6 @@
 import {
   unknownOptions,
+  writtenOptions,
   type ContainerNode,
   type UnknownOption,
 } from './containers.ts'
@@ -12,14 +13,9 @@ export type UnknownOptionPlace = UnknownOption & {
   to: number
 }
 
-const QUOTED_RE = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g
-const VALUE_RE = /=[^\s"'}]+/g
-
-const blank = (text: string) => ' '.repeat(text.length)
-
 /**
  * The options in a note that their containers do not take, such as `cols` in
- * `::: grid {cols=2}`. They do nothing, so they are often a slip.
+ * `::: grid cols="2"`. They do nothing, so they are often a slip.
  */
 export function findUnknownOptions(
   source: string,
@@ -32,19 +28,21 @@ export function findUnknownOptions(
       if (token.type !== 'container_open') return []
       const line = token.map![0]
       const text = lines[line]!
-      const start = text.indexOf('{', text.indexOf(':::'))
-      const names = text
-        .replace(QUOTED_RE, blank)
-        .replace(VALUE_RE, blank)
-        .toLowerCase()
+      const start = text.indexOf(':::')
+      const written = writtenOptions(text.slice(start))
       return unknownOptions(
         token.meta as ContainerNode,
         options?.containers,
       ).map((unknown) => {
-        const name = new RegExp(`(?<![\\w-])${unknown.option}(?![\\w-])`, 'g')
-        name.lastIndex = start
-        const from = name.exec(names)?.index ?? start
-        return { ...unknown, line, from, to: from + unknown.option.length }
+        const { name, from, to } = written.find(
+          (option) => option.name === unknown.option,
+        )!
+        return {
+          ...unknown,
+          line,
+          from: start + from,
+          to: start + Math.min(from + name.length, to),
+        }
       })
     },
   )

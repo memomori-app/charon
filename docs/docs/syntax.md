@@ -91,13 +91,13 @@ Any other type shows in blue. Case does not matter.
 ## Layouts
 
 `::: name` opens a layout and `:::` closes the last one opened. Three colons
-work at every level.
+work at every level. Options go after the name as `name="value"`.
 
 ### Grid
 
 ```example
-::: grid {gap="large"}
-::: col {span="2"}
+::: grid gap="large"
+::: col span="2"
 The near bank has the ticket hut.
 :::
 ::: col
@@ -113,7 +113,7 @@ drops to fewer where the page is narrow.
 ### Stack
 
 ```example
-::: stack {direction="horizontal" gap="small"}
+::: stack direction="horizontal" gap="small"
 ::: item
 **Boat**
 :::
@@ -126,16 +126,16 @@ Coins
 :::
 ```
 
-`::: item {grow}` takes the space that is left.
+`::: item grow="true"` takes the space that is left.
 
 ### Steps
 
 ```example
 ::: steps
-::: step {title="Pay the fare" done}
+::: step title="Pay the fare" done="true"
 One coin.
 :::
-::: step {title="Board"}
+::: step title="Board"
 Mind the gap.
 :::
 :::
@@ -144,11 +144,11 @@ Mind the gap.
 ### Accordion
 
 ```example
-::: accordion {single}
-::: panel {title="What does it cost?" open}
+::: accordion single="true"
+::: panel title="What does it cost?" open="true"
 One obol.
 :::
-::: panel {title="Is there a way back?"}
+::: panel title="Is there a way back?"
 No.
 :::
 :::
@@ -158,10 +158,10 @@ No.
 
 ```example
 ::: tabs
-::: tab {title="Near bank"}
+::: tab title="Near bank"
 Pay here.
 :::
-::: tab {title="Far bank"}
+::: tab title="Far bank"
 No refunds.
 :::
 :::
@@ -170,7 +170,7 @@ No refunds.
 ### Slider
 
 ```example
-::: slider {show="2"}
+::: slider show="2"
 ::: slide
 ![A boat at dusk](/_assets/boat-dusk.svg)
 :::
@@ -190,21 +190,21 @@ other and a slider scrolls.
 ### Spoiler
 
 ```example
-::: spoiler {title="Who stole the pie?"}
+::: spoiler title="Who stole the pie?"
 The dog.
 :::
 ```
 
-It is shut until a reader clicks it. Add `open` to start open.
+It is shut until a reader clicks it. Add `open="true"` to start open.
 
 ### Alert
 
 ```example
-::: alert {type="success"}
+::: alert type="success"
 The ferry runs on Sunday.
 :::
 
-::: alert {type="warning"}
+::: alert type="warning"
 Take the later one.
 :::
 ```
@@ -220,15 +220,15 @@ own, write a callout.
 | `grid`      | `col="3"`, `gap`, `align`                                                                                               |
 | `col`       | `span="2"`, `align`                                                                                                     |
 | `stack`     | `direction="horizontal"` or `vertical`, `gap`, `align`, `justify="start"`, `center`, `end` or `between`, `wrap="false"` |
-| `item`      | `grow`                                                                                                                  |
-| `panel`     | `title`, `open`                                                                                                         |
+| `item`      | `grow="true"`                                                                                                           |
+| `panel`     | `title`, `open="true"`                                                                                                  |
 | `steps`     | `direction`, `marker="circle"`, `number` or `check`                                                                     |
-| `step`      | `title`, `done`                                                                                                         |
-| `tab`       | `title`, `open`                                                                                                         |
+| `step`      | `title`, `done="true"`                                                                                                  |
+| `tab`       | `title`, `open="true"`                                                                                                  |
 | `slider`    | `show="2"`, the slides in view, or `show="2.5"` for a part of the next; `height="small"`, `medium` or `large`; `gap`    |
-| `spoiler`   | `title`, `open`                                                                                                         |
+| `spoiler`   | `title`, `open="true"`                                                                                                  |
 | `alert`     | `type="info"`, `success`, `warning` or `danger`                                                                         |
-| `accordion` | `single`, to keep one panel open at a time                                                                              |
+| `accordion` | `single="true"`, to keep one panel open at a time                                                                       |
 
 `gap` takes `none`, `small`, `medium` or `large`. `align` takes `start`,
 `center`, `end` or `stretch`. Put each value in quotes. An option Charon

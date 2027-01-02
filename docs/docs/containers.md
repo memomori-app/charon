@@ -6,7 +6,7 @@ description: 'Read ::: blocks of your own and draw each as your own HTML.'
 A container is a block between `::: name` and `:::`:
 
 ```md
-::: card {title="Low tide"}
+::: card title="Low tide"
 The ferry leaves **later**.
 :::
 ```
@@ -68,8 +68,10 @@ const containers: Containers = {
 
 - `:::` closes the last container opened. Three colons work at every level, and
   more mean the same.
-- Options go in braces: `{col="2" title="Near bank" wide}`. Put each value in
-  quotes. An option without a value is `true`.
+- Options go after the name as `name="value"`: `::: card title="Near bank"
+wide="true"`. Braces around them change nothing.
+- Any other word is an option with the value `true`. An editor can point out
+  the ones a block does not take, with [`findUnknownOptions`](#unknown-options).
 - A container without its `:::` runs to the end of what holds it.
 - A `:::` in a code block or a list item belongs to that.
 
@@ -166,7 +168,7 @@ const containers: Containers = {
   card: { options: ['title', 'width'] },
 }
 
-findUnknownOptions('::: card {widht="half"}\n:::', { containers })
+findUnknownOptions('::: card widht="half"\n:::', { containers })
 // [{ container: 'card', option: 'widht', known: ['title', 'width'],
 //    line: 0, from: 10, to: 15 }]
 ```

@@ -92,20 +92,70 @@ export const CONTAINER_ATTR = 'data-container'
 
 const NAME_RE = /^[a-z][a-z\d_-]*$/
 const OPEN_RE = /^:{3,}[ \t]*([a-z][\w-]*)(?![\w-])[ \t]*(.*)$/i
-const OPTIONS_RE = /^\{(.*)\}$/
 const CLOSE_RE = /^:{3,}[ \t]*$/
 const ANY_OPEN_RE = /^:{3,}[ \t]*[^\s:]/
 const FENCE_RE = /^(`{3,}(?=[^`]*$)|~{3,})/
 const LIST_RE = /^(?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$)/
 const OPTION_RE =
-  /([a-z][\w-]*)(?:=(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^\s"']+)))?/gi
+  /([^\s"'={}]+)(?:=(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^\s"'{}]+)))?/g
 
-function readOptions(text: string): ContainerOptions {
-  const options: Record<string, string> = Object.create(null)
-  for (const [, name, double, single, bare] of text.matchAll(OPTION_RE))
-    options[name!.toLowerCase()] =
-      (double ?? single)?.replace(/\\(.)/g, '$1') ?? bare ?? 'true'
-  return options
+export type WrittenOption = {
+  /** Its name, in lowercase. */
+  name: string
+  /** Its value, or undefined when only its name is there. */
+  value?: string
+  /** Where its name starts in the line, and where the option ends. */
+  from: number
+  to: number
+}
+
+/**
+ * The options on a container's line, in order, such as `col="2"` in
+ * `::: grid col="2"`. Braces around them change nothing. Any other word is an
+ * option without a value.
+ */
+export function writtenOptions(line: string): WrittenOption[] {
+  const rest = OPEN_RE.exec(line)?.[2] ?? ''
+  const start = line.length - rest.length
+  return [...rest.matchAll(OPTION_RE)].map((match) => {
+    const [text, name, double, single, bare] = match
+    const from = start + match.index
+    return {
+      name: name!.toLowerCase(),
+      value: (double ?? single)?.replace(/\\(.)/g, '$1') ?? bare,
+      from,
+      to: from + text.length,
+    }
+  })
+}
+
+/** An option as Charon's docs write it, such as `title="Near bank"`. */
+export const optionText = (name: string, value = 'true') =>
+  `${name}="${value.replace(/["\\]/g, '\\$&')}"`
+
+const builtInOptions = (name: string) =>
+  Object.entries<Container>(defaultContainers).flatMap(([block, container]) => [
+    ...(block === name ? (container.options ?? []) : []),
+    ...(container.part?.name === name ? (container.part.options ?? []) : []),
+  ])
+
+/**
+ * The line of a built-in container with its options as `name="value"` and
+ * without braces. Any other line stays as it is, and so does a word that is no
+ * option.
+ */
+export function tidyContainerLine(line: string): string {
+  const [, name, rest = ''] = OPEN_RE.exec(line) ?? []
+  const known = name ? builtInOptions(name.toLowerCase()) : []
+  const body = rest.trim().replace(/^\{(.*)\}$/, '$1')
+  const isClear = !body.replace(OPTION_RE, '').trim()
+  if (!known.length || !body.trim() || !isClear) return line
+  const options = writtenOptions(line).map(({ name, value, from, to }) =>
+    value !== undefined || known.includes(name)
+      ? optionText(name, value)
+      : line.slice(from, to),
+  )
+  return `${line.slice(0, line.length - rest.length).trimEnd()} ${options.join(' ')}`
 }
 
 /** The container `name` stands for, if there is one. */
@@ -147,11 +197,10 @@ export function containerLine(text: string): ContainerLine | null {
   if (CLOSE_RE.test(text)) return { kind: 'close' }
   const open = OPEN_RE.exec(text)
   if (!open) return null
-  const name = open[1]!.toLowerCase()
-  const rest = open[2]!.trim()
-  const written = OPTIONS_RE.exec(rest)
-  if (rest && !written) return null
-  return { kind: 'open', name, options: readOptions(written?.[1] ?? '') }
+  const options: Record<string, string> = Object.create(null)
+  for (const { name, value } of writtenOptions(text))
+    options[name] = value ?? 'true'
+  return { kind: 'open', name: open[1]!.toLowerCase(), options }
 }
 
 const textOf = (state: StateBlock, line: number) =>

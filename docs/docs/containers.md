@@ -68,10 +68,9 @@ const containers: Containers = {
 
 - `:::` closes the last container opened. Three colons work at every level, and
   more mean the same.
-- Options go after the name as `name="value"`: `::: card title="Near bank"
-wide="true"`. Braces around them change nothing.
-- Any other word is an option with the value `true`. An editor can point out
-  the ones a block does not take, with [`findUnknownOptions`](#unknown-options).
+- Options go after the name, always as `name="value"`: `title="Near bank"`.
+- Other text after the name is not a title. An editor can point it out with
+  [`findUnknownOptions`](#unknown-options).
 - A container without its `:::` runs to the end of what holds it.
 - A `:::` in a code block or a list item belongs to that.
 

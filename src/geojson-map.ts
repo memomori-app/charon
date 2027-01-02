@@ -32,6 +32,7 @@ const LABEL_FONT = 'Noto Sans Regular'
 export type GeojsonMap = MapLibreMap
 
 const PADDING = 40
+const MARKER_ROOM = 24
 const NARROW = 640
 const WORLD = { center: [0, 20] as [number, number], zoom: 1 }
 
@@ -44,6 +45,7 @@ export function drawGeojsonMap(
     bounds: Bounds | null
     facts?: MapFact[]
     cooperativeGestures?: boolean
+    zoomButtons?: boolean
     onLoad?: (map: GeojsonMap) => void
     onStyleError?: () => void
   },
@@ -57,7 +59,8 @@ export function drawGeojsonMap(
     cooperativeGestures: options.cooperativeGestures ?? false,
   })
 
-  map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
+  if (options.zoomButtons ?? true)
+    map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
   showFacts(map, options.facts)
   fitGeojson(map, bounds)
   const styleFailed = () => options.onStyleError?.()
@@ -100,6 +103,7 @@ export async function geojsonPicture(options: {
       timer = setTimeout(() => resolve(null), waitMs)
       map = drawGeojsonMap(host, {
         ...drawn,
+        zoomButtons: false,
         onStyleError: () => resolve(null),
         onLoad: (map) => {
           map.setPixelRatio(pixelRatio)
@@ -178,7 +182,7 @@ export function fitGeojson(map: GeojsonMap, bounds: Bounds | null) {
       maxZoom: 15,
       padding: {
         top: topPadding(map),
-        right: PADDING,
+        right: rightPadding(map),
         bottom: PADDING,
         left: PADDING,
       },
@@ -192,6 +196,13 @@ function topPadding(map: GeojsonMap): number {
   if (container.clientWidth >= NARROW) return PADDING
   const box = container.querySelector<HTMLElement>(`.${FACTS_CLASS}`)
   return PADDING + (box?.offsetHeight ?? 0)
+}
+
+function rightPadding(map: GeojsonMap): number {
+  const buttons = map
+    .getContainer()
+    .querySelector<HTMLElement>('.maplibregl-ctrl-top-right')
+  return Math.max(PADDING, (buttons?.offsetWidth ?? 0) + MARKER_ROOM)
 }
 
 function addFeatureLayers(

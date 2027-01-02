@@ -16,6 +16,13 @@
   color: var(--map-ink);
 }
 
+@media (pointer: coarse) {
+  .maplibregl-map .maplibregl-ctrl-group button {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 .maplibregl-map .maplibregl-ctrl-group button + button {
   border-top: 1px solid var(--map-line);
 }

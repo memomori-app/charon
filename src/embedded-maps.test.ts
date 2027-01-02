@@ -246,3 +246,32 @@ test('a failed map tries again in the place a rewrite of the page gave it', asyn
     root.querySelector('.geojson-map-frame')?.previousElementSibling?.tagName,
   ).toBe('P')
 })
+
+test('a page of many maps keeps only a few drawn, and draws one again on return', async () => {
+  const points = Array.from(
+    { length: 9 },
+    (_, at) => `{"type":"Point","coordinates":[${130 + at},35]}`,
+  )
+  const root = page(
+    points
+      .map((point) => `<div style="height: 2000px">${block(point)}</div>`)
+      .join(''),
+  )
+  const maps = embeddedMaps(offline, { workerUrl })
+  onTestFinished(maps.remove)
+  maps.take(root)
+  const frames = [...root.querySelectorAll<HTMLElement>('.geojson-map-frame')]
+  const reach = async (frame: HTMLElement) => {
+    frame.scrollIntoView()
+    await expect
+      .poll(() => frame.dataset.loaded, { interval: 1, timeout: 10_000 })
+      .toBe('true')
+  }
+
+  for (const frame of frames) await reach(frame)
+  expect(root.querySelectorAll('canvas')).toHaveLength(6)
+  expect(frames[0].querySelector('canvas')).toBeNull()
+
+  await reach(frames[0])
+  expect(root.querySelectorAll('canvas')).toHaveLength(6)
+})

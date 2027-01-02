@@ -5,6 +5,7 @@ import {
   type MapFact,
   type ParsedGeoJSON,
 } from './geojson.ts'
+import { attributeOf, readXml, textOf, type XmlElement } from './xml.ts'
 
 type TrackPoint = {
   position: Position
@@ -22,11 +23,9 @@ const EARTH_RADIUS = 6_371_008.8
 const CLIMB_STEP = 5
 
 export function parseGpx(text: string): ParsedGeoJSON {
-  const document = new DOMParser().parseFromString(text, 'application/xml')
-  if (document.getElementsByTagName('parsererror').length > 0)
-    return { ok: false, error: 'This is not valid XML.' }
-  const root = document.documentElement
-  if (root.localName !== 'gpx')
+  const root = readXml(text)
+  if (!root) return { ok: false, error: 'This is not valid XML.' }
+  if (root.name !== 'gpx')
     return {
       ok: false,
       error: 'This XML is not GPX: it needs to start with a <gpx> element.',
@@ -69,7 +68,7 @@ export function parseGpx(text: string): ParsedGeoJSON {
 }
 
 function pathOf(
-  element: Element,
+  element: XmlElement,
   parts: TrackPoint[][],
   style: Record<string, string> = {},
 ): { feature: Feature; totals: Totals } | null {
@@ -113,7 +112,7 @@ function splitAtDateLine(line: Position[]): Position[][] {
   return parts
 }
 
-function waypointOf(element: Element): Feature | null {
+function waypointOf(element: XmlElement): Feature | null {
   const point = pointOf(element)
   if (!point) return null
   const facts = descriptionOf(element)
@@ -126,38 +125,35 @@ function waypointOf(element: Element): Feature | null {
   }
 }
 
-function childrenOf(element: Element, name: string): Element[] {
-  return Array.from(element.children).filter(
-    (child) => child.localName === name,
-  )
+function childrenOf(element: XmlElement, name: string): XmlElement[] {
+  return element.children.filter((child) => child.name === name)
 }
 
-function textOf(element: Element, name: string): string {
-  let child = element.firstElementChild
-  while (child && child.localName !== name) child = child.nextElementSibling
-  return child?.textContent.trim() ?? ''
+function textIn(element: XmlElement, name: string): string {
+  const child = element.children.find((child) => child.name === name)
+  return child ? textOf(child).trim() : ''
 }
 
-function descriptionOf(element: Element): MapFact[] {
+function descriptionOf(element: XmlElement): MapFact[] {
   const facts: MapFact[] = [
-    ['Name', textOf(element, 'name')],
-    ['Description', textOf(element, 'desc')],
+    ['Name', textIn(element, 'name')],
+    ['Description', textIn(element, 'desc')],
   ]
   return facts.filter(([, value]) => value !== '')
 }
 
-function pointsOf(element: Element, name: string): TrackPoint[] {
+function pointsOf(element: XmlElement, name: string): TrackPoint[] {
   return childrenOf(element, name).flatMap((child) => pointOf(child) ?? [])
 }
 
-function pointOf(element: Element): TrackPoint | null {
+function pointOf(element: XmlElement): TrackPoint | null {
   const position = [
-    numberIn(element.getAttribute('lon')),
-    numberIn(element.getAttribute('lat')),
+    numberIn(attributeOf(element, 'lon')),
+    numberIn(attributeOf(element, 'lat')),
   ]
   if (!isPosition(position)) return null
-  const elevation = numberIn(textOf(element, 'ele'))
-  const time = Date.parse(textOf(element, 'time'))
+  const elevation = numberIn(textIn(element, 'ele'))
+  const time = Date.parse(textIn(element, 'time'))
   return {
     position,
     elevation: Number.isFinite(elevation) ? elevation : null,

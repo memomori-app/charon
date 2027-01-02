@@ -1,60 +1,14 @@
 export type Delimiter = ',' | '\t'
 
-type State =
-  | 'lineStart'
-  | 'fieldStart'
-  | 'unquoted'
-  | 'quoted'
-  | 'quoteInQuoted'
+const QUOTE = 34
+const LF = 10
+const CR = 13
+const BOM = 0xfeff
 
-type Token = 'quote' | 'delimiter' | 'newline' | 'text'
+const isBreak = (code: number) => code === LF || code === CR
 
-type Action = 'keep' | 'skip' | 'endField' | 'endRow' | 'blankRow'
-
-const TRANSITIONS: Record<State, Record<Token, [State, Action]>> = {
-  lineStart: {
-    quote: ['quoted', 'skip'],
-    delimiter: ['fieldStart', 'endField'],
-    newline: ['lineStart', 'blankRow'],
-    text: ['unquoted', 'keep'],
-  },
-  fieldStart: {
-    quote: ['quoted', 'skip'],
-    delimiter: ['fieldStart', 'endField'],
-    newline: ['lineStart', 'endRow'],
-    text: ['unquoted', 'keep'],
-  },
-  unquoted: {
-    quote: ['unquoted', 'keep'],
-    delimiter: ['fieldStart', 'endField'],
-    newline: ['lineStart', 'endRow'],
-    text: ['unquoted', 'keep'],
-  },
-  quoted: {
-    quote: ['quoteInQuoted', 'skip'],
-    delimiter: ['quoted', 'keep'],
-    newline: ['quoted', 'keep'],
-    text: ['quoted', 'keep'],
-  },
-  quoteInQuoted: {
-    quote: ['quoted', 'keep'],
-    delimiter: ['fieldStart', 'endField'],
-    newline: ['lineStart', 'endRow'],
-    text: ['unquoted', 'keep'],
-  },
-}
-
-const LEXEMES: Record<Delimiter, RegExp> = {
-  ',': /"|,|\r\n?|\n|[^",\r\n]+/g,
-  '\t': /"|\t|\r\n?|\n|[^"\t\r\n]+/g,
-}
-
-function tokenOf(lexeme: string, delimiter: Delimiter): Token {
-  if (lexeme === '"') return 'quote'
-  if (lexeme === delimiter) return 'delimiter'
-  if (lexeme[0] === '\r' || lexeme[0] === '\n') return 'newline'
-  return 'text'
-}
+const nextLine = (text: string, at: number) =>
+  at + (text.startsWith('\r\n', at) ? 2 : 1)
 
 /**
  * The rows of a CSV or TSV text. A blank line is an empty field in a table of
@@ -63,32 +17,52 @@ function tokenOf(lexeme: string, delimiter: Delimiter): Token {
 export function parseDelimited(text: string, delimiter: Delimiter): string[][] {
   const rows: string[][] = []
   const blank = new Set<string[]>()
-  let row: string[] = []
-  let field = ''
-  let state: State = 'lineStart'
+  const divider = delimiter.charCodeAt(0)
+  let at = text.charCodeAt(0) === BOM ? 1 : 0
 
-  const body = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text
-  for (const [lexeme] of body.matchAll(LEXEMES[delimiter])) {
-    const token = tokenOf(lexeme, delimiter)
-    const action = TRANSITIONS[state][token][1]
-    if (action === 'keep') field += lexeme
-    if (action === 'endField' || action === 'endRow') {
-      row.push(field)
-      field = ''
+  const readQuoted = () => {
+    let field = ''
+    for (;;) {
+      const from = at
+      const quote = text.indexOf('"', from)
+      at = quote < 0 ? text.length : quote + 1
+      field += text.slice(from, quote < 0 ? undefined : quote)
+      if (text.charCodeAt(at) !== QUOTE) return field
+      field += '"'
+      at++
     }
-    if (action === 'endRow') {
-      rows.push(row)
-      row = []
-    }
-    if (action === 'blankRow') {
-      const empty = ['']
-      blank.add(empty)
-      rows.push(empty)
-    }
-    state = TRANSITIONS[state][token][0]
   }
 
-  if (state !== 'lineStart') rows.push([...row, field])
+  const readField = () => {
+    let field = ''
+    if (text.charCodeAt(at) === QUOTE) {
+      at++
+      field = readQuoted()
+    }
+    const from = at
+    for (; at < text.length; at++) {
+      const code = text.charCodeAt(at)
+      if (code === divider || isBreak(code)) break
+    }
+    return field + text.slice(from, at)
+  }
+
+  while (at < text.length) {
+    const row: string[] = []
+    if (isBreak(text.charCodeAt(at))) {
+      row.push('')
+      blank.add(row)
+    } else {
+      row.push(readField())
+      while (text.charCodeAt(at) === divider) {
+        at++
+        row.push(readField())
+      }
+    }
+    rows.push(row)
+    if (at < text.length) at = nextLine(text, at)
+  }
+
   while (rows.length && blank.has(rows.at(-1)!)) rows.pop()
   const wide = rows.some((written) => !blank.has(written) && written.length > 1)
   return wide ? rows.filter((written) => !blank.has(written)) : rows

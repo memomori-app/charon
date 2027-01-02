@@ -168,6 +168,43 @@ test('waypoints become named pins, and points without a place are left out', () 
   expect(map.facts).toEqual([])
 })
 
+test('GPX keeps its meaning however its XML is written', () => {
+  const map = parsed(`<?xml version='1.0' encoding="UTF-8"?>
+<!DOCTYPE gpx [<!ENTITY x "y">]>
+<!-- <gpx> -->
+<g:gpx xmlns:g = "http://www.topografix.com/GPX/1/1" note="a > b">
+  <g:metadata><g:name>Not this</g:name></g:metadata>
+  <g:wpt
+    lon = '138.5'
+    note="lat='1'"
+    lat="35"
+  ><!-- <name>Nor this</name> --><g:name><![CDATA[A <b> & C]]> &#x5c71;&#23665;</g:name
+  ></g:wpt>
+</g:gpx>
+`)
+  expect(map.collection.features).toMatchObject([
+    {
+      geometry: { coordinates: [138.5, 35] },
+      properties: { Name: 'A <b> & C 山山' },
+    },
+  ])
+})
+
+test.each([
+  '<gpx',
+  '<gpx>',
+  '<gpx><wpt lat="1" lon="2"></gpx>',
+  '<gpx></gpx></gpx>',
+  '<gpx/><gpx/>',
+  '<gpx/>text',
+  '<gpx><wpt lat="1" lon=2/></gpx>',
+])('%s is not valid XML', (text) => {
+  expect(parseMap(text)).toMatchObject({
+    ok: false,
+    error: expect.stringMatching(/not valid XML/),
+  })
+})
+
 test('text that is no map says why', () => {
   expect(parseMap(' \n')).toEqual({ ok: false, error: 'This map is empty.' })
   expect(parseMap('<gpx><trk></gpx>')).toEqual({

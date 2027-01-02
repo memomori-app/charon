@@ -7,6 +7,8 @@ import { GEOJSON_MAP_CLASS } from './syntax.ts'
 
 export const GEOJSON_MAP_FRAME_CLASS = 'geojson-map-frame'
 
+const MAX_DRAWN = 6
+
 type Drawable = Extract<ParsedGeoJSON, { ok: true }>
 
 type FrameState =
@@ -21,6 +23,8 @@ type Frame = {
   el: HTMLElement
   source: string
   shape: Drawable
+  near: boolean
+  leftAt: number
   observer: IntersectionObserver
   state: FrameState
 }
@@ -41,7 +45,7 @@ export function embeddedMaps(
   const move = (frame: Frame, next: FrameState) => {
     const previous = frame.state
     frame.state = next
-    if (previous.kind === 'waiting') frame.observer.disconnect()
+    if (next.kind === 'removed') frame.observer.disconnect()
     if (
       (previous.kind === 'loading' || previous.kind === 'drawn') &&
       !('map' in next && next.map === previous.map)
@@ -51,12 +55,24 @@ export function embeddedMaps(
     else delete frame.el.dataset.loaded
   }
 
+  const makeRoom = () => {
+    const drawn = frames.filter(
+      ({ state }) => state.kind === 'loading' || state.kind === 'drawn',
+    )
+    const spare = Math.max(0, drawn.length - MAX_DRAWN + 1)
+    const away = drawn
+      .filter(({ near }) => !near)
+      .sort((a, b) => a.leftAt - b.leftAt)
+    for (const frame of away.slice(0, spare)) move(frame, { kind: 'waiting' })
+  }
+
   const draw = async (frame: Frame) => {
     const importing: FrameState = { kind: 'importing' }
     move(frame, importing)
     try {
       const { drawGeojsonMap } = await import('./geojson-map.ts')
       if (frame.state !== importing) return
+      makeRoom()
       const shape = frame.shape
       const loading: FrameState = {
         kind: 'loading',
@@ -138,14 +154,15 @@ export function embeddedMaps(
       el,
       source,
       shape,
+      near: false,
+      leftAt: 0,
       state: { kind: 'waiting' },
       observer: new IntersectionObserver(
         (entries) => {
-          if (
-            frame.state.kind === 'waiting' &&
-            entries.some((entry) => entry.isIntersecting)
-          )
-            void draw(frame)
+          const { isIntersecting, time } = entries.at(-1)!
+          frame.near = isIntersecting
+          if (!isIntersecting) frame.leftAt = time
+          if (frame.near && frame.state.kind === 'waiting') void draw(frame)
         },
         { rootMargin: '200px' },
       ),
@@ -186,7 +203,8 @@ export function embeddedMaps(
           frame.state.kind === 'loading' ||
           frame.state.kind === 'drawn'
         )
-          void draw(frame)
+          if (frame.near) void draw(frame)
+          else move(frame, { kind: 'waiting' })
     },
     remove() {
       for (const frame of frames) move(frame, { kind: 'removed' })

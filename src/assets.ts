@@ -28,7 +28,7 @@ export type AssetFolder = {
   has: (name: string) => boolean | Promise<boolean>
 }
 
-const IMAGE_RE = /\.(apng|avif|gif|jpe?g|png|svg|webp)$/i
+const IMAGE_RE = /\.(apng|avif|gif|hei[cf]|jpe?g|png|svg|webp)$/i
 
 function checkedName(name: string, shown: string): string {
   const parts = name.split('/')

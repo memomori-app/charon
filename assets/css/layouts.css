@@ -1,5 +1,5 @@
 .charon {
-  --layout-gap-none: 0;
+  --layout-gap-none: 0px;
   --layout-gap-small: 0.5rem;
   --layout-gap-medium: 1.5rem;
   --layout-gap-large: 3rem;
@@ -416,9 +416,10 @@
 
 .charon .layout-slider > .layout-cells {
   --layout-show: 1;
+  --layout-gaps: 0;
   display: grid;
   grid-auto-columns: calc(
-    (100% - (var(--layout-show) - 1) * var(--layout-gap)) / var(--layout-show)
+    (100% - var(--layout-gaps) * var(--layout-gap)) / var(--layout-show)
   );
   grid-auto-flow: column;
   gap: var(--layout-gap);
@@ -459,10 +460,6 @@
   object-fit: contain;
 }
 
-.charon .layout-slider[data-height] .layout-slide:has(> .layout-caption) img {
-  max-height: calc(var(--layout-height) - 2.5rem);
-}
-
 .charon .layout-slider[data-height] .layout-slide > p:has(> img:only-child) {
   flex: 1;
   min-height: 0;
@@ -476,13 +473,6 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-.charon .layout-caption {
-  margin-top: 0.75em;
-  color: var(--charon-captions);
-  font-size: 0.875em;
-  text-align: center;
 }
 
 .charon .layout-slider-controls {

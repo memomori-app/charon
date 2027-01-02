@@ -96,8 +96,8 @@ work at every level.
 ### Grid
 
 ```example
-::: grid {columns=2:1 gap=large}
-::: col
+::: grid {gap="large"}
+::: col {span="2"}
 The near bank has the ticket hut.
 :::
 ::: col
@@ -106,13 +106,14 @@ The far bank has none.
 :::
 ```
 
-A grid has as many columns as it has `col` parts. It drops to fewer where
-the page is narrow.
+A grid puts its `col` parts in one row. `span="2"` makes one twice as wide. With
+`col="3"`, the grid has three columns and starts a new row when one is full. It
+drops to fewer where the page is narrow.
 
 ### Stack
 
 ```example
-::: stack {direction=horizontal gap=small}
+::: stack {direction="horizontal" gap="small"}
 ::: item
 **Boat**
 :::
@@ -169,15 +170,15 @@ No refunds.
 ### Slider
 
 ```example
-::: slider {show=2}
-::: slide {caption="Dusk"}
-The river
+::: slider {show="2"}
+::: slide
+![A boat at dusk](/_assets/boat-dusk.svg)
 :::
-::: slide {caption="Night"}
-The boat
+::: slide
+![A boat at night](/_assets/boat-night.svg)
 :::
-::: slide {caption="Dawn"}
-The bank
+::: slide
+![A boat at dawn](/_assets/boat-dawn.svg)
 :::
 :::
 ```
@@ -195,22 +196,15 @@ The dog.
 ```
 
 It is shut until a reader clicks it. Add `open` to start open.
-The title can also come after the name, as in HackMD:
-
-```md
-:::spoiler Click to show
-It was the ferry.
-:::
-```
 
 ### Alert
 
 ```example
-::: alert {type=success}
+::: alert {type="success"}
 The ferry runs on Sunday.
 :::
 
-::: alert {type=warning}
+::: alert {type="warning"}
 Take the later one.
 :::
 ```
@@ -221,24 +215,23 @@ own, write a callout.
 
 ### Options
 
-| Block       | Options                                                                                                           |
-| ----------- | ----------------------------------------------------------------------------------------------------------------- |
-| `grid`      | `columns=3` or `columns=2:1`, `gap`, `align`                                                                      |
-| `col`       | `span=2`, `align`                                                                                                 |
-| `stack`     | `direction=horizontal` or `vertical`, `gap`, `align`, `justify=start`, `center`, `end` or `between`, `wrap=false` |
-| `item`      | `grow`                                                                                                            |
-| `panel`     | `title`, `open`                                                                                                   |
-| `steps`     | `direction`, `marker=circle`, `number` or `check`                                                                 |
-| `step`      | `title`, `done`                                                                                                   |
-| `tab`       | `title`, `open`                                                                                                   |
-| `slider`    | `show=2`, the slides in view; `height=small`, `medium` or `large`; `gap`                                          |
-| `slide`     | `caption`                                                                                                         |
-| `spoiler`   | `title`, `open`                                                                                                   |
-| `alert`     | `type=info`, `success`, `warning` or `danger`                                                                     |
-| `accordion` | `single`, to keep one panel open at a time                                                                        |
+| Block       | Options                                                                                                                 |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `grid`      | `col="3"`, `gap`, `align`                                                                                               |
+| `col`       | `span="2"`, `align`                                                                                                     |
+| `stack`     | `direction="horizontal"` or `vertical`, `gap`, `align`, `justify="start"`, `center`, `end` or `between`, `wrap="false"` |
+| `item`      | `grow`                                                                                                                  |
+| `panel`     | `title`, `open`                                                                                                         |
+| `steps`     | `direction`, `marker="circle"`, `number` or `check`                                                                     |
+| `step`      | `title`, `done`                                                                                                         |
+| `tab`       | `title`, `open`                                                                                                         |
+| `slider`    | `show="2"`, the slides in view, or `show="2.5"` for a part of the next; `height="small"`, `medium` or `large`; `gap`    |
+| `spoiler`   | `title`, `open`                                                                                                         |
+| `alert`     | `type="info"`, `success`, `warning` or `danger`                                                                         |
+| `accordion` | `single`, to keep one panel open at a time                                                                              |
 
 `gap` takes `none`, `small`, `medium` or `large`. `align` takes `start`,
-`center`, `end` or `stretch`. Quote a value that has spaces. An option Charon
+`center`, `end` or `stretch`. Put each value in quotes. An option Charon
 does not know does nothing ([find them](containers.md#unknown-options)), and any other name after `:::` stays text. An app can
 [add its own blocks](containers.md), or replace and turn off these.
 
@@ -247,10 +240,10 @@ does not know does nothing ([find them](containers.md#unknown-options)), and any
 ```example
 [Charon](https://charon.zerousers.com) or just https://charon.zerousers.com
 
-![A boat](/_assets/boat.svg){width=160}
+![A boat](/_assets/boat.svg){width="160"}
 ```
 
-Bare URLs become links. `{width=…}` sets an image's width. An image link to a
+Bare URLs become links. `{width="…"}` sets an image's width. An image link to a
 YouTube video becomes an embedded player.
 
 ## Tables
@@ -297,7 +290,7 @@ A paragraph with a class. {.lead}
 [A link](https://example.com){target=_blank rel=noopener}
 ```
 
-`{.class}`, `{#id}` and `{key=value}` set attributes on the element before
+`{.class}`, `{#id}` and `{key="value"}` set attributes on the element before
 them.
 
 ## Math

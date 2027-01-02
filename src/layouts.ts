@@ -9,7 +9,6 @@ import { escapeHtml } from './escape-html.ts'
 type Draw = (node: ContainerNode) => ContainerDrawing
 type Block = { options: readonly string[]; draw: Draw }
 type BlockOf = Block & { part: Block & { name: string } }
-type Titled = Block & { titleLine: true }
 
 const MAX_COLUMNS = 12
 const UNTITLED = 'Untitled'
@@ -33,24 +32,20 @@ const flag = (on: boolean) => (on ? '' : undefined)
 const clampColumns = (count: number) =>
   Math.min(MAX_COLUMNS, Math.max(1, count))
 
-/** A count of columns an option gives, or 1. */
+/** The count an option gives, if it gives one. */
 const countOf = (value = '') =>
-  /^\d{1,2}$/.test(value) ? clampColumns(Number(value)) : 1
+  /^\d{1,2}$/.test(value) ? clampColumns(Number(value)) : undefined
 
-function columnsOf(options: ContainerOptions, parts: number) {
-  const written = options.columns
-  if (written && /^\d{1,2}(:\d{1,2})+$/.test(written)) {
-    const widths = written.split(':').slice(0, MAX_COLUMNS).map(Number)
-    if (widths.every((width) => width > 0))
-      return {
-        count: widths.length,
-        template: widths.map((width) => `minmax(0,${width}fr)`).join(' '),
-      }
-  }
-  const count = clampColumns(
-    written && /^\d{1,2}$/.test(written) ? Number(written) : parts,
+const spanOf = ({ options }: ContainerNode) => countOf(options.span) ?? 1
+
+/** The columns of a grid: its `col`, or enough for everything in one row. */
+function columnsOf({ options, parts, blockCount }: ContainerNode) {
+  const needed = parts.reduce(
+    (sum, part) => sum + spanOf(part),
+    blockCount - parts.length,
   )
-  return { count, template: `repeat(${count},minmax(0,1fr))` }
+  const count = countOf(options.col) ?? clampColumns(needed)
+  return { count, oneRow: needed <= count }
 }
 
 function hash(text: string): string {
@@ -75,12 +70,13 @@ const cells = (attributes: Record<string, string | undefined>) => ({
 })
 
 const grid: BlockOf = {
-  options: ['columns', 'gap', 'align'],
+  options: ['col', 'gap', 'align'],
   part: {
     name: 'col',
     options: ['span', 'align'],
-    draw: ({ options }) => {
-      const span = countOf(options.span)
+    draw: (col) => {
+      const { options, parent } = col
+      const span = Math.min(spanOf(col), columnsOf(parent!).count)
       return {
         attributes: {
           class: 'layout-col',
@@ -91,13 +87,15 @@ const grid: BlockOf = {
       }
     },
   },
-  draw: ({ options, blockCount }) => {
-    const { count, template } = columnsOf(options, blockCount)
+  draw: (node) => {
+    const { options, blockCount } = node
+    const { count, oneRow } = columnsOf(node)
+    const across = oneRow ? blockCount : count
     return {
       attributes: { class: 'layout layout-grid' },
       ...cells({
-        style: `--layout-columns:${template}`,
-        'data-columns': count > 2 ? 'many' : String(count),
+        style: `--layout-columns:repeat(${count},minmax(0,1fr))`,
+        'data-columns': across > 2 ? 'many' : 'few',
         'data-gap': pick(options, 'gap', GAPS),
         'data-align': pick(options, 'align', ALIGNS),
       }),
@@ -205,42 +203,36 @@ const slider: BlockOf = {
   options: ['show', 'height', 'gap'],
   part: {
     name: 'slide',
-    options: ['caption'],
-    draw: ({ options }) => {
-      const caption = options.caption?.trim()
-      return {
-        tag: 'figure',
-        attributes: { class: 'layout-slide' },
-        after:
-          caption &&
-          `<figcaption class="layout-caption" data-option="caption">${escapeHtml(caption)}</figcaption>`,
-      }
-    },
+    options: [],
+    draw: () => ({ attributes: { class: 'layout-slide' } }),
   },
   draw: ({ options }) => {
-    const show = countOf(options.show)
+    const show = /^\d{1,2}(\.\d+)?$/.test(options.show ?? '')
+      ? clampColumns(Number(options.show))
+      : 1
     return {
       attributes: {
         class: 'layout layout-slider',
         'data-height': pick(options, 'height', HEIGHTS),
         'data-gap': pick(options, 'gap', GAPS),
       },
-      ...cells({ style: show > 1 ? `--layout-show:${show}` : undefined }),
+      ...cells({
+        style:
+          show > 1
+            ? `--layout-show:${show};--layout-gaps:${Math.ceil(show) - 1}`
+            : undefined,
+      }),
     }
   },
 }
 
-const spoiler: Titled = {
-  options: ['open', 'state'],
-  titleLine: true,
+const spoiler: Block = {
+  options: ['title', 'open'],
   draw: (node) => ({
     tag: 'details',
     attributes: {
       class: 'layout layout-spoiler',
-      open: flag(
-        isOn(node.options, 'open') ||
-          node.options.state?.toLowerCase() === 'open',
-      ),
+      open: flag(isOn(node.options, 'open')),
     },
     before: titled('summary', titleOf(node, 'Spoiler')),
   }),

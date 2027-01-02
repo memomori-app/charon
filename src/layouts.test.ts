@@ -31,35 +31,45 @@ describe('grid', () => {
     expect(lefts(el.querySelectorAll('.layout-col'))).toHaveLength(3)
   })
 
-  test('takes a count or widths, and a part can span', async () => {
-    const wrapped = await draw(grid('{columns=2}', 'a', 'b', 'c'))
-    expect(lefts(wrapped.querySelectorAll('.layout-col'))).toHaveLength(2)
-    const uneven = await draw(grid('{columns=2:1 gap=none}', 'a', 'b'), 600)
-    const [first, second] = uneven.querySelectorAll('.layout-col')
-    expect(first!.getBoundingClientRect().width).toBeCloseTo(400, 0)
-    expect(second!.getBoundingClientRect().width).toBeCloseTo(200, 0)
-    const spanned = await draw(
-      '::: grid {columns=2 gap=none}\n::: col {span=2}\na\n:::\n::: col\nb\n:::\n:::',
-      600,
+  const spans = (options: string, ...widths: number[]) =>
+    `::: grid ${options}\n${widths.map((span) => `::: col {span=${span}}\nx\n:::`).join('\n')}\n:::`
+  const widths = (el: HTMLElement) =>
+    [...el.querySelectorAll('.layout-col')].map((col) =>
+      Math.round(col.getBoundingClientRect().width),
     )
-    expect(
-      spanned.querySelector('.layout-col')!.getBoundingClientRect().width,
-    ).toBeCloseTo(600, 0)
+
+  test('takes a count, and starts a new row when it is full', async () => {
+    const el = await draw(grid('{col=2}', 'a', 'b', 'c'))
+    expect(lefts(el.querySelectorAll('.layout-col'))).toHaveLength(2)
+  })
+
+  test('a column spans others, in one row unless the grid has a count', async () => {
+    expect(widths(await draw(spans('{gap=none}', 2, 1), 600))).toEqual([
+      400, 200,
+    ])
+    expect(widths(await draw(spans('{gap=none col=2}', 2, 1), 600))).toEqual([
+      600, 300,
+    ])
+    expect(widths(await draw(spans('{gap=none col=2}', 5, 1), 600))).toEqual([
+      600, 300,
+    ])
   })
 
   test('follows the width of the note, not the screen', async () => {
-    const source = grid('{columns=2:1:1}', 'a', 'b', 'c')
-    expect(
-      lefts((await draw(source, 500)).querySelectorAll('.layout-col')),
-    ).toHaveLength(2)
-    expect(
-      lefts((await draw(source, 340)).querySelectorAll('.layout-col')),
-    ).toHaveLength(1)
+    const rows = async (source: string, width: number) =>
+      lefts((await draw(source, width)).querySelectorAll('.layout-col')).length
+    const three = grid('', 'a', 'b', 'c')
+    expect(await rows(three, 500)).toBe(2)
+    expect(await rows(three, 340)).toBe(1)
+    expect(widths(await draw(spans('{gap=none}', 2, 1), 510))).toEqual([
+      340, 170,
+    ])
+    expect(await rows(spans('', 2, 1), 340)).toBe(1)
   })
 
   test('ignores an option it does not know, and one with a bad value', async () => {
     expect(
-      await renderToHtml(grid('{gap=7px color=red columns=0:x}', 'a', 'b')),
+      await renderToHtml(grid('{gap=7px color=red col=0:x}', 'a', 'b')),
     ).toBe(await renderToHtml(grid('', 'a', 'b')))
   })
 })
@@ -138,6 +148,22 @@ describe('steps', () => {
   })
 })
 
+test('a slider shows as many slides as asked, with the gaps between them', async () => {
+  const shown = async (show: string) => {
+    const el = await draw(
+      `::: slider {show=${show}}\n::: slide\na\n:::\n::: slide\nb\n:::\n::: slide\nc\n:::\n:::`,
+      600,
+    )
+    const [first, second] = el.querySelectorAll('.layout-slide')
+    const { left, width } = first!.getBoundingClientRect()
+    const stride = second!.getBoundingClientRect().left - left
+    return Math.floor(600 / stride) + (600 % stride) / width
+  }
+  expect(await shown('2.5')).toBeCloseTo(2.5, 1)
+  expect(await shown('1.5')).toBeCloseTo(1.5, 1)
+  expect(await shown('0.5')).toBeCloseTo(1, 1)
+})
+
 describe('accordion', () => {
   const accordion = (options: string) =>
     `::: accordion ${options}\n::: panel {title="One" open}\na\n:::\n::: panel {title="Two" open}\nb\n:::\n::: panel\nc\n:::\n:::`
@@ -176,11 +202,10 @@ describe('spoilers and alerts', () => {
     expect(await renderToHtml('::: alert {type=loud}\nWait.\n:::')).toBe(info)
   })
 
-  test('a spoiler is shut until it is opened, with its title after its name or in its options', async () => {
+  test('a spoiler is shut until it is opened', async () => {
     const el = await draw(
       [
-        ':::spoiler Click to show <b>\nshut\n:::',
-        ':::spoiler {state="open"} Expanded\nopen\n:::',
+        '::: spoiler {title="Click to show <b>"}\nshut\n:::',
         '::: spoiler {title="A {b}" open}\nopen\n:::',
         ':::spoiler\nshut\n:::',
       ].join('\n\n'),
@@ -188,8 +213,8 @@ describe('spoilers and alerts', () => {
     const spoilers = [...el.querySelectorAll('details')]
     expect(
       spoilers.map((it) => it.querySelector('summary')!.textContent),
-    ).toEqual(['Click to show <b>', 'Expanded', 'A {b}', 'Spoiler'])
-    expect(spoilers.map(({ open }) => open)).toEqual([false, true, true, false])
+    ).toEqual(['Click to show <b>', 'A {b}', 'Spoiler'])
+    expect(spoilers.map(({ open }) => open)).toEqual([false, true, false])
   })
 
   test('blocks nest with a longer outer fence', async () => {

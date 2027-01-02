@@ -68,8 +68,8 @@ const containers: Containers = {
 
 - `:::` closes the last container opened. Three colons work at every level, and
   more mean the same.
-- Options go in braces: `{columns=2 title="Near bank" wide}`. Quote a value with
-  spaces. An option without a value is `true`.
+- Options go in braces: `{col="2" title="Near bank" wide}`. Put each value in
+  quotes. An option without a value is `true`.
 - A container without its `:::` runs to the end of what holds it.
 - A `:::` in a code block or a list item belongs to that.
 
@@ -156,11 +156,6 @@ const containers: Containers = {
 
 Without a block of that name, it stays text.
 
-## A title after the name
-
-With `titleLine: true`, the words after the name become its `title` option, so
-`::: card Low tide` works too. Otherwise a line with other words stays text.
-
 ## Unknown options
 
 List the `options` a block or its part takes, and `findUnknownOptions` finds the
@@ -171,7 +166,7 @@ const containers: Containers = {
   card: { options: ['title', 'width'] },
 }
 
-findUnknownOptions('::: card {widht=half}\n:::', { containers })
+findUnknownOptions('::: card {widht="half"}\n:::', { containers })
 // [{ container: 'card', option: 'widht', known: ['title', 'width'],
 //    line: 0, from: 10, to: 15 }]
 ```

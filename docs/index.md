@@ -51,8 +51,8 @@ CommonMark and GFM, plus:
 
 ## Related projects
 
-Charon renders every note in [MemoMori](https://memomori.app), a Markdown
-notes app, and every page of MemoMori's docs, through Elysium.
+Charon renders every note in [MemoMori](https://memomori.app), a
+Markdown-based digital garden, and every page of MemoMori's docs, through Elysium.
 
 Charon fills page templates and highlights `go-template` code with
 [Obol](https://obol.zerousers.com), Go's `text/template` for Node.js. Obol also

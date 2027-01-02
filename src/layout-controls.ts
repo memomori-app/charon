@@ -107,20 +107,24 @@ function setUpTabs(
   selectTab(tabs, Math.min(open ?? Math.max(marked, 0), panels.length - 1))
 }
 
-function slideAt(cells: HTMLElement, slides: readonly HTMLElement[]): number {
-  const start = cells.getBoundingClientRect().left
-  let best = 0
-  let distance = Infinity
-  slides.forEach((slide, i) => {
-    const away = Math.abs(slide.getBoundingClientRect().left - start)
-    if (away < distance - 1) [best, distance] = [i, away]
-  })
-  return best
-}
-
 /** How far `slide` starts from the left edge of `cells`. */
 const offsetOf = (cells: Element, slide: Element) =>
   slide.getBoundingClientRect().left - cells.getBoundingClientRect().left
+
+/**
+ * Where a slider can stop: at the start of each slide, until the last ones are
+ * all in view. So there are fewer stops than slides when it shows several.
+ */
+function stopsOf(cells: Element, slides: readonly Element[]): number[] {
+  const end = cells.scrollWidth - cells.clientWidth
+  const starts = slides.map((it) => cells.scrollLeft + offsetOf(cells, it))
+  return [...starts.filter((start) => start < end - 1), end]
+}
+
+function nearest(stops: readonly number[], left: number): number {
+  const away = stops.map((stop) => Math.abs(stop - left))
+  return away.indexOf(Math.min(...away))
+}
 
 function showSlide(slider: Element, index: number) {
   const cells = cellsOf(slider)
@@ -158,26 +162,31 @@ function setUpSlider(
   /** Where a smooth scroll is going, so quick clicks each move one slide. */
   let goal: number | undefined
   const update = () => {
-    const { clientWidth, scrollLeft, scrollWidth } = cells
-    controls.hidden = scrollWidth <= clientWidth + 1
-    at = slideAt(cells, slides)
+    const { scrollLeft } = cells
+    const stops = stopsOf(cells, slides)
+    const end = stops.at(-1)!
+    controls.hidden = end <= 1
+    at = nearest(stops, scrollLeft)
     previous.disabled = scrollLeft <= 1
-    next.disabled = scrollLeft >= scrollWidth - clientWidth - 1
-    count.textContent = `${at + 1} / ${slides.length}`
-    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === at)))
+    next.disabled = scrollLeft >= end - 1
+    count.textContent = `${at + 1} / ${stops.length}`
+    dots.forEach((dot, i) => {
+      dot.hidden = i >= stops.length
+      dot.setAttribute('aria-current', String(i === at))
+    })
   }
   controls.addEventListener('click', ({ target }) => {
     const { step, slide } = (target as HTMLElement).dataset
     if (!step && !slide) return
-    const starts = slides.map((it) => cells.scrollLeft + offsetOf(cells, it))
+    const stops = stopsOf(cells, slides)
     const from = goal ?? cells.scrollLeft
     const left = slide
-      ? starts[Number(slide)]
+      ? stops[Number(slide)]
       : step === '1'
-        ? starts.find((start) => start > from + 1)
-        : starts.filter((start) => start < from - 1).at(-1)
+        ? stops.find((stop) => stop > from + 1)
+        : stops.filter((stop) => stop < from - 1).at(-1)
     if (left === undefined) return
-    goal = Math.min(left, cells.scrollWidth - cells.clientWidth)
+    goal = left
     cells.scrollTo({ left: goal })
   })
   let settle: ReturnType<typeof setTimeout> | undefined

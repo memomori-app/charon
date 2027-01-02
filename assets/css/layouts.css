@@ -483,7 +483,8 @@
   margin-top: 0.5rem;
 }
 
-.charon .layout-slider-controls[hidden] {
+.charon .layout-slider-controls[hidden],
+.charon .layout-slider-controls [hidden] {
   display: none;
 }
 

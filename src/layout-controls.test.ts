@@ -116,6 +116,24 @@ test('a slider can show a part of the next slide, and steps back from its end', 
   await expect.poll(at).toBe(0)
 })
 
+test('a slider has one dot for each place it can stop', async () => {
+  const el = await draw(SLIDES.replace('slider', 'slider {show="2"}'))
+  const dots = () =>
+    [...el.querySelectorAll<HTMLElement>('[data-slide]')].filter(
+      (dot) => getComputedStyle(dot).display !== 'none',
+    )
+  const current = () =>
+    dots().map((dot) => dot.getAttribute('aria-current') === 'true')
+  expect(current()).toEqual([true, false])
+  await page.getByRole('button', { name: 'Slide 2' }).click()
+  await expect.poll(current).toEqual([false, true])
+  await expect
+    .element(page.getByRole('button', { name: 'Next slide' }))
+    .toBeDisabled()
+  el.style.width = '300px'
+  await expect.poll(() => dots().length).toBe(3)
+})
+
 test('quick clicks on a slider button each move one slide', async () => {
   const slides = ['a', 'b', 'c', 'd'].map((text) => `::: slide\n${text}\n:::`)
   const el = await draw(`::: slider {gap=none}\n${slides.join('\n')}\n:::`)

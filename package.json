@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/charon",
-  "version": "2.23.0",
+  "version": "2.24.0",
   "description": "The Markdown renderer behind MemoMori.",
   "license": "MIT",
   "homepage": "https://charon.zerousers.com",
@@ -37,6 +37,7 @@
     "./ids": "./src/ids.ts",
     "./layout-controls": "./src/layout-controls.ts",
     "./links": "./src/links.ts",
+    "./map-source": "./src/map-source.ts",
     "./map-style": "./src/map-style.ts",
     "./node": "./src/node.ts",
     "./parser": "./src/parser.ts",
@@ -151,6 +152,10 @@
       "./links": {
         "types": "./dist/links.d.ts",
         "default": "./dist/links.js"
+      },
+      "./map-source": {
+        "types": "./dist/map-source.d.ts",
+        "default": "./dist/map-source.js"
       },
       "./map-style": {
         "types": "./dist/map-style.d.ts",

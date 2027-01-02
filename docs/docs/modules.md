@@ -27,6 +27,7 @@ description: Every import path in the package and what it holds.
 | `source-scan`       | the text outside code and math                                    |
 | `delimited`         | the CSV and TSV parser                                            |
 | `geojson`           | the GeoJSON parser                                                |
+| `map-source`        | `parseMap`, which reads GeoJSON or GPX; GPX needs a `DOMParser`   |
 | `errors`            | `CharonError`                                                     |
 
 ## Static pages
@@ -46,7 +47,7 @@ description: Every import path in the package and what it holds.
 
 | Path              | Holds                                                           |
 | ----------------- | --------------------------------------------------------------- |
-| `geojson-map`     | draw a MapLibre map of GeoJSON                                  |
+| `geojson-map`     | draw a MapLibre map of parsed GeoJSON                           |
 | `embedded-maps`   | turn each `.geojson-map` block in a page into a map             |
 | `map-style`       | the base style for maps, and whether the page is dark           |
 | `copy-buttons`    | make the copy button on each code block work                    |

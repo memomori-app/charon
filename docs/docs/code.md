@@ -58,7 +58,10 @@ source in base64 UTF-8. To draw it as inline SVG at build time, use the
 ```
 ````
 
-A `geojson` fence renders as `<div class="geojson-map" data-content="…">`.
+A `geojson` or `gpx` fence renders as
+`<div class="geojson-map" data-content="…">`. A map of a GPX track or route shows
+its distance, time and climb in the corner.
+
 To draw the maps in the browser, take them from the page:
 
 ```ts

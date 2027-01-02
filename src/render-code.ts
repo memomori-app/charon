@@ -52,11 +52,8 @@ export const defaultFences: Readonly<Record<string, FenceRenderer>> = {
   },
   csv: (block) => renderDelimited(block, ','),
   tsv: (block) => renderDelimited(block, '\t'),
-  geojson: (block) => {
-    const content = block.value.trim()
-    if (!content) return ''
-    return `<div class="${GEOJSON_MAP_CLASS}" data-content="${base64FromUtf8(content)}">${highlight({ ...block, lang: 'json' })}</div>`
-  },
+  geojson: (block) => renderMap(block, 'json'),
+  gpx: (block) => renderMap(block, 'gpx'),
 }
 
 export function fenceRenderer(
@@ -81,6 +78,12 @@ export function highlight(node: CodeBlock): string {
   )
   const shown = escapeHtml(lang)
   return `<pre class="tm-code" data-lang="${shown}"><code class="language-${shown}">${code}</code>${copyButton}</pre>`
+}
+
+function renderMap(block: CodeBlock, lang: string): string {
+  const content = block.value.trim()
+  if (!content) return ''
+  return `<div class="${GEOJSON_MAP_CLASS}" data-content="${base64FromUtf8(content)}">${highlight({ ...block, lang })}</div>`
 }
 
 function renderDelimited(

@@ -8,8 +8,15 @@ import type {
 
 export type Bounds = [[number, number], [number, number]]
 
+export type MapFact = [label: string, value: string]
+
 export type ParsedGeoJSON =
-  | { ok: true; collection: FeatureCollection; bounds: Bounds | null }
+  | {
+      ok: true
+      collection: FeatureCollection
+      bounds: Bounds | null
+      facts: MapFact[]
+    }
   | { ok: false; error: string }
 
 const GEOMETRY_TYPES = new Set([
@@ -38,7 +45,7 @@ export function parseGeoJSON(text: string): ParsedGeoJSON {
         'This JSON is not GeoJSON: it needs a "type" such as FeatureCollection, Feature or Point.',
     }
 
-  return { ok: true, collection, bounds: boundsOf(collection) }
+  return { ok: true, collection, bounds: boundsOf(collection), facts: [] }
 }
 
 function toCollection(value: unknown): FeatureCollection | null {
@@ -72,7 +79,7 @@ function isFeature(value: unknown): value is Feature {
   return isRecord(value) && value.type === 'Feature' && 'geometry' in value
 }
 
-function boundsOf(collection: FeatureCollection): Bounds | null {
+export function boundsOf(collection: FeatureCollection): Bounds | null {
   let west = Infinity
   let south = Infinity
   let east = -Infinity
@@ -110,7 +117,7 @@ function boundsOf(collection: FeatureCollection): Bounds | null {
   ]
 }
 
-function isPosition(value: unknown[]): value is Position {
+export function isPosition(value: unknown[]): value is Position {
   return (
     value.length >= 2 &&
     typeof value[0] === 'number' &&

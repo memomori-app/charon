@@ -44,11 +44,12 @@ outside Latin-1. `utf8FromBase64` reads it back in the browser.
 | --------- | -------------------------------- |
 | `mermaid` | a `.mermaid` diagram placeholder |
 | `geojson` | a `.geojson-map` map placeholder |
+| `gpx`     | a `.geojson-map` map placeholder |
 | `csv`     | a table                          |
 | `tsv`     | a table                          |
 | `math`    | display math, drawn by KaTeX     |
 
-`defaultFences` holds the first four, to wrap or reuse one. A `math` renderer
+`defaultFences` holds the first five, to wrap or reuse one. A `math` renderer
 of your own replaces KaTeX for that fence.
 
 To turn off math altogether, pass `math: false` beside `fences`. `$` then stays

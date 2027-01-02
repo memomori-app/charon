@@ -59,6 +59,24 @@ test('a rendered geojson block becomes a map and survives a restyle', async () =
   expect(root.querySelectorAll('canvas')).toHaveLength(1)
 })
 
+test('a GPX block shows its distance, and an edit replaces it', async () => {
+  const walk = (to: number) =>
+    `<gpx><rte><rtept lat="35" lon="138"/><rtept lat="${to}" lon="138"/></rte></gpx>`
+  const root = page(block(walk(35.1)))
+  const maps = embeddedMaps(offline, { workerUrl })
+  onTestFinished(maps.remove)
+  const facts = () =>
+    [...root.querySelectorAll('.geojson-map-facts')].map((el) => el.textContent)
+
+  maps.take(root)
+  await loaded(root)
+  expect(facts()).toEqual(['Distance11.1 km'])
+
+  rewrite(root, block(walk(35.2)))
+  maps.take(root)
+  await expect.poll(facts, { interval: 1 }).toEqual(['Distance22.2 km'])
+})
+
 test('a map outlives a rewrite of the page that keeps its source', async () => {
   const root = page(`<p>a</p>${block(fuji)}`)
   const maps = embeddedMaps(offline, { workerUrl })

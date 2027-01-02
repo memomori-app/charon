@@ -1,6 +1,7 @@
 import { utf8FromBase64 } from './base64.ts'
-import { parseGeoJSON, type ParsedGeoJSON } from './geojson.ts'
+import type { ParsedGeoJSON } from './geojson.ts'
 import type { GeojsonMap } from './geojson-map.ts'
+import { parseMap } from './map-source.ts'
 import type { MapStyle } from './map-style.ts'
 import { GEOJSON_MAP_CLASS } from './syntax.ts'
 
@@ -65,6 +66,7 @@ export function embeddedMaps(
           style,
           collection: shape.collection,
           bounds: shape.bounds,
+          facts: shape.facts,
           cooperativeGestures: true,
           onLoad: (map) => {
             if (frame.state !== loading) return
@@ -107,13 +109,13 @@ export function embeddedMaps(
       frame.shape !== shape
     )
       return
-    setGeojson(map, shape.collection)
+    setGeojson(map, shape.collection, shape.facts)
     fitGeojson(map, shape.bounds)
   }
 
   const edit = (frame: Frame, source: string) => {
     frame.source = source
-    const shape = parseGeoJSON(source)
+    const shape = parseMap(source)
     if (!shape.ok) return
     frame.shape = shape
     if (frame.state.kind === 'drawn') void show(frame, frame.state.map, shape)
@@ -125,7 +127,7 @@ export function embeddedMaps(
       return old
     }
     if (old) move(old, { kind: 'removed' })
-    const shape = parseGeoJSON(source)
+    const shape = parseMap(source)
     return shape.ok ? open(source, shape) : undefined
   }
 

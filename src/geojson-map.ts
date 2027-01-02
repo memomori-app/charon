@@ -8,7 +8,7 @@ import {
 } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { FeatureCollection } from 'geojson'
-import type { Bounds } from './geojson.ts'
+import type { Bounds, MapFact } from './geojson.ts'
 import type { MapStyle } from './map-style.ts'
 
 export { PLAIN_STYLE, tileStyle, type MapStyle } from './map-style.ts'
@@ -18,7 +18,8 @@ const LAYERS = ['geojson-fill', 'geojson-line', 'geojson-point']
 
 export type GeojsonMap = MapLibreMap
 
-const FIT = { padding: 40, maxZoom: 15 }
+const PADDING = 40
+const NARROW = 640
 const WORLD = { center: [0, 20] as [number, number], zoom: 1 }
 
 export function drawGeojsonMap(
@@ -28,6 +29,7 @@ export function drawGeojsonMap(
     style: MapStyle
     collection: FeatureCollection
     bounds: Bounds | null
+    facts?: MapFact[]
     cooperativeGestures?: boolean
     onLoad?: (map: GeojsonMap) => void
     onStyleError?: () => void
@@ -38,12 +40,13 @@ export function drawGeojsonMap(
   const map = new MapLibreMap({
     container,
     style,
-    ...(bounds ? { bounds, fitBoundsOptions: FIT } : WORLD),
     attributionControl: { compact: true },
     cooperativeGestures: options.cooperativeGestures ?? false,
   })
 
   map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
+  showFacts(map, options.facts)
+  fitGeojson(map, bounds)
   const styleFailed = () => options.onStyleError?.()
   map.on('error', styleFailed)
   map.once('style.load', () => map.off('error', styleFailed))
@@ -127,13 +130,50 @@ function showProperties(map: GeojsonMap) {
   }
 }
 
-export function setGeojson(map: GeojsonMap, collection: FeatureCollection) {
+export function setGeojson(
+  map: GeojsonMap,
+  collection: FeatureCollection,
+  facts?: MapFact[],
+) {
   map.getSource<GeoJSONSource>(SOURCE)?.setData(collection)
+  showFacts(map, facts)
+}
+
+const FACTS_CLASS = 'geojson-map-facts'
+
+function showFacts(map: GeojsonMap, facts: MapFact[] = []) {
+  const corner = map
+    .getContainer()
+    .querySelector<HTMLElement>('.maplibregl-ctrl-top-left')
+  corner?.querySelector(`.${FACTS_CLASS}`)?.remove()
+  if (!corner || facts.length === 0) return
+  const box = document.createElement('div')
+  box.className = `maplibregl-ctrl maplibregl-ctrl-group ${FACTS_CLASS}`
+  box.style.cssText = 'padding:0.5rem 0.75rem;color:#333'
+  box.append(propertyList(facts))
+  corner.append(box)
 }
 
 export function fitGeojson(map: GeojsonMap, bounds: Bounds | null) {
-  if (bounds) map.fitBounds(bounds, { ...FIT, animate: false })
+  if (bounds)
+    map.fitBounds(bounds, {
+      maxZoom: 15,
+      padding: {
+        top: topPadding(map),
+        right: PADDING,
+        bottom: PADDING,
+        left: PADDING,
+      },
+      animate: false,
+    })
   else map.jumpTo(WORLD)
+}
+
+function topPadding(map: GeojsonMap): number {
+  const container = map.getContainer()
+  if (container.clientWidth >= NARROW) return PADDING
+  const box = container.querySelector<HTMLElement>(`.${FACTS_CLASS}`)
+  return PADDING + (box?.offsetHeight ?? 0)
 }
 
 function addFeatureLayers(

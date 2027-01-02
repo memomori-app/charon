@@ -170,13 +170,17 @@ function numberIn(text: string | null): number {
 }
 
 function measure(lines: TrackPoint[][]): Totals {
-  const times = lines.flat().flatMap(({ time }) => time ?? [])
-  const elapsed = times.length > 1 ? times.at(-1)! - times[0] : 0
   return {
     distance: total(lines.map(lengthOf)),
-    time: elapsed > 0 ? elapsed : null,
+    time: totalKnown(lines.map(timeOf)),
     climb: totalKnown(lines.map(climbOf)),
   }
+}
+
+function timeOf(points: TrackPoint[]): number | null {
+  const times = points.flatMap(({ time }) => time ?? [])
+  const elapsed = times.length > 1 ? times.at(-1)! - times[0] : 0
+  return elapsed > 0 ? elapsed : null
 }
 
 function sum(paths: Totals[]): Totals {

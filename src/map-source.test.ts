@@ -48,18 +48,25 @@ test('a GPX track becomes a line with its distance, time and climb', () => {
   })
 })
 
-test('the gap between two segments of a track adds no distance or climb', () => {
+test('the gap between two segments of a track adds no distance, time or climb', () => {
   const map = parsed(
     gpx(
       track(
-        [point(35, 138, 10), point(35.01, 138, 10)],
-        [point(36, 138, 900), point(36.01, 138, 900)],
+        [
+          point(35, 138, 10, '2026-08-11T09:00:00Z'),
+          point(35.01, 138, 10, '2026-08-11T09:20:00Z'),
+        ],
+        [
+          point(36, 138, 900, '2026-08-10T09:00:00Z'),
+          point(36.01, 138, 900, '2026-08-10T09:10:00Z'),
+        ],
       ),
     ),
   )
 
   expect(map.facts).toEqual([
     ['Distance', '2.2 km'],
+    ['Time', '30 min'],
     ['Climb', '0 m'],
   ])
 })

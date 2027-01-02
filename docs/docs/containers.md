@@ -1,6 +1,6 @@
 ---
 title: Containers
-description: Read ::: blocks of your own and draw each as your own HTML.
+description: 'Read ::: blocks of your own and draw each as your own HTML.'
 ---
 
 A container is a block between `::: name` and `:::`:

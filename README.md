@@ -32,10 +32,12 @@ pnpm verify
 
 The docs live in [`docs/`](docs).
 
-## Contribute
+## Contributions
 
-This repository is a copy: the source lives in MemoMori's own repository. Open issues and
-pull requests here, and we apply them there.
+This repository does not accept contributions. Please
+[open an issue](https://github.com/memomori-app/charon/issues) instead of a pull request.
+
+It is a copy: the source lives in MemoMori's own repository.
 
 ## License
 

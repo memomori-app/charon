@@ -116,6 +116,24 @@ test('a slider can show a part of the next slide, and steps back from its end', 
   await expect.poll(at).toBe(0)
 })
 
+test('quick clicks on a slider button each move one slide', async () => {
+  const slides = ['a', 'b', 'c', 'd'].map((text) => `::: slide\n${text}\n:::`)
+  const el = await draw(`::: slider {gap=none}\n${slides.join('\n')}\n:::`)
+  const cells = el.querySelector<HTMLElement>('.layout-cells')!
+  cells.style.scrollBehavior = 'smooth'
+  const press = (step: string, times: number) => {
+    const button = el.querySelector<HTMLElement>(`[data-step="${step}"]`)!
+    for (let i = 0; i < times; i++) button.click()
+  }
+  const slide = () => cells.scrollLeft / cells.clientWidth
+  press('1', 2)
+  await expect.poll(slide).toBeCloseTo(2, 1)
+  press('1', 3)
+  await expect.poll(slide).toBeCloseTo(3, 1)
+  press('-1', 2)
+  await expect.poll(slide).toBeCloseTo(1, 1)
+})
+
 test('a slider that shows all its slides has no buttons', async () => {
   const el = await draw(SLIDES.replace('slider', 'slider {show=3}'))
   await expect

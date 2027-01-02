@@ -122,17 +122,13 @@ function slideAt(cells: HTMLElement, slides: readonly HTMLElement[]): number {
 const offsetOf = (cells: Element, slide: Element) =>
   slide.getBoundingClientRect().left - cells.getBoundingClientRect().left
 
-function showSlide(
-  slider: Element,
-  index: number,
-  behavior: ScrollBehavior = 'auto',
-) {
+function showSlide(slider: Element, index: number) {
   const cells = cellsOf(slider)
   const slide = slidesOf(slider)[index]
   if (!cells || !slide) return
   cells.scrollTo({
     left: cells.scrollLeft + offsetOf(cells, slide),
-    behavior,
+    behavior: 'instant',
   })
 }
 
@@ -159,6 +155,8 @@ function setUpSlider(
     next,
   )
   let at = 0
+  /** Where a smooth scroll is going, so quick clicks each move one slide. */
+  let goal: number | undefined
   const update = () => {
     const { clientWidth, scrollLeft, scrollWidth } = cells
     controls.hidden = scrollWidth <= clientWidth + 1
@@ -170,15 +168,17 @@ function setUpSlider(
   }
   controls.addEventListener('click', ({ target }) => {
     const { step, slide } = (target as HTMLElement).dataset
-    const offsets = slides.map((it) => offsetOf(cells, it))
-    if (step === '1')
-      showSlide(
-        slider,
-        offsets.findIndex((left) => left > 1),
-      )
-    else if (step)
-      showSlide(slider, offsets.filter((left) => left < -1).length - 1)
-    else if (slide) showSlide(slider, Number(slide))
+    if (!step && !slide) return
+    const starts = slides.map((it) => cells.scrollLeft + offsetOf(cells, it))
+    const from = goal ?? cells.scrollLeft
+    const left = slide
+      ? starts[Number(slide)]
+      : step === '1'
+        ? starts.find((start) => start > from + 1)
+        : starts.filter((start) => start < from - 1).at(-1)
+    if (left === undefined) return
+    goal = Math.min(left, cells.scrollWidth - cells.clientWidth)
+    cells.scrollTo({ left: goal })
   })
   let settle: ReturnType<typeof setTimeout> | undefined
   let settled = open ?? 0
@@ -186,6 +186,7 @@ function setUpSlider(
     update()
     clearTimeout(settle)
     settle = setTimeout(() => {
+      goal = undefined
       if (at === settled) return
       settled = at
       onOpen(at)
@@ -197,7 +198,7 @@ function setUpSlider(
   cells.setAttribute('aria-label', 'Slides')
   slider.append(controls)
   slider.dataset.ready = ''
-  if (open) showSlide(slider, open, 'instant')
+  if (open) showSlide(slider, open)
   sizes.set(cells, update)
   observer.observe(cells)
   update()
@@ -229,7 +230,7 @@ export function revealInLayouts(el: Element): void {
         tabMemory.get(layout)?.(index)
         selectTab(layout, index)
       }
-    } else showSlide(layout, slidesOf(layout).indexOf(part), 'instant')
+    } else showSlide(layout, slidesOf(layout).indexOf(part))
   }
 }
 
